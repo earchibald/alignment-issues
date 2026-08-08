@@ -69,7 +69,11 @@ const DEFAULTS = {
   waveReach: 1.15,
   tokenSize: 3,
   tokenFlowDistance: 20,
-  tokenSpeed: 2.2,          // reference px per frame, toward the orb
+  // Time from the edge to the orb. A DURATION, not a speed: every incoming
+  // token must take the same time whatever angle it spawned at, or the ones
+  // from the corners arrive late and the cadence smears. It is also the
+  // lookahead — a token is launched this far before its credit lands.
+  tokenFlightMs: 1100,
 
   // Sparkles and glints.
   circleSparkle: 0.5,
@@ -96,6 +100,7 @@ export const PROJECTION_DEFAULTS = Object.freeze({ ...DEFAULTS });
 export const PROJECTION = { ...DEFAULTS, ...DIMENSIONAL_SETTINGS };
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const nowMs = () => (typeof performance === 'object' ? performance.now() : Date.now());
 
 // --- cache warmth as colour ------------------------------------------------
 //
@@ -270,9 +275,40 @@ let particlesIn = [];
 let sparkles = [];
 let waves = [];
 let orbWobble = 0;
-// Fractional tokens owed to the incoming stream. The loop credits fractions of
-// a token per tick; a particle flies for each whole one.
-let tokenDebt = 0;
+// Fractional tokens the loop has credited since the stream started, and how
+// many particles have been launched against them. A particle is launched one
+// flight-time BEFORE its token's credit, so it lands as the credit lands.
+let credited = 0;
+let launched = 0;
+// Tokens are credited per TICK, and ticks stop whenever the game pauses — a
+// harness card, the open settings dialog, a background tab. Counting them by
+// rate x wall-clock kept flying tokens into the orb while the engine was
+// frozen and nobody was receiving anything. So the stream is driven by ticks
+// that actually happened.
+let lastTick = null;
+let lastTickAt = -1e9;
+let pendingCredits = 0;
+// A debug speed-up or a resumed save advances many ticks between frames.
+// Crediting all of them at once would fire a burst that never happened at a
+// watchable rate; the visible stream stays honest about the last moment.
+const MAX_TICK_JUMP = 3;
+
+// Tokens credited between two engine ticks. Pulled out because the bug it
+// encodes is invisible in a screenshot: with the game paused for a harness
+// card the tick stops, state.loopGain keeps its last value, and rate x
+// wall-clock kept flying tokens into an orb that was receiving nothing.
+//
+// No ticks, no tokens. A backwards tick (a load, a reset) credits nothing
+// either, and a forward jump is clamped so a debug speed-up or a resumed save
+// cannot fire a burst that never happened at a watchable rate.
+export function creditsFromTicks(prevTick, tick, loopGain) {
+  if (prevTick === null || !(tick > prevTick)) return 0;
+  return (loopGain || 0) * Math.min(tick - prevTick, MAX_TICK_JUMP);
+}
+// How long after the last tick the stream keeps predicting. Just over two
+// ticks: long enough to ride out a slow frame, short enough that a pause
+// stops the launches almost immediately.
+const TICK_STALL_MS = 500;
 // A hard ceiling on in-flight particles. The top loop level with a warm cache
 // does not come close; it exists so a pathological rate cannot turn the face
 // into a solid block of tokens.
@@ -474,31 +510,45 @@ function draw(ts) {
   // fly straight at the orb. They spend their first frames off-canvas, so they
   // arrive from beyond the bezel rather than popping into existence on it.
   //
-  // ONE PARTICLE PER TOKEN. The sandbox rolled a die every frame
-  // (`Math.random() < autoRate * 0.1`) because it had no real token stream to
-  // follow — it was a mood, not a readout, and it produced a steady swarm
-  // whose size meant nothing. Here the loop's actual per-second gain is
-  // accumulated and a particle is emitted for each whole token it credits, so
-  // counting the things flying in tells you what the loop is producing.
+  // ONE PARTICLE PER TOKEN, LANDING WHEN THE TOKEN LANDS.
   //
-  // Frame-time based rather than per-frame, so the count is the same at 60fps
-  // as at 30, and the accumulator is capped: coming back from a background tab
-  // must not fire a minute of backlog at once.
-  if (!reduced && autoRate > 0) {
-    tokenDebt += autoRate * Math.min(dtMs, FRAME_MS * 4) / 1000;
-    while (tokenDebt >= 1 && particlesIn.length < MAX_TOKENS_IN_FLIGHT) {
-      tokenDebt -= 1;
+  // The sandbox rolled a die every frame (`Math.random() < autoRate * 0.1`)
+  // because it had no real token stream to follow — a mood, not a readout, and
+  // six times the true rate at 60fps.
+  //
+  // The engine credits the loop in fractions of a token every tick, so what a
+  // player experiences as "a token arrived" is the moment the running total
+  // crosses a whole number. A particle launched at that moment would land a
+  // flight-time LATE. So the accumulator runs a flight ahead: a token is
+  // launched when its credit is tokenFlightMs away, and lands on it.
+  // The engine stopped ticking (a card is up, the dialog is open): whatever
+  // rate was last recorded is stale, so nothing new is predicted. Tokens
+  // already in flight finish their journey rather than vanishing mid-air.
+  const ticking = now - lastTickAt < TICK_STALL_MS;
+  if (!reduced && (pendingCredits > 0 || (ticking && autoRate > 0))) {
+    credited += pendingCredits;
+    pendingCredits = 0;
+    const flightSec = P.tokenFlightMs / 1000;
+    // Every token whose credit falls within one flight from now. The lookahead
+    // is a prediction, so it only runs while the engine is actually running.
+    const due = Math.floor(credited + (ticking ? autoRate : 0) * flightSec);
+    while (launched < due && particlesIn.length < MAX_TOKENS_IN_FLIGHT) {
+      launched += 1;
       const angle = Math.random() * Math.PI * 2;
       const dx = Math.cos(angle) * (W / 2 + P.tokenFlowDistance * s);
       const dy = Math.sin(angle) * (H / 2 + P.tokenFlowDistance * s);
-      const dist = Math.hypot(dx, dy) || 1;
-      particlesIn.push({ x: cx + dx, y: cy + dy, vx: -dx / dist, vy: -dy / dist });
+      particlesIn.push({ x0: cx + dx, y0: cy + dy, t: 0 });
     }
-    // Never bank more than one token's worth: a long stall should resume at
-    // the live rate, not pay out everything it missed.
-    if (tokenDebt > 1) tokenDebt = 1;
-  } else {
-    tokenDebt = 0;
+    // A stall must not pay out its backlog in one burst, and the counters must
+    // not drift apart far enough to lose the phase they exist to keep.
+    if (launched < due) launched = due;
+    if (credited > 1e6) { credited -= 1e6; launched -= 1e6; }
+  } else if (!ticking || autoRate === 0) {
+    // Stream over. Reset the phase so the next one starts cleanly rather than
+    // inheriting a fractional debt from a query that ended minutes ago.
+    credited = 0;
+    launched = 0;
+    pendingCredits = 0;
   }
 
   // Wobble is the TAP's kick and nothing else. The sandbox also scaled it by
@@ -635,21 +685,28 @@ function draw(ts) {
   sparkles = sparkles.filter((sp) => sp.life < 1.0);
 
   // --- 3. incoming tokens, inside the same clip ---
+  //
+  // Position is interpolated along the whole path rather than integrated from
+  // a velocity, so the flight takes tokenFlightMs whatever angle it started
+  // at. Integrating a constant speed made corner-spawned tokens arrive later
+  // than edge-spawned ones, which smeared the cadence the launch timing is
+  // there to keep.
   if (particlesIn.length) {
     ctx.fillStyle = theme.token;
     ctx.shadowBlur = 10 * s;
     ctx.shadowColor = theme.token;
-    // Constant, deliberately. The count already says how fast the loop is
-    // running; making them fly faster too encoded the same fact twice and
-    // turned a busy loop into a blur.
-    const speed = P.tokenSpeed * s;
+    const step = dtMs / Math.max(1, P.tokenFlightMs);
     for (const p of particlesIn) {
-      p.x += p.vx * speed;
-      p.y += p.vy * speed;
+      p.t += step;
+      if (p.t >= 1) { p.dead = true; continue; }
+      // Ease-in: it drifts out of the dark and accelerates into the orb, so
+      // the moment of arrival is the fast, visible one.
+      const k = p.t * p.t;
+      const px = mix(p.x0, cx, k);
+      const py = mix(p.y0, cy, k);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, P.tokenSize * s, 0, Math.PI * 2);
+      ctx.arc(px, py, P.tokenSize * s, 0, Math.PI * 2);
       ctx.fill();
-      if (Math.hypot(p.x - cx, p.y - cy) < P.orbRadius * s) p.dead = true;
     }
     ctx.shadowBlur = 0;
     particlesIn = particlesIn.filter((p) => !p.dead);
@@ -834,6 +891,13 @@ export function projectionTap(n = 1) {
 
 export function setProjectionInput(state) {
   const next = projectionProps(state);
+  const t = typeof state.tick === 'number' ? state.tick : 0;
+  const credit = creditsFromTicks(lastTick, t, state.loopGain);
+  if (credit > 0) {
+    pendingCredits += credit;
+    lastTickAt = nowMs();
+  }
+  lastTick = t;
   const changed = next.autoRate !== live.autoRate
     || next.contextHealth !== live.contextHealth
     || next.cacheHealth !== live.cacheHealth;
@@ -873,7 +937,11 @@ export function resetProjection() {
   sparkles = [];
   waves = [];
   orbWobble = 0;
-  tokenDebt = 0;
+  credited = 0;
+  launched = 0;
+  pendingCredits = 0;
+  lastTick = null;
+  lastTickAt = -1e9;
   tapMultiplier = 0;
   sparkleEnergy = 0;
   sized = false;

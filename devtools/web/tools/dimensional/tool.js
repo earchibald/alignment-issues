@@ -44,7 +44,7 @@ const META = {
 
   tokenSize: { min: 1, max: 10, step: 0.5, group: 'Incoming tokens', label: 'token size' },
   tokenFlowDistance: { min: 0, max: 100, step: 1, group: 'Incoming tokens', label: 'spawn distance' },
-  tokenSpeed: { min: 0.2, max: 12, step: 0.1, group: 'Incoming tokens', label: 'flight speed', hint: 'constant: the COUNT carries the rate, so speed must not encode it too' },
+  tokenFlightMs: { min: 150, max: 4000, step: 50, group: 'Incoming tokens', label: 'flight time (ms)', hint: 'edge to orb. Also the lookahead: a token launches this far before its credit lands.' },
 
   circleSparkle: { min: 0, max: 1, step: 0.01, group: 'Sparkles', label: 'face glint rate' },
   ringSparkle: { min: 0, max: 1, step: 0.01, group: 'Sparkles', label: 'ring glint rate' },
@@ -88,6 +88,9 @@ let host = null;
 let canvasBox = null;
 let sim = null;
 let autoTapTimer = 0;
+let simTick = 0;
+let simStart = 0;
+const nowMs = () => performance.now();
 
 function el(tag, className, text) {
   const n = document.createElement(tag);
@@ -196,6 +199,7 @@ export const tool = {
     host.textContent = '';
 
     sim = Object.fromEntries(SIM.map((s) => [s.key, s.value]));
+    simStart = nowMs();
 
     // --- stage ---
     const stage = el('div', 'dim-stage');
@@ -288,7 +292,12 @@ export const tool = {
     // changes, the tuner changes with it.
     const pump = () => {
       if (!proj) return;
+      // The stream is driven by ticks that actually happened, so the preview
+      // has to tick too — a frozen tick reads as a paused game and the stream
+      // correctly stops.
+      simTick = Math.floor((nowMs() - simStart) / TICK_MS);
       proj.setProjectionInput({
+        tick: simTick,
         activeQuery: sim.autoRate > 0 ? { tuner: true } : null,
         // projectionProps reads the engine's recorded per-TICK gain, so the
         // slider's tokens/sec is converted the same way the engine would have

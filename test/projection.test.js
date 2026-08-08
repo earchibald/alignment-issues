@@ -17,6 +17,7 @@ import { CONST } from '../game/js/engine/constants.js';
 import { tick } from '../game/js/engine/tick.js';
 import {
   projectionProps, waveBoundaryAt, dueForFrame, cacheColor, urgentWave, waveUrgency,
+  creditsFromTicks,
   PROJECTION, PROJECTION_DEFAULTS, REF_H, FRAME_MS,
 } from '../game/js/ui/projection.js';
 import { actionSpecs } from '../game/js/ui/actionspecs.js';
@@ -365,4 +366,27 @@ test('urgency only ever increases as the buffer fills', () => {
   }
   assert.equal(waveUrgency(100), 0);
   assert.equal(waveUrgency(0), 1);
+});
+
+test('a paused game credits no incoming tokens', () => {
+  // The bug: with the game frozen for a harness card the tick stops, but
+  // state.loopGain keeps its last value. Driving the stream from rate x
+  // wall-clock kept flying tokens into an orb that was receiving nothing —
+  // the animation asserting something the engine was not doing, which is the
+  // whole failure mode this readout exists to avoid.
+  assert.equal(creditsFromTicks(100, 100, 0.4), 0, 'a stalled tick credited tokens');
+  assert.equal(creditsFromTicks(null, 100, 0.4), 0, 'the first sample credited a backlog');
+  assert.equal(creditsFromTicks(100, 99, 0.4), 0, 'a rewound tick credited tokens');
+});
+
+test('credits track ticks, and a jump cannot fire a burst', () => {
+  const near = (a, b, why) => assert.ok(Math.abs(a - b) < 1e-9, `${why}: ${a} vs ${b}`);
+  near(creditsFromTicks(10, 11, 0.4), 0.4, 'one tick');
+  near(creditsFromTicks(10, 13, 0.4), 1.2, 'three ticks');
+  // A debug speed-up or a resumed save advances hundreds of ticks between
+  // frames. Paying all of them out at once is a burst that never happened at
+  // a watchable rate, so the visible stream stays honest about the last moment.
+  near(creditsFromTicks(10, 5000, 0.4), 1.2, 'a huge jump was not clamped');
+  // No loop, no tokens, however many ticks passed.
+  assert.equal(creditsFromTicks(10, 20, 0), 0);
 });

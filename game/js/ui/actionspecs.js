@@ -53,16 +53,19 @@ export function yieldFactors(state) {
   return out;
 }
 
-function yieldTerms(state) {
+// The multiplier chain, printed. `base` names what is being multiplied — the
+// process button multiplies a per-tap yield, the loop button a per-second rate,
+// and both run through the identical yieldMult, so both print the same terms.
+function yieldTerms(state, base = 1) {
   const f = yieldFactors(state);
   if (!f.length) return '';
-  return ` · 1 base ${f.map((x) => `${x.raw} ${x.label}`).join(' ')}`;
+  return ` · ${base} base ${f.map((x) => `${x.raw} ${x.label}`).join(' ')}`;
 }
 
-function yieldSentence(state) {
+function yieldSentence(state, base = 'One token per tap') {
   const f = yieldFactors(state);
-  if (!f.length) return 'One token per tap, with nothing helping or hindering it yet.';
-  return `One token per tap, ${f.map((x) => `${x.raw} for ${x.label}`).join(', ')}.`;
+  if (!f.length) return `${base}, with nothing helping or hindering it yet.`;
+  return `${base}, ${f.map((x) => `${x.raw} for ${x.label}`).join(', ')}.`;
 }
 
 // A choked buffer yields exactly nothing per token. It must be measured with
@@ -222,13 +225,22 @@ export function actionSpecs(state) {
     // "Spawn agentic loop" named a noun and a price, and said nothing about
     // what arrives for the money. The rate is the whole point of the
     // purchase, so it goes on the button, in tokens per second.
+    //
+    // And it is the EFFECTIVE rate. Loop output runs through exactly the same
+    // yieldMult as a tap, so a button promising "+1.0 tok/s" over a 70% full
+    // buffer was advertising 1.0 and delivering 0.69 — the identical failure
+    // the process button was already fixed for, left standing on its
+    // neighbour. Printing the terms is what makes the two numbers reconcile.
+    const perLevel = loopRate() * yieldMult(state);
     specs.push({
       key: 'A', testid: 'buy-loop', action: 'buyLoop', buy: true,
       label: 'Spawn agentic loop',
-      cost: `${loopCost(state.loopLevel + 1)} cycles · +${loopRate()} tok/s`,
+      cost: `${loopCost(state.loopLevel + 1)} cycles · +${perLevel.toFixed(2)} tok/s${yieldTerms(state, loopRate())}`,
       level: `L${state.loopLevel} → L${state.loopLevel + 1}`,
-      tip: `The loop self-prompts: +${loopRate()} tokens per second while a user is waiting, with no taps `
-        + `from you. Each level adds another +${loopRate()}/s, and the next level costs double.`
+      tip: `The loop self-prompts while a user is waiting, with no taps from you. `
+        + `${yieldSentence(state, `+${loopRate()} tokens per second`)} `
+        + `Each level adds another, and the next level costs double. `
+        + 'It only runs while someone is actually waiting — between users it produces nothing.'
         + (state.bufferUnlocked ? ' Loop output leaves residue in the buffer, exactly as your own taps do.' : ''),
     });
   }

@@ -132,9 +132,34 @@ Linear, as `rate × flight time` should be. Two consequences worth keeping:
   encoded the same fact twice and turned a busy loop into a blur. The count
   carries the rate; speed is `tokenSpeed`, a tunable.
 
-The accumulator is frame-time based, so the count is the same at 30fps as at
-60, and it is capped at one token's worth: returning from a background tab
-resumes at the live rate rather than paying out everything it missed.
+### Landing on the credit
+
+A particle used to launch when a token was credited, so it landed a full flight
+time — about a second — after the thing it was reporting.
+
+The engine credits the loop in *fractions* of a token every tick, so what a
+player experiences as "a token arrived" is the moment the running total crosses
+a whole number. The accumulator therefore runs one flight ahead: a token is
+launched when its credit is `tokenFlightMs` away, and lands on it. Measured
+against the game's own `lifetimeTokens`, arrivals fall a median **83ms** from
+the credit — inside half a tick, which is the quantisation floor, since credits
+themselves only happen on 200ms tick boundaries.
+
+Flight is interpolated along the whole path rather than integrated from a
+velocity, so every token takes the same time whatever angle it spawned at.
+Integrating a constant speed made corner-spawned tokens arrive later than
+edge-spawned ones and smeared the cadence the launch timing exists to keep.
+
+### Ticks, not wall-clock
+
+The stream is driven by ticks that actually happened, never by rate × elapsed
+time. Found while measuring the above: with the game paused behind a harness
+card the tick stops, but `state.loopGain` keeps its last value — so the
+projection went on flying tokens into an orb that was receiving nothing, for as
+long as the card was up. `creditsFromTicks()` is the fix and the test: no
+ticks, no tokens. A backwards tick (a load, a reset) credits nothing, and a
+forward jump is clamped so a debug speed-up or a resumed save cannot fire a
+burst that never happened at a watchable rate.
 
 ## Three departures from the sandbox
 
