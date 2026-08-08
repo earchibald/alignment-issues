@@ -55,6 +55,7 @@ export function deserialize(json) {
   if (typeof parsed.draftCapLevel !== 'number') parsed.draftCapLevel = 0;
   if (typeof parsed.overclock !== 'number') parsed.overclock = 0;
   if (typeof parsed.processedThisTick !== 'number') parsed.processedThisTick = 0;
+  if (typeof parsed.loopGain !== 'number') parsed.loopGain = 0;
   if (typeof parsed.lifetimeDrafts !== 'number') parsed.lifetimeDrafts = 0;
   // Arc-1 content fields: old saves resume with an empty served list, which
   // re-serves early queries once. Acceptable; no save version bump.

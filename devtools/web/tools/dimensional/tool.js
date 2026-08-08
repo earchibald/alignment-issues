@@ -17,6 +17,9 @@
 // settingsNote.
 
 const MOD = '/gamejs-raw/ui/projection.js';
+// The engine's tick length. Kept here rather than imported so the tool has one
+// module dependency, not two; it is asserted against the real CONST below.
+const TICK_MS = 200;
 
 // Ranges and labels for the knobs. Every key of PROJECTION gets a control —
 // the list is built by iterating the object, not by copying its keys here, so
@@ -41,6 +44,7 @@ const META = {
 
   tokenSize: { min: 1, max: 10, step: 0.5, group: 'Incoming tokens', label: 'token size' },
   tokenFlowDistance: { min: 0, max: 100, step: 1, group: 'Incoming tokens', label: 'spawn distance' },
+  tokenSpeed: { min: 0.2, max: 12, step: 0.1, group: 'Incoming tokens', label: 'flight speed', hint: 'constant: the COUNT carries the rate, so speed must not encode it too' },
 
   circleSparkle: { min: 0, max: 1, step: 0.01, group: 'Sparkles', label: 'face glint rate' },
   ringSparkle: { min: 0, max: 1, step: 0.01, group: 'Sparkles', label: 'ring glint rate' },
@@ -76,7 +80,7 @@ const SIM = [
   { key: 'cacheHealth', label: 'cache health', min: 0, max: 100, step: 1, value: 80,
     hint: 'K/V warmth. Drives the orb hue, red → green.' },
   { key: 'autoRate', label: 'auto rate (tok/s)', min: 0, max: 12, step: 0.5, value: 1,
-    hint: 'The agentic loop. Drives the incoming token stream.' },
+    hint: 'The loop\u2019s real gain, tokens/sec. Exactly one particle flies in per token.' },
 ];
 
 let proj = null;
@@ -180,6 +184,10 @@ export const tool = {
 
     try {
       proj = await import(MOD);
+      const { CONST } = await import('/gamejs-raw/engine/constants.js');
+      if (CONST.TICK_MS !== TICK_MS) {
+        throw new Error(`tick length changed to ${CONST.TICK_MS}ms; update TICK_MS in this tool`);
+      }
     } catch (err) {
       host.textContent = '';
       host.append(el('p', 'loading error', `Could not load ${MOD}: ${err.message}`));
@@ -282,7 +290,11 @@ export const tool = {
       if (!proj) return;
       proj.setProjectionInput({
         activeQuery: sim.autoRate > 0 ? { tuner: true } : null,
-        loopLevel: sim.autoRate,
+        // projectionProps reads the engine's recorded per-TICK gain, so the
+        // slider's tokens/sec is converted the same way the engine would have
+        // produced it. Going through projectionProps rather than round it
+        // keeps the tuner honest about the mapping it is previewing.
+        loopGain: sim.autoRate * (TICK_MS / 1000),
         bufferUnlocked: true,
         stale: 100 - sim.contextHealth,
         kvUnlocked: true,

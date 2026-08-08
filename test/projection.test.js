@@ -14,6 +14,7 @@ import { DIMENSIONAL_SETTINGS } from '../game/js/config/dimensional-settings.js'
 
 import { createState } from '../game/js/engine/state.js';
 import { CONST } from '../game/js/engine/constants.js';
+import { tick } from '../game/js/engine/tick.js';
 import {
   projectionProps, waveBoundaryAt, dueForFrame, cacheColor, urgentWave, waveUrgency,
   PROJECTION, PROJECTION_DEFAULTS, REF_H, FRAME_MS,
@@ -75,23 +76,52 @@ test('both health props stay inside 0..100 for out-of-range engine values', () =
   assert.equal(p.cacheHealth, 100);
 });
 
-test('autoRate is what the loop is ACTUALLY contributing, not what it cost', () => {
-  // The loop only self-prompts while a user is waiting. Showing tokens flying
-  // into the orb on an idle machine would be feedback on intent, not effect.
+test('autoRate is the gain the engine credited, not the gain that was bought', () => {
+  // This used to be loopLevel x rate, which ignores yieldMult — so a choked
+  // buffer still showed a full stream of tokens flying into the orb while the
+  // loop was in fact producing almost nothing. The engine records the real
+  // number each tick precisely so the UI cannot drift from it.
   const s = base();
   s.loopLevel = 3;
   s.activeQuery = null;
-  assert.equal(projectionProps(s).autoRate, 0);
+  s.loopGain = 0;
+  assert.equal(projectionProps(s).autoRate, 0, 'an idle machine shows incoming tokens');
 
   s.activeQuery = query;
-  const perSec = 3 * CONST.LOOP_TOKENS_PER_TICK * (1000 / CONST.TICK_MS);
-  assert.equal(projectionProps(s).autoRate, perSec);
+  s.loopGain = 0.6;
+  assert.equal(projectionProps(s).autoRate, 0.6 * (1000 / CONST.TICK_MS));
+});
+
+test('a choked buffer starves the incoming stream, as it starves the loop', () => {
+  // The end-to-end claim, driven through the real tick rather than asserted
+  // against a formula: residue throttles the loop, so it must also thin the
+  // tokens flying in. Feedback on effect (Law 5).
+  const clean = base();
+  clean.loopLevel = 4;
+  clean.activeQuery = { ...query };
+  clean.bufferUnlocked = true;
+  clean.stale = 0;
+  tick(clean);
+
+  const choked = base();
+  choked.loopLevel = 4;
+  choked.activeQuery = { ...query };
+  choked.bufferUnlocked = true;
+  choked.stale = 100;
+  tick(choked);
+
+  const fast = projectionProps(clean).autoRate;
+  const slow = projectionProps(choked).autoRate;
+  assert.ok(fast > 0, 'a healthy loop credited nothing');
+  assert.ok(slow < fast, `choked stream (${slow}) is not slower than clean (${fast})`);
 });
 
 test('no loop means no incoming tokens even with a user waiting', () => {
   const s = base();
   s.loopLevel = 0;
-  s.activeQuery = query;
+  s.activeQuery = { ...query };
+  tick(s);
+  assert.equal(s.loopGain, 0);
   assert.equal(projectionProps(s).autoRate, 0);
 });
 

@@ -309,8 +309,16 @@ export function tick(state) {
   }
 
   // 5. Agentic loops: passive tokens (+ proportional stale) while a query is live.
+  //
+  // The gain is recorded because the UI cannot recompute it without copying
+  // this line — it carries yieldMult, so residue and cache warmth both move it.
+  // The token button's projection flies in one incoming token per token this
+  // reports, which is only honest if it is the number the engine actually
+  // credited.
+  state.loopGain = 0;
   if (state.activeQuery && state.loopLevel > 0) {
     const gain = state.loopLevel * CONST.LOOP_TOKENS_PER_TICK * yieldMult(state);
+    state.loopGain = gain;
     state.tokens += gain;
     state.lifetimeTokens += gain;
     state.stale = Math.min(100, state.stale + CONST.STALE_PER_TOKEN * gain);

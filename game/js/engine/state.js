@@ -102,6 +102,11 @@ export function createState(seed) {
     overclock: 0,
     draftCapLevel: 0,
     processedThisTick: 0,
+    // Tokens the agentic loop added on the last tick, after every multiplier
+    // the engine applies. Transient, like processedThisTick: it is a readout
+    // of what just happened, not saved progress. The projection on the token
+    // button flies in exactly one incoming token per token this reports.
+    loopGain: 0,
     lifetimeDrafts: 0,
     // second-pass narration counters (harness asides, mid-era cards)
     flushCount: 0,

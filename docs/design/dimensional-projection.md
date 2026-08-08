@@ -20,7 +20,7 @@ game is decided in `projectionProps(state)`, which is pure and tested.
 | Prop | Bound to | Reads as |
 | :--- | :--- | :--- |
 | `tapsCount` | A landed `processToken` | One wave leaves the ring per press |
-| `autoRate` | Loop level × rate, **only while a user is waiting** | Tokens fly in from off-face |
+| `autoRate` | `state.loopGain`, the tokens the engine actually credited | **One** token flies in per token generated |
 | `contextHealth` | `100 − stale`, once the buffer is revealed | How far a wave gets before it hits the wall, **and** the wave's colour |
 | `cacheHealth` | `warmth`, once the K/V cache is revealed | Orb and ring colour, pale blue → vivid green |
 
@@ -99,6 +99,42 @@ Two rules hold across all four:
 - **`autoRate` is effect, not intent.** The loop only self-prompts while a user
   is waiting, so an idle machine shows no incoming tokens however many levels
   were bought. Law 5.
+
+## One particle per token
+
+The sandbox spawned incoming tokens by rolling a die every frame
+(`Math.random() < autoRate * 0.1`). It had no real token stream to follow, so
+the stream was a mood rather than a readout — and the arithmetic was six times
+the truth: at 60fps that formula emits `autoRate × 6` particles a second for a
+loop producing `autoRate`. It read as a permanent swarm whose size meant
+nothing.
+
+Now the engine records what it actually credited. `tick.js` writes
+`state.loopGain` every tick — the real figure, carrying `yieldMult`, so residue
+and cache warmth both move it — and the projection accumulates that rate and
+emits exactly one particle per whole token. Counting the things flying in tells
+you what the loop is producing.
+
+Measured, mean particles in flight against the loop's rate:
+
+| tokens/sec | 0 | 1 | 3 | 6 | 12 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| in flight | 0 | 0.8 | 4.0 | 6.6 | 14.7 |
+
+Linear, as `rate × flight time` should be. Two consequences worth keeping:
+
+- **`autoRate` could not be computed in the UI.** `loopLevel × rate` ignores
+  `yieldMult`, so a choked buffer would show a full stream flying in while the
+  loop produced almost nothing. Reproducing that line in the renderer is
+  exactly the drift the engine/UI split exists to prevent, so the engine
+  reports the number instead.
+- **Flight speed is now constant.** It used to scale with `autoRate` too, which
+  encoded the same fact twice and turned a busy loop into a blur. The count
+  carries the rate; speed is `tokenSpeed`, a tunable.
+
+The accumulator is frame-time based, so the count is the same at 30fps as at
+60, and it is capped at one token's worth: returning from a background tab
+resumes at the live rate rather than paying out everything it missed.
 
 ## Three departures from the sandbox
 

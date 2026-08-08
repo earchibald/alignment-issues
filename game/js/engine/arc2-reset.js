@@ -77,6 +77,7 @@ export const RESET_ARC1 = {
   warmth: 0,
   compacting: 0,
   loopLevel: 0,
+  loopGain: 0,
   governor: false,
   tools: 0,
   degrade: false,

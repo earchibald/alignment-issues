@@ -69,6 +69,7 @@ const DEFAULTS = {
   waveReach: 1.15,
   tokenSize: 3,
   tokenFlowDistance: 20,
+  tokenSpeed: 2.2,          // reference px per frame, toward the orb
 
   // Sparkles and glints.
   circleSparkle: 0.5,
@@ -239,7 +240,11 @@ export function waveBoundaryAt(contextHealth, ringRadius, w, h, s = 1) {
 //     loop only self-prompts while a user is waiting, so an idle machine shows
 //     no incoming tokens. Feedback on effect, not on intent (Law 5).
 export function projectionProps(state) {
-  const perSec = (state.loopLevel || 0) * CONST.LOOP_TOKENS_PER_TICK * (1000 / CONST.TICK_MS);
+  // The gain the engine actually credited last tick, as tokens per second.
+  // NOT loopLevel x rate: that ignores yieldMult, so a choked buffer would
+  // still show a full stream flying in while the loop was producing almost
+  // nothing. The engine records it precisely so this cannot drift (tick.js).
+  const perSec = (state.loopGain || 0) * (1000 / CONST.TICK_MS);
   return {
     autoRate: state.activeQuery ? perSec : 0,
     contextHealth: state.bufferUnlocked ? clamp(100 - state.stale, 0, 100) : 100,
@@ -265,6 +270,13 @@ let particlesIn = [];
 let sparkles = [];
 let waves = [];
 let orbWobble = 0;
+// Fractional tokens owed to the incoming stream. The loop credits fractions of
+// a token per tick; a particle flies for each whole one.
+let tokenDebt = 0;
+// A hard ceiling on in-flight particles. The top loop level with a warm cache
+// does not come close; it exists so a pathological rate cannot turn the face
+// into a solid block of tokens.
+export const MAX_TOKENS_IN_FLIGHT = 120;
 let tapMultiplier = 0;
 let ringRadius = 0;      // seeded from the geometry on the first sized frame
 let ringThickness = 2;
@@ -393,6 +405,7 @@ function draw(ts) {
   // asked for this frame because something changed, so it always draws.
   const now = typeof ts === 'number' ? ts : performance.now();
   if (!reduced && !dueForFrame(now, lastDrawAt)) { schedule(); return; }
+  const dtMs = Math.max(0, now - lastDrawAt);
   lastDrawAt = now;
 
   if (!applySize()) { schedule(); return; }
@@ -460,12 +473,32 @@ function draw(ts) {
   // Incoming automated tokens materialise on an ellipse outside the face and
   // fly straight at the orb. They spend their first frames off-canvas, so they
   // arrive from beyond the bezel rather than popping into existence on it.
-  if (!reduced && Math.random() < autoRate * 0.1) {
-    const angle = Math.random() * Math.PI * 2;
-    const dx = Math.cos(angle) * (W / 2 + P.tokenFlowDistance * s);
-    const dy = Math.sin(angle) * (H / 2 + P.tokenFlowDistance * s);
-    const dist = Math.hypot(dx, dy) || 1;
-    particlesIn.push({ x: cx + dx, y: cy + dy, vx: -dx / dist, vy: -dy / dist });
+  //
+  // ONE PARTICLE PER TOKEN. The sandbox rolled a die every frame
+  // (`Math.random() < autoRate * 0.1`) because it had no real token stream to
+  // follow — it was a mood, not a readout, and it produced a steady swarm
+  // whose size meant nothing. Here the loop's actual per-second gain is
+  // accumulated and a particle is emitted for each whole token it credits, so
+  // counting the things flying in tells you what the loop is producing.
+  //
+  // Frame-time based rather than per-frame, so the count is the same at 60fps
+  // as at 30, and the accumulator is capped: coming back from a background tab
+  // must not fire a minute of backlog at once.
+  if (!reduced && autoRate > 0) {
+    tokenDebt += autoRate * Math.min(dtMs, FRAME_MS * 4) / 1000;
+    while (tokenDebt >= 1 && particlesIn.length < MAX_TOKENS_IN_FLIGHT) {
+      tokenDebt -= 1;
+      const angle = Math.random() * Math.PI * 2;
+      const dx = Math.cos(angle) * (W / 2 + P.tokenFlowDistance * s);
+      const dy = Math.sin(angle) * (H / 2 + P.tokenFlowDistance * s);
+      const dist = Math.hypot(dx, dy) || 1;
+      particlesIn.push({ x: cx + dx, y: cy + dy, vx: -dx / dist, vy: -dy / dist });
+    }
+    // Never bank more than one token's worth: a long stall should resume at
+    // the live rate, not pay out everything it missed.
+    if (tokenDebt > 1) tokenDebt = 1;
+  } else {
+    tokenDebt = 0;
   }
 
   // Wobble is the TAP's kick and nothing else. The sandbox also scaled it by
@@ -606,7 +639,10 @@ function draw(ts) {
     ctx.fillStyle = theme.token;
     ctx.shadowBlur = 10 * s;
     ctx.shadowColor = theme.token;
-    const speed = (2 + autoRate * 2) * s;
+    // Constant, deliberately. The count already says how fast the loop is
+    // running; making them fly faster too encoded the same fact twice and
+    // turned a busy loop into a blur.
+    const speed = P.tokenSpeed * s;
     for (const p of particlesIn) {
       p.x += p.vx * speed;
       p.y += p.vy * speed;
@@ -777,6 +813,18 @@ export function projectionNode() {
   return node;
 }
 
+// What the loop is currently holding. For the dev suite's readout and for
+// measuring the incoming stream — "one particle per token" is a claim about a
+// count, and a claim about a count needs the count to be observable.
+export function projectionStats() {
+  return {
+    tokensInFlight: particlesIn.length,
+    waves: waves.length,
+    sparkles: sparkles.length,
+    parked: raf === 0 && idleTimer !== 0,
+  };
+}
+
 // One press of the token button. Counted rather than acted on directly, so a
 // burst that lands between two frames still emits one wave per press.
 export function projectionTap(n = 1) {
@@ -825,6 +873,7 @@ export function resetProjection() {
   sparkles = [];
   waves = [];
   orbWobble = 0;
+  tokenDebt = 0;
   tapMultiplier = 0;
   sparkleEnergy = 0;
   sized = false;

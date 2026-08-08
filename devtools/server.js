@@ -259,6 +259,7 @@ const TOOLS = {
       waveReach: num(0, 3),
       tokenSize: num(1, 10),
       tokenFlowDistance: num(0, 100),
+      tokenSpeed: num(0.2, 12),
 
       // Sparkles and glints.
       circleSparkle: num(0, 1),
