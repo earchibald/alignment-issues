@@ -461,7 +461,11 @@ function renderStatus(state, refs) {
     reads.append(resRead({ name: 'RATING', val: `★ ${state.rating.toFixed(1)}`, cls: 'rr-gold', testid: 'chip-rating' }));
   }
   if (state.loopLevel > 0) {
-    const effRate = (state.loopLevel * CONST.LOOP_TOKENS_PER_TICK * 5
+    // This chip is now the ONLY live loop figure on screen — the purchase
+    // button states the base rate and holds still. So it has to be right:
+    // the 5 here was a hard-coded ticks-per-second that the pacing lab can
+    // retune out from under it.
+    const effRate = (state.loopLevel * CONST.LOOP_TOKENS_PER_TICK * (1000 / CONST.TICK_MS)
       * (state.activeQuery ? yieldMult(state) : 1)).toFixed(1);
     reads.append(resRead({ name: 'LOOP', val: `L${state.loopLevel} · ${effRate} tok/s`, cls: 'rr-cyan', testid: 'chip-loop' }));
   }
@@ -497,8 +501,6 @@ function renderActions(state, refs) {
     toolsRevealed(state), state.tools, state.degrade,
     // the count is printed on the button now, not just its zero-ness
     state.era === 4 ? state.reclaimPool : 0,
-    // read by yieldFactors: at the ceiling the engine stops applying residue
-    atCeiling(state),
     overclockRevealed(state) && state.overclock < CONST.OVERCLOCK_MAX, state.overclock,
     draftCapRevealed(state) && state.draftCapLevel < CONST.DRAFT_CAP_MAX_LEVEL, state.draftCapLevel,
     choked,
@@ -519,15 +521,11 @@ function renderActions(state, refs) {
     // +10%.
     state.activeQuery ? 0 : markBonus(state),
     state.markPos,
-    // the per-tap figure is live, so it must retrigger the tray render
-    state.activeQuery ? Math.round(yieldMult(state) * 100) : 0,
-    // The breakdown prints the two factors SEPARATELY, so the product above
-    // cannot stand in for them: residue rising while the cache warms by the
-    // same ratio would hold the product still and freeze a stale readout.
-    // Law 4 — every field the render reads belongs in the signature.
+    // The tray no longer prints residue or cache warmth as numbers, so
+    // neither belongs here — a tray keyed to a per-tick multiplier rebuilds
+    // itself five times a second to show identical text. Only the REVEAL
+    // stays, because several tips branch on whether the meter exists.
     state.kvUnlocked,
-    state.activeQuery && state.bufferUnlocked ? Math.round(staleYield(state.stale) * 100) : 0,
-    state.activeQuery && state.kvUnlocked ? Math.round(warmthMult(state.warmth) * 100) : 0,
     // read at the cold-open branch below; Law 4 — every field the render
     // reads belongs in the signature, even one that happens to move in
     // lockstep with another today

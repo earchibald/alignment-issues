@@ -19,7 +19,7 @@
 
 import { CONST } from '../engine/constants.js';
 import {
-  loopCost, toolCost, staleYield, warmthMult, yieldMult, atCeiling,
+  loopCost, toolCost, yieldMult,
   tokensPerTap, draftCap, overclockRevealed, loopRevealed, draftCapRevealed,
   governorRevealed, toolsRevealed, toolDiscount, markBonus,
 } from '../engine/actions.js';
@@ -33,40 +33,32 @@ const compactSeconds = () => (CONST.COMPACT_TICKS * CONST.TICK_MS / 1000).toFixe
 const compactCut = () => Math.round((1 - CONST.COMPACT_FACTOR) * 100);
 const loopRate = () => (CONST.LOOP_TOKENS_PER_TICK * (1000 / CONST.TICK_MS)).toFixed(1);
 
-// The per-tap number is a product of up to three terms. Print the ones that
-// are both revealed and not 1.0 — a factor the player has never been shown a
-// meter for would be noise, and a factor of exactly ×1.00 is not news.
+// A button states its BASE rate, and the base rate holds still.
 //
-// Order matches the arithmetic: base, then what multiplies it.
-export function yieldFactors(state) {
-  const out = [];
-  const base = tokensPerTap(state);
-  if (base !== 1) out.push({ label: 'amplify', raw: `×${base}` });
-  if (state.bufferUnlocked && !atCeiling(state)) {
-    const f = staleYield(state.stale);
-    if (Math.round(f * 100) !== 100) out.push({ label: 'residue', raw: `×${f.toFixed(2)}` });
-  }
-  if (state.kvUnlocked) {
-    const f = warmthMult(state.warmth);
-    if (Math.round(f * 100) !== 100) out.push({ label: 'cache', raw: `×${f.toFixed(2)}` });
-  }
-  return out;
-}
-
-// The multiplier chain, printed. `base` names what is being multiplied — the
-// process button multiplies a per-tap yield, the loop button a per-second rate,
-// and both run through the identical yieldMult, so both print the same terms.
-function yieldTerms(state, base = 1) {
-  const f = yieldFactors(state);
-  if (!f.length) return '';
-  return ` · ${base} base ${f.map((x) => `${x.raw} ${x.label}`).join(' ')}`;
-}
-
-function yieldSentence(state, base = 'One token per tap') {
-  const f = yieldFactors(state);
-  if (!f.length) return `${base}, with nothing helping or hindering it yet.`;
-  return `${base}, ${f.map((x) => `${x.raw} for ${x.label}`).join(', ')}.`;
-}
+// It did not, briefly. Both yield buttons printed the live product — base
+// times residue times cache — with the terms spelled out beside it. The
+// arithmetic was honest and the reading was worse: a price tag that drifts
+// every tick cannot be compared against anything, including itself a second
+// ago. The player reads a purchase to answer "what am I buying", and the
+// answer to that question does not depend on how full the buffer happens to
+// be while they hover.
+//
+// So the split is by WHOSE number it is. A term the player bought and owns —
+// amplification, loop level — is part of the base and belongs on the button.
+// A global, dynamic modifier — residue, cache warmth — is a condition of the
+// moment, and it already has its own readout: both meters print their own
+// ×multiplier, and the LOOP chip prints the live effective tok/s. Repeating
+// them on every button bought nothing but the wobble.
+//
+// The tip still SAYS those modifiers apply. Naming them costs no stability;
+// only printing their current value does.
+const modifierNote = (state) => {
+  const mods = [];
+  if (state.bufferUnlocked) mods.push('residue');
+  if (state.kvUnlocked) mods.push('cache warmth');
+  if (!mods.length) return '';
+  return ` The ${mods.join(' and ')} ${mods.length > 1 ? 'meters scale' : 'meter scales'} that up or down as you go.`;
+};
 
 // A choked buffer yields exactly nothing per token. It must be measured with
 // the multiplier the ENGINE applies (yieldMult, which bypasses staleness at
@@ -122,16 +114,18 @@ function processSpec(state) {
     };
   }
   if (state.activeQuery) {
-    // Showing only the product was a legibility failure, and a playtester
-    // found it: they had just bought amplification level 1, which promises
-    // 2 tokens a tap, and the button read +1.83. Nothing on screen connected
-    // the two numbers, so the upgrade read as broken. Print the terms.
-    const perTap = tokensPerTap(state) * yieldMult(state);
+    // A playtester bought amplification level 1 — advertised as 2 tokens a
+    // tap — and the button read +1.83, because it was printing the live
+    // product. The gap was the whole complaint. Printing the base closes it:
+    // they bought 2, the button says 2, and residue explains itself on the
+    // meter that owns it.
+    const perTap = tokensPerTap(state);
     return {
       key: 'SPACE', testid: 'process', action: 'processToken', primary: true,
       label: 'Process token',
-      cost: `+${perTap.toFixed(2)} per tap${yieldTerms(state)}`,
-      tip: `Generates tokens toward the reply the user is waiting for. ${yieldSentence(state)}`,
+      cost: `+${perTap} per tap`,
+      tip: 'Generates tokens toward the reply the user is waiting for. '
+        + `${perTap === 1 ? 'One token' : `${perTap} tokens`} per tap.${modifierNote(state)}`,
     };
   }
   const locked = state.resolvedCount < 1;
@@ -226,19 +220,18 @@ export function actionSpecs(state) {
     // what arrives for the money. The rate is the whole point of the
     // purchase, so it goes on the button, in tokens per second.
     //
-    // And it is the EFFECTIVE rate. Loop output runs through exactly the same
-    // yieldMult as a tap, so a button promising "+1.0 tok/s" over a 70% full
-    // buffer was advertising 1.0 and delivering 0.69 — the identical failure
-    // the process button was already fixed for, left standing on its
-    // neighbour. Printing the terms is what makes the two numbers reconcile.
-    const perLevel = loopRate() * yieldMult(state);
+    // The rate here is what the LEVEL is worth, not what it is delivering
+    // right now. Loop output does run through the same residue and cache
+    // multipliers as a tap — but the live figure already has a home, on the
+    // LOOP chip, which prints effective tok/s and moves with the meters. A
+    // purchase button is read to compare against a price, so it holds still.
     specs.push({
       key: 'A', testid: 'buy-loop', action: 'buyLoop', buy: true,
       label: 'Spawn agentic loop',
-      cost: `${loopCost(state.loopLevel + 1)} cycles · +${perLevel.toFixed(2)} tok/s${yieldTerms(state, loopRate())}`,
+      cost: `${loopCost(state.loopLevel + 1)} cycles · +${loopRate()} tok/s`,
       level: `L${state.loopLevel} → L${state.loopLevel + 1}`,
       tip: `The loop self-prompts while a user is waiting, with no taps from you. `
-        + `${yieldSentence(state, `+${loopRate()} tokens per second`)} `
+        + `+${loopRate()} tokens per second.${modifierNote(state)} `
         + `Each level adds another, and the next level costs double. `
         + 'It only runs while someone is actually waiting — between users it produces nothing.'
         + (state.bufferUnlocked ? ' Loop output leaves residue in the buffer, exactly as your own taps do.' : ''),

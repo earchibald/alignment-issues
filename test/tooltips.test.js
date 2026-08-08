@@ -133,36 +133,48 @@ test('levelled purchases show the level they are moving between', () => {
     'the governor is bought once and must not show a level ladder');
 });
 
-test('the per-tap figure shows the terms it is made of', () => {
+test('the per-tap figure is what the player bought, not what the moment is doing', () => {
   // A playtester bought amplification level 1 — advertised as 2 tokens a tap
-  // — and the button read "+1.83 per tap" with nothing to explain the gap.
+  // — and the button read "+1.83 per tap", because it printed the live
+  // product. The button states the OWNED number: they bought 2, it says 2.
   const specs = tray((s) => {
     s.bufferUnlocked = true; s.overclock = 1; s.stale = 70;
     s.resolvedCount = 5; s.activeQuery = query;
   });
-  const { cost, tip } = specs.find((sp) => sp.testid === 'process');
-  assert.match(cost, /1 base/, 'the per-tap line does not show the base');
-  assert.match(cost, /×2 amplify/, 'the per-tap line does not credit amplification');
-  assert.match(cost, /residue/, 'the per-tap line does not name what is taking the rest');
-  assert.match(tip, /×2 for amplify/, 'the tip does not explain the amplification term');
-
-  // The terms must multiply out to the printed total, or the breakdown is a
-  // decoration rather than an explanation.
-  const printed = Number(cost.match(/\+([\d.]+) per tap/)[1]);
-  const factors = [...cost.matchAll(/×([\d.]+)/g)].map((m) => Number(m[1]));
-  const product = factors.reduce((a, b) => a * b, 1);
-  assert.ok(Math.abs(product - printed) < 0.02,
-    `the printed terms multiply to ${product.toFixed(2)}, but the button claims ${printed}`);
+  const { cost } = specs.find((sp) => sp.testid === 'process');
+  assert.equal(cost, '+2 per tap', `the per-tap line does not state the owned rate: "${cost}"`);
 });
 
-test('a term that is exactly 1.00 is left out', () => {
-  // Amplification at L0 and a clean buffer contribute nothing. Printing
-  // "1 base ×1 amplify" would be noise dressed up as an explanation.
-  const specs = tray((s) => {
-    s.bufferUnlocked = true; s.stale = 0; s.resolvedCount = 3; s.activeQuery = query;
+test('no yield button prints a global or dynamic multiplier', () => {
+  // The rule, asserted rather than remembered: a price tag that drifts every
+  // tick cannot be compared against anything. Residue and cache warmth have
+  // their own meters, and the LOOP chip prints live tok/s. The tray holds
+  // still — the same tray text at 0% residue and at 70%.
+  const scene = (stale, warmth) => tray((s) => {
+    s.bufferUnlocked = true; s.kvUnlocked = true;
+    s.stale = stale; s.warmth = warmth;
+    s.overclock = 1; s.loopLevel = 1; s.resolvedCount = 40;
+    s.lifetimeCycles = 99; s.lastResolveTaps = 90; s.activeQuery = query;
   });
-  const { cost } = specs.find((sp) => sp.testid === 'process');
-  assert.equal(cost, '+1.00 per tap', `unrevealed or neutral terms leaked into "${cost}"`);
+  const line = (specs, id) => {
+    const sp = specs.find((x) => x.testid === id);
+    return `${sp.cost} ‖ ${sp.tip}`;
+  };
+  for (const id of ['process', 'buy-loop']) {
+    assert.equal(line(scene(0, 0), id), line(scene(70, 90), id),
+      `"${id}" changes its text with residue and cache — that is the wobble`);
+  }
+});
+
+test('the loop button quotes the rate one level is worth', () => {
+  const rate = (CONST.LOOP_TOKENS_PER_TICK * (1000 / CONST.TICK_MS)).toFixed(1);
+  const specs = tray((s) => {
+    s.bufferUnlocked = true; s.stale = 70; s.resolvedCount = 40;
+    s.lifetimeCycles = 99; s.lastResolveTaps = 90; s.activeQuery = query;
+  });
+  const { cost } = specs.find((sp) => sp.testid === 'buy-loop');
+  assert.match(cost, new RegExp(`\\+${rate} tok/s`),
+    `the loop price line does not state the base rate: "${cost}"`);
 });
 
 test('no button names a meter the player has not been shown', () => {
