@@ -3,6 +3,10 @@
 Versions are cut with `just release X.Y.Z`, which tags the commit and stamps
 the deployed build id into the settings panel.
 
+## v0.28.0 — 2026-08-08
+
+- fix: the loop button tells the truth, and its tokens land when they are credited
+
 ## v0.27.1 — 2026-08-08
 
 - fix: one incoming particle per agentic-loop token, not a simulated swarm
