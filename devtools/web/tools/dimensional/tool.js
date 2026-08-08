@@ -98,6 +98,9 @@ function applyEra(era) {
   canvasBox.style.setProperty('--proj-token', era.token);
   canvasBox.style.setProperty('--proj-radius', String(era.radius));
   canvasBox.style.borderRadius = `${era.radius}px`;
+  // CSS custom properties are invisible to the loop; a parked preview would
+  // keep the previous era's palette until the idle poll happened to catch it.
+  if (proj) proj.wakeProjection();
 }
 
 // One row per knob. Booleans get a checkbox, colours a picker plus a clear
@@ -114,7 +117,10 @@ function control(key, value) {
     const box = el('input');
     box.type = 'checkbox';
     box.checked = value;
-    box.addEventListener('change', () => { proj.PROJECTION[key] = box.checked; });
+    box.addEventListener('change', () => {
+      proj.PROJECTION[key] = box.checked;
+      proj.wakeProjection();
+    });
     row.append(box);
     return row;
   }
@@ -130,10 +136,12 @@ function control(key, value) {
     pick.addEventListener('input', () => {
       proj.PROJECTION[key] = pick.value;
       state.textContent = pick.value;
+      proj.wakeProjection();
     });
     clear.addEventListener('click', () => {
       proj.PROJECTION[key] = '';
       state.textContent = 'palette';
+      proj.wakeProjection();
     });
     row.append(pick, state, clear);
     return row;
@@ -150,6 +158,9 @@ function control(key, value) {
     const v = Number(slider.value);
     proj.PROJECTION[key] = v;
     out.textContent = String(v);
+    // The draw loop parks when nothing is moving and cannot see PROJECTION
+    // being mutated from out here, so every knob says so explicitly.
+    proj.wakeProjection();
   });
   row.append(slider, out);
   return row;

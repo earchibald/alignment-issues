@@ -15,7 +15,7 @@ import { DIMENSIONAL_SETTINGS } from '../game/js/config/dimensional-settings.js'
 import { createState } from '../game/js/engine/state.js';
 import { CONST } from '../game/js/engine/constants.js';
 import {
-  projectionProps, waveBoundaryAt, dueForFrame,
+  projectionProps, waveBoundaryAt, dueForFrame, cacheColor, urgentWave, waveUrgency,
   PROJECTION, PROJECTION_DEFAULTS, REF_H, FRAME_MS,
 } from '../game/js/ui/projection.js';
 import { actionSpecs } from '../game/js/ui/actionspecs.js';
@@ -249,4 +249,90 @@ test('the draw loop is paced to the rate its physics were authored at', () => {
     if (dueForFrame(now, last)) { drawn += 1; last = now; }
   }
   assert.ok(drawn >= 59, `60Hz was halved to ${drawn} draws — the slack is too tight`);
+});
+
+test('an empty cache is cool and pale, not an alarm', () => {
+  // The ramp this replaces went red at 0. An empty K/V cache is the ordinary
+  // resting state of a machine nobody has asked anything of yet, and it is the
+  // first thing a new player sees — reading it as alarm also spent the colour
+  // that the states which ARE bad now need.
+  const cold = cacheColor(0);
+  assert.ok(cold.h > 180 && cold.h < 230, `empty cache is hue ${cold.h.toFixed(0)}, wanted a blue`);
+  assert.ok(cold.l > 75, `empty cache lightness ${cold.l.toFixed(0)} — "very light" means pale`);
+  assert.ok(cold.s < 45, `empty cache saturation ${cold.s.toFixed(0)} — pale means unsaturated`);
+});
+
+test('warming walks the cache to green, then to vividness', () => {
+  const cold = cacheColor(0);
+  const mid = cacheColor(60);
+  const hot = cacheColor(100);
+
+  // Hue arrives at green by the midpoint and then stops moving.
+  assert.ok(mid.h > 120 && mid.h < 150, `midpoint hue ${mid.h.toFixed(0)} is not green`);
+  assert.ok(Math.abs(hot.h - mid.h) < 1, 'hue kept travelling past the green it had arrived at');
+
+  // The last stretch is saturation and depth, which is what "gaining
+  // saturation as we progress" asks for.
+  assert.ok(hot.s > mid.s + 20, `saturation only moved ${(hot.s - mid.s).toFixed(0)} over the top 40%`);
+  assert.ok(hot.l < mid.l, 'a fully warm cache should read deeper, not paler');
+
+  // Monotone hue: no wandering back toward blue on the way.
+  let prev = cold.h;
+  for (let h = 5; h <= 60; h += 5) {
+    const c = cacheColor(h);
+    assert.ok(c.h <= prev + 1e-6, `hue rose at ${h}% — it should only fall toward green`);
+    prev = c.h;
+  }
+});
+
+test('the blue holds through the early warmth rather than leaving immediately', () => {
+  // Eased, not linear: a nearly-cold cache must still read as cold. At 20%
+  // warmth a linear ramp would already be a third of the way to green.
+  const cold = cacheColor(0);
+  const early = cacheColor(20);
+  const travelled = (cold.h - early.h) / (cold.h - cacheColor(60).h);
+  assert.ok(travelled < 0.25, `20% warmth already travelled ${(travelled*100).toFixed(0)}% of the way to green`);
+});
+
+test('a healthy buffer leaves the wave exactly the era colour it inherited', () => {
+  // The healthy anchor is the ERA's own wave colour, so the CRT eras keep
+  // their palette. Any drift at 100% would tint every era toward one hue.
+  const violet = { h: 270, s: 91, l: 65 };
+  const healthy = urgentWave(violet, waveUrgency(100));
+  assert.ok(Math.abs(healthy.h - violet.h) < 0.01, 'the wave is not the era colour at full health');
+  assert.ok(Math.abs(healthy.s - violet.s) < 0.01);
+  assert.ok(Math.abs(healthy.l - violet.l) < 0.01);
+});
+
+test('a full buffer turns the wave urgent red, whichever era it started in', () => {
+  for (const base of [{ h: 270, s: 91, l: 65 }, { h: 182, s: 52, l: 58 }]) {
+    const dead = urgentWave(base, waveUrgency(0));
+    const h = dead.h;
+    const isRed = h < 12 || h > 348;
+    assert.ok(isRed, `hue ${h.toFixed(0)} from base ${base.h} is not red`);
+    assert.ok(dead.s > 70, `red at ${dead.s.toFixed(0)}% saturation is not urgent`);
+    assert.ok(dead.l > 40 && dead.l < 62, `lightness ${dead.l.toFixed(0)} is not the mid-tone asked for`);
+  }
+});
+
+test('the wave takes the warm route round the wheel, never the cold one', () => {
+  // Violet must climb through magenta; cyan must fall through green and amber.
+  // The other direction is a tour of colours that mean nothing here — a violet
+  // wave passing through blue and cyan on its way to red reads as "colder".
+  const violet = urgentWave({ h: 270, s: 91, l: 65 }, waveUrgency(50));
+  assert.ok(violet.h > 270, `violet went DOWN to ${violet.h.toFixed(0)} — through blue, the cold way`);
+
+  const cyan = urgentWave({ h: 182, s: 52, l: 58 }, waveUrgency(50));
+  assert.ok(cyan.h < 182, `cyan went UP to ${cyan.h.toFixed(0)} — through blue, the cold way`);
+});
+
+test('urgency only ever increases as the buffer fills', () => {
+  let prev = -1;
+  for (let h = 100; h >= 0; h -= 5) {
+    const u = waveUrgency(h);
+    assert.ok(u > prev, `urgency did not rise between health ${h + 5} and ${h}`);
+    prev = u;
+  }
+  assert.equal(waveUrgency(100), 0);
+  assert.equal(waveUrgency(0), 1);
 });

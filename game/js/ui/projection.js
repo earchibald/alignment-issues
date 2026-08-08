@@ -96,6 +96,113 @@ export const PROJECTION = { ...DEFAULTS, ...DIMENSIONAL_SETTINGS };
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
+// --- cache warmth as colour ------------------------------------------------
+//
+// An empty K/V cache is not a fault. It is the ordinary resting state of a
+// machine nobody has asked anything of yet, and the first thing a new player
+// sees. Reading it as alarm red — which is what a straight red-to-green hue
+// ramp did — told them something was wrong before they had done anything at
+// all, and left no colour in reserve for the states that ARE bad.
+//
+// So an empty cache is a pale, cool blue: present, unremarkable, cold. Warming
+// walks it round to green, and the last stretch is carried by SATURATION
+// rather than hue — the difference between a warm cache and a very warm one is
+// vividness, not a different colour. The hue leg is eased so a nearly-cold
+// cache still reads as cold rather than as almost-green.
+const CACHE_COLD = { h: 202, s: 34, l: 84 };   // empty: pale ice blue
+const CACHE_MID = { h: 138, s: 55, l: 63 };    // arrived at green, still muted
+const CACHE_WARM = { h: 138, s: 88, l: 50 };   // fully warm: vivid
+// The fraction of warmth by which the hue has finished travelling. Past this
+// point only saturation and depth move.
+const CACHE_HUE_DONE = 0.6;
+
+const mix = (a, b, k) => a + (b - a) * k;
+
+export function cacheColor(cacheHealth) {
+  const t = clamp(cacheHealth, 0, 100) / 100;
+  const [from, to, k] = t <= CACHE_HUE_DONE
+    // Eased (not linear) so the blue holds through the early warmth.
+    ? [CACHE_COLD, CACHE_MID, (t / CACHE_HUE_DONE) ** 1.6]
+    : [CACHE_MID, CACHE_WARM, (t - CACHE_HUE_DONE) / (1 - CACHE_HUE_DONE)];
+  return { h: mix(from.h, to.h, k), s: mix(from.s, to.s, k), l: mix(from.l, to.l, k) };
+}
+
+const hsl = (c) => `hsl(${c.h.toFixed(1)}, ${c.s.toFixed(1)}%, ${c.l.toFixed(1)}%)`;
+
+// --- context health as colour ----------------------------------------------
+//
+// The waves already say how full the buffer is by how far they get. Colour now
+// says it a second way, because the geometry only becomes legible once you
+// have seen a healthy wave to compare against — a player meeting the button at
+// 40% has no reference and reads short waves as "that is what waves look
+// like".
+//
+// The healthy end is the ERA'S OWN wave colour, not a fixed purple, so the CRT
+// eras keep their palette and still go urgent. From there it walks to a
+// mid-tone red, and it takes the WARM path round the wheel: violet through
+// magenta, or cyan down through green and amber. The other way round is a
+// tour of colours that mean nothing here.
+const URGENT = { s: 78, l: 52 };
+// Hues above this are violets and blues, which reach red faster going up
+// through magenta; everything below is cyan or greener and reads better
+// descending through amber.
+const WARM_PATH_ABOVE = 240;
+
+// Colour leads the constriction slightly: the boundary closes quadratically
+// and mostly at the very end, so a purely quadratic tint would arrive too late
+// to be a warning. The exponent keeps it near the era's colour while the
+// buffer is comfortable, then moves steadily.
+export const waveUrgency = (contextHealth) => (1 - clamp(contextHealth, 0, 100) / 100) ** 1.3;
+
+export function urgentWave(base, urgency) {
+  const k = clamp(urgency, 0, 1);
+  // Both ends are red; only the route differs. 360 and 0 are the same colour.
+  const end = base.h > WARM_PATH_ABOVE ? 360 : 0;
+  return {
+    h: mix(base.h, end, k) % 360,
+    s: mix(base.s, URGENT.s, k),
+    l: mix(base.l, URGENT.l, k),
+  };
+}
+
+// --- colour parsing ---------------------------------------------------------
+//
+// Theme values arrive as whatever CSS the stylesheet used. Resolving them
+// through a scratch 2D context is the one way to normalise any CSS colour
+// without shipping a parser.
+let probeCtx = null;
+function toRgb(color) {
+  if (!probeCtx) probeCtx = document.createElement('canvas').getContext('2d');
+  probeCtx.fillStyle = '#000';
+  probeCtx.fillStyle = color;
+  const out = probeCtx.fillStyle;
+  if (out.startsWith('#')) {
+    const n = parseInt(out.slice(1), 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+  const nums = (out.match(/[\d.]+/g) || ['0', '0', '0']).map(Number);
+  return { r: nums[0], g: nums[1], b: nums[2] };
+}
+
+export function rgbToHsl({ r, g, b }) {
+  const R = r / 255;
+  const G = g / 255;
+  const B = b / 255;
+  const max = Math.max(R, G, B);
+  const min = Math.min(R, G, B);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l: l * 100 };
+  const d = max - min;
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h;
+  if (max === R) h = ((G - B) / d) % 6;
+  else if (max === G) h = (B - R) / d + 2;
+  else h = (R - G) / d + 4;
+  h *= 60;
+  if (h < 0) h += 360;
+  return { h, s: s * 100, l: l * 100 };
+}
+
 // How far a tap's wave gets before it hits the wall — the context meter's
 // entire readout, and the only piece of the draw loop worth extracting.
 //
@@ -170,6 +277,7 @@ let sized = false;
 // style resolution, so it is sampled about twice a second and on resize.
 let theme = { face: '#141a22', wave: '#a855f7', token: '#38bdf8', radius: 16 };
 let themeAge = 1e9;
+let waveBaseHsl = { h: 270, s: 91, l: 65 };
 
 function readTheme() {
   const cs = getComputedStyle(node);
@@ -184,6 +292,9 @@ function readTheme() {
     token: PROJECTION.tokenColor || pick('--proj-token', '#38bdf8'),
     radius: parseFloat(pick('--proj-radius', '16')) || 0,
   };
+  // The wave's healthy anchor, parsed once per theme read rather than per
+  // frame: context health tints away from it, and it is the era's own colour.
+  waveBaseHsl = rgbToHsl(toRgb(theme.wave));
   themeAge = 0;
 }
 
@@ -365,16 +476,18 @@ function draw(ts) {
   const wx = reduced ? 0 : (Math.random() - 0.5) * wobbleAmount;
   const wy = reduced ? 0 : (Math.random() - 0.5) * wobbleAmount;
   if (orbWobble > 0) orbWobble *= 0.9;
+  // Snap to a hard zero. Multiplicative decay only approaches it, and "is the
+  // orb still moving" is now a decision the idle park makes every frame.
+  if (orbWobble < 0.01) orbWobble = 0;
 
-  // Hue is the cache meter: green when warm, red when cold.
-  const hue = (cacheHealth / 100) * 120;
-  const baseColor = `hsl(${hue}, 80%, 60%)`;
+  const col = cacheColor(cacheHealth);
+  const baseColor = hsl(col);
   let ringColor = baseColor;
-  let ringGlowColor = `hsl(${hue}, 100%, 75%)`;
+  let ringGlowColor = hsl({ h: col.h, s: Math.min(100, col.s + 14), l: Math.min(92, col.l + 14) });
   if (P.duotoneRing) {
-    const ringHue = (hue + 35) % 360;
-    ringColor = `hsl(${ringHue}, 70%, 45%)`;
-    ringGlowColor = `hsl(${ringHue}, 90%, 60%)`;
+    const ringHue = (col.h + 35) % 360;
+    ringColor = hsl({ h: ringHue, s: col.s * 0.85, l: col.l * 0.78 });
+    ringGlowColor = hsl({ h: ringHue, s: Math.min(100, col.s + 20), l: Math.min(90, col.l + 10) });
   }
 
   if (!reduced && sparkleEnergy > 0) {
@@ -397,6 +510,10 @@ function draw(ts) {
     );
     ctx.clip();
     const waveBoundary = waveBoundaryAt(contextHealth, ringRadius, W, H, s);
+    // Colour carries the same fact as the boundary. Length alone is only
+    // legible against a healthy wave you have already seen; a player meeting
+    // the button at 40% reads short waves as simply what waves look like.
+    const waveInk = hsl(urgentWave(waveBaseHsl, waveUrgency(contextHealth)));
     for (const w of waves) {
       if (w.r > waveBoundary) {
         w.v *= 0.75;
@@ -406,11 +523,11 @@ function draw(ts) {
       }
       w.r += w.v;
       if (w.life > 0) {
-        ctx.strokeStyle = theme.wave;
+        ctx.strokeStyle = waveInk;
         ctx.globalAlpha = P.waveOpacity * w.life;
         ctx.lineWidth = (10 + (1 - w.life) * 40) * s;
         ctx.shadowBlur = 30 * s;
-        ctx.shadowColor = theme.wave;
+        ctx.shadowColor = waveInk;
         ctx.beginPath();
         ctx.arc(cx + wx, cy + wy, w.r, 0, Math.PI * 2);
         ctx.stroke();
@@ -511,7 +628,42 @@ function draw(ts) {
     ctx.stroke();
   }
 
-  if (!reduced) schedule();
+  if (reduced) return;
+
+  // --- park when nothing is moving ---
+  //
+  // With the cache-health jitter gone the composition is genuinely static at
+  // rest: an idle button was redrawing an unchanging picture sixty times a
+  // second, with a shadowBlur on every element, forever.
+  //
+  // "Resting" means every emitter is empty AND every decaying value has
+  // reached its floor. The ring has to be AT its target, not near it, or the
+  // last few frames of a settle get dropped.
+  const resting = waves.length === 0
+    && sparkles.length === 0
+    && particlesIn.length === 0
+    && tapMultiplier === 0
+    && orbWobble === 0
+    && sparkleEnergy === 0
+    && !P.alwaysSparkle
+    && autoRate === 0
+    && Math.abs(ringRadius - targetRadius) < 0.05
+    && Math.abs(ringThickness - targetThickness) < 0.05;
+
+  settledFrames = resting ? settledFrames + 1 : 0;
+  // Keep drawing for a moment after the last motion. The face is composited at
+  // partial alpha every frame, so the trail is still fading long after the
+  // thing that cast it has gone; parking immediately freezes a ghost.
+  if (settledFrames < SETTLE_FRAMES) { schedule(); return; }
+
+  // Parked. Nothing is scheduled, so the tab can idle properly.
+  //
+  // It comes back on a slow poll rather than purely on demand. Every real wake
+  // is wired up — a tap, a meter moving, a resize, a tray rebuild — but a
+  // missed one would leave a permanently frozen button, and the failure is
+  // silent. Two cheap frames a second is a rounding error next to sixty, and
+  // it makes the whole mechanism self-healing.
+  idleTimer = setTimeout(() => { idleTimer = 0; schedule(); }, IDLE_POLL_MS);
 }
 
 function spawnSparkles(amount, type, s) {
@@ -533,9 +685,24 @@ function spawnSparkles(amount, type, s) {
   }
 }
 
+// Frames of stillness before parking. At a trail alpha of 0.3 the residue is
+// down to ~1e-5 of its original after 30, so nothing visible is left frozen.
+const SETTLE_FRAMES = 30;
+const IDLE_POLL_MS = 500;
+let settledFrames = 0;
+let idleTimer = 0;
+
 function schedule() {
   if (raf || !node) return;
   raf = requestAnimationFrame(draw);
+}
+
+// Something changed that the loop cannot see for itself. Cancels the idle
+// poll, clears the settle count and draws on the next frame.
+export function wakeProjection() {
+  settledFrames = 0;
+  if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+  if (reduced) paintOnce(); else schedule();
 }
 
 // Under prefers-reduced-motion nothing loops. A frame is painted when
@@ -566,7 +733,7 @@ export function projectionNode() {
     // Every tray rebuild passes through here, so this doubles as the loop's
     // heartbeat: schedule() is a no-op while a frame is already pending, and
     // restarts it if anything ever did stop it.
-    if (reduced) paintOnce(); else schedule();
+    wakeProjection();
     return node;
   }
   node = document.createElement('canvas');
@@ -579,7 +746,7 @@ export function projectionNode() {
   reduced = mq.matches;
   mq.addEventListener('change', (e) => {
     reduced = e.matches;
-    if (reduced) paintOnce(); else schedule();
+    wakeProjection();
   });
   // A tray rebuild changes the button's width without a window resize, so the
   // element is observed rather than the viewport. This is also the ONLY reader
@@ -593,7 +760,7 @@ export function projectionNode() {
       W = box.width;
       H = box.height;
       sizeDirty = true;
-      if (reduced) paintOnce();
+      wakeProjection();
     }).observe(node);
   } else {
     // No observer: fall back to measuring, but only on a window resize rather
@@ -601,7 +768,7 @@ export function projectionNode() {
     const measure = () => {
       const r = node.getBoundingClientRect();
       W = r.width; H = r.height; sizeDirty = true;
-      if (reduced) paintOnce();
+      wakeProjection();
     };
     window.addEventListener('resize', measure);
     queueMicrotask(measure);
@@ -614,20 +781,18 @@ export function projectionNode() {
 // burst that lands between two frames still emits one wave per press.
 export function projectionTap(n = 1) {
   taps += n;
-  if (reduced) paintOnce();
+  wakeProjection();
 }
 
 export function setProjectionInput(state) {
   const next = projectionProps(state);
-  if (reduced
-    && (next.autoRate !== live.autoRate
-      || next.contextHealth !== live.contextHealth
-      || next.cacheHealth !== live.cacheHealth)) {
-    live = next;
-    paintOnce();
-    return;
-  }
+  const changed = next.autoRate !== live.autoRate
+    || next.contextHealth !== live.contextHealth
+    || next.cacheHealth !== live.cacheHealth;
   live = next;
+  // A meter moving is a reason to repaint whether or not the loop is parked,
+  // and whether or not motion is reduced — the colour is the readout.
+  if (changed) wakeProjection();
 }
 
 // Stop the loop and forget the canvas. The game never calls this — its node is
@@ -637,7 +802,10 @@ export function setProjectionInput(state) {
 // projectionNode() builds a fresh one on the next call.
 export function stopProjection() {
   if (raf) cancelAnimationFrame(raf);
+  if (idleTimer) clearTimeout(idleTimer);
   raf = 0;
+  idleTimer = 0;
+  settledFrames = 0;
   node = null;
   ctx = null;
   sized = false;
@@ -662,5 +830,5 @@ export function resetProjection() {
   sized = false;
   taps = 0;
   lastTapCount = 0;
-  if (reduced) paintOnce();
+  wakeProjection();
 }

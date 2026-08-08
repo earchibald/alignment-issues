@@ -21,8 +21,72 @@ game is decided in `projectionProps(state)`, which is pure and tested.
 | :--- | :--- | :--- |
 | `tapsCount` | A landed `processToken` | One wave leaves the ring per press |
 | `autoRate` | Loop level × rate, **only while a user is waiting** | Tokens fly in from off-face |
-| `contextHealth` | `100 − stale`, once the buffer is revealed | How far a wave gets before it hits the wall |
-| `cacheHealth` | `warmth`, once the K/V cache is revealed | Orb hue, red → green |
+| `contextHealth` | `100 − stale`, once the buffer is revealed | How far a wave gets before it hits the wall, **and** the wave's colour |
+| `cacheHealth` | `warmth`, once the K/V cache is revealed | Orb and ring colour, pale blue → vivid green |
+
+## The colour language
+
+Two meters, two channels, read at a glance without a legend.
+
+**The orb is the K/V cache.** An empty cache is a pale, cool blue — it is the
+ordinary resting state of a machine nobody has asked anything of yet, and it is
+the first thing a new player sees. The original ramp went red at zero, which
+told them something was wrong before they had done anything, and spent the one
+colour the genuinely bad states needed.
+
+| Warmth | Colour |
+| :--- | :--- |
+| 0% | `hsl(202 34% 84%)` — pale ice blue |
+| 40% | `hsl(169 45% 73%)` |
+| 60% | `hsl(138 55% 63%)` — arrived at green, still muted |
+| 100% | `hsl(138 88% 50%)` — vivid |
+
+The hue finishes travelling at 60% and the last stretch is carried by
+**saturation**: the difference between a warm cache and a very warm one is
+vividness, not a different colour. The hue leg is eased (`^1.6`) so a
+nearly-cold cache still reads as cold — at 20% warmth it has covered under a
+quarter of the distance to green.
+
+**The waves are the context buffer.** They already said how full it was by how
+far they got, but length is only legible against a healthy wave you have
+already seen; a player meeting the button at 40% reads short waves as simply
+what waves look like. Colour says it a second way.
+
+| Health | From violet (eras 0–2) | From cyan (eras 3–4) |
+| :--- | :--- | :--- |
+| 100% | `hsl(270 91% 65%)` | `hsl(182 52% 58%)` |
+| 50% | `hsl(307 86% 60%)` — magenta | `hsl(108 63% 56%)` — green |
+| 0% | `hsl(0 78% 52%)` | `hsl(0 78% 52%)` |
+
+The healthy end is the **era's own** wave colour, so the CRT eras keep their
+palette and still go urgent. Both routes take the warm path round the wheel —
+violet climbs through magenta, cyan descends through green and amber. The other
+direction is a tour of colours that mean nothing here, and a violet wave passing
+through blue on its way to red would read as *colder*.
+
+Urgency uses a gentler curve (`^1.3`) than the boundary's quadratic, so the
+colour leads the constriction: you get the warning before the waves visibly
+choke.
+
+## Idle is idle
+
+With the cache-health jitter gone the composition is genuinely static at rest,
+so the loop parks. "Resting" means every emitter is empty and every decaying
+value has hit its floor — no waves, no sparkles, no incoming tokens, no tap
+still settling, and the ring exactly at its target rather than near it.
+
+It keeps drawing for 30 frames after the last motion, because the face is
+composited at partial alpha and the trail is still fading long after the thing
+that cast it has gone. Parking sooner freezes a ghost.
+
+Parked, it polls at 2fps rather than stopping dead. Every real wake is wired up
+— a tap, a meter moving, a resize, a tray rebuild, a tuner knob — but a missed
+one would leave a permanently frozen button and the failure is silent. Two
+frames a second is a rounding error next to sixty and it makes the mechanism
+self-healing.
+
+Measured: **60fps → 1.7fps idle**, a tap wakes it to 60 immediately, and it
+settles back to 2.
 
 Two rules hold across all four:
 
