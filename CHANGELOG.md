@@ -3,6 +3,10 @@
 Versions are cut with `just release X.Y.Z`, which tags the commit and stamps
 the deployed build id into the settings panel.
 
+## v0.27.1 — 2026-08-08
+
+- fix: one incoming particle per agentic-loop token, not a simulated swarm
+
 ## v0.27.0 — 2026-08-08
 
 - feat: colour carries both meters, and an idle button is actually idle
