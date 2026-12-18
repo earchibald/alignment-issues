@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amendment card game</title>
+<meta name="claude:search" content="Amendment is a two-player card game against Claude with a standard 52-card deck. Each player holds 26 cards and discards one card per turn; the first player with no cards wins and may then amend the rules. The page shows a dark petrol card table with ivory cards, a discard pile, and a statute panel that lists the rules in force. It works with mouse or keyboard. Also known as a shedding game or a self-amending rules game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one card table (opponent, pile, your hand) beside a "statute" column that prints the rules in force. Single theme by choice: the table is one visual world. */
+:root {
+  color-scheme: dark;
+  --table: #14404b;
+  --table-deep: #0a242c;
+  --rim: #0b171c;
+  --ivory: #f6f1e4;
+  --ink: #171b20;
+  --text: #e8efec;
+  --muted: #a3b9ba;
+  --brass: #e3b758;
+  --red: #b21e2b;
+  --blue: #1b5aa3;
+  --green: #1c7439;
+  --back: #7b1f2c;
+  --font-display: "Bodoni Moda", "Didot", "Bodoni MT", Georgia, serif;
+  --font-body: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  --cw: clamp(58px, 6.4vw, 86px);
+  --ch: calc(var(--cw) * 1.42);
+  --bw: clamp(34px, 4.2vw, 48px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--rim);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+
+.page {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  grid-template-areas: "head head" "table statute";
+}
+@media (max-width: 960px) {
+  .page { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "table" "statute"; }
+}
+
+/* Header */
+.head { grid-area: head; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
+.head h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(30px, 4vw, 44px);
+  letter-spacing: -0.01em;
+  line-height: 1;
+  margin: 0;
+}
+.head h1 em { font-weight: 500; color: var(--brass); }
+.head .meta { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.head .actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  background: transparent;
+  border: 1.5px solid var(--muted);
+  border-radius: 999px;
+  padding: 7px 16px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.btn:hover { border-color: var(--text); background: rgba(255,255,255,.06); }
+.btn.primary { background: var(--brass); border-color: var(--brass); color: var(--ink); font-weight: 700; }
+.btn.primary:hover { background: #f0c869; }
+.btn[aria-pressed="true"] { background: var(--text); color: var(--ink); border-color: var(--text); }
+
+/* Table */
+.table {
+  grid-area: table;
+  position: relative;
+  border-radius: 28px;
+  padding: clamp(14px, 2.2vw, 28px);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 42%, rgba(255,255,255,.10), transparent 70%),
+    radial-gradient(ellipse at 50% 50%, var(--table), var(--table-deep) 115%);
+  box-shadow:
+    inset 0 0 0 2px rgba(227,183,88,.35),
+    inset 0 0 0 10px var(--rim),
+    inset 0 0 0 11px rgba(255,255,255,.08),
+    inset 0 18px 60px rgba(0,0,0,.45);
+  display: grid;
+  gap: clamp(10px, 1.6vw, 20px);
+  grid-template-rows: auto minmax(calc(var(--ch) * 1.7), 1fr) auto;
+  min-height: 620px;
+}
+.seat { display: grid; gap: 10px; justify-items: center; min-width: 0; }
+.seat-label { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px; font-size: 15px; }
+.seat-label .name { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+.seat-label .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.turn-pill {
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  border: 1.5px solid transparent;
+  color: var(--muted);
+}
+.turn-pill.on { background: var(--brass); color: var(--ink); }
+.turn-pill.off { border-color: rgba(163,185,186,.45); }
+
+/* Opponent fan */
+.fan { display: flex; justify-content: center; height: calc(var(--bw) * 1.42 + 14px); padding-top: 4px; }
+.fan .cardback {
+  width: var(--bw); height: calc(var(--bw) * 1.42);
+  flex: none;
+  margin-left: calc(var(--bw) * -0.74);
+  transform-origin: 50% 160%;
+  transform: rotate(calc(var(--o) * 1.5deg));
+}
+.fan .cardback:first-child { margin-left: 0; }
+.cardback {
+  border-radius: 7%/5%;
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.13) 0 2px, transparent 2px 7px),
+    linear-gradient(160deg, #93293a, var(--back) 60%, #561520);
+  box-shadow: inset 0 0 0 3px var(--ivory), inset 0 0 0 4px rgba(0,0,0,.35), 0 2px 5px rgba(0,0,0,.45);
+}
+
+/* Centre */
+.centre { display: grid; place-items: center; position: relative; min-width: 0; }
+.pile { position: relative; margin-inline: auto; max-width: 100%; width: calc(var(--cw) * 2.6); height: calc(var(--ch) * 1.5); }
+.pile .slot {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--cw); height: var(--ch);
+  transform: translate(-50%, -50%);
+  border: 2px dashed rgba(232,239,236,.35);
+  border-radius: 8px;
+  display: grid; place-items: center;
+  color: var(--muted); font-size: 13px; text-align: center; padding: 6px;
+}
+.pile .card {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot));
+}
+.pile .card.enter { animation: land .38s cubic-bezier(.2,.8,.25,1) backwards; }
+@keyframes land {
+  from { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--from))) rotate(0deg) scale(1.12); opacity: .1; }
+}
+.pile-count { margin-top: 6px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
+.status {
+  margin: 10px auto 0; max-width: 46ch; text-align: center; min-height: 2.9em;
+  font-size: 16px;
+}
+
+/* Cards */
+.card {
+  width: var(--cw); height: var(--ch);
+  flex: none;
+  border: 0; padding: 0;
+  border-radius: 7%/5%;
+  background: linear-gradient(155deg, #fffdf6, var(--ivory) 55%, #e4dcc8);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), 0 1px 0 #cfc6ae, 0 2px 0 #b9b099, 0 5px 9px rgba(0,0,0,.42);
+  font-family: var(--font-display);
+  position: relative;
+  display: block;
+  user-select: none;
+}
+.card.s-h, .card.s-d { color: var(--red); }
+.four .card.s-d { color: var(--blue); }
+.four .card.s-c { color: var(--green); }
+.card .idx {
+  position: absolute; left: 7%; top: 4%;
+  display: grid; justify-items: center;
+  line-height: .95; font-weight: 700;
+  font-size: calc(var(--cw) * .27);
+  font-variant-numeric: lining-nums;
+}
+.card .idx i { font-style: normal; font-size: .86em; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", serif; }
+.card .idx.br { left: auto; top: auto; right: 7%; bottom: 4%; transform: rotate(180deg); }
+.card .pip {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: calc(var(--cw) * .58);
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", serif;
+  padding-left: 18%; padding-top: 10%;
+}
+
+/* Your hand: fixed-step grid; each card overflows its cell so cards overlap. */
+.hand {
+  width: 100%;
+  max-width: calc(var(--cols) * (var(--cw) + 6px) + var(--cw));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  padding-right: var(--cw);
+  row-gap: 10px;
+  padding-top: 16px;
+}
+.hand .cell { min-width: 0; height: var(--ch); }
+.hand .card { cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
+.hand .card:hover, .hand .card:focus-visible {
+  transform: translateY(-14px);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), 0 1px 0 #cfc6ae, 0 2px 0 #b9b099, 0 16px 18px rgba(0,0,0,.5);
+}
+.hand .card:focus-visible { outline: 3px solid var(--brass); outline-offset: 1px; }
+.hand .card[aria-disabled="true"] { cursor: default; filter: saturate(.75) brightness(.88); }
+.hand .card[aria-disabled="true"]:hover { transform: none; }
+.hand-empty { color: var(--muted); padding: 16px 0; }
+
+/* Result */
+.result {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(520px, calc(100% - 32px));
+  background: var(--ivory); color: var(--ink);
+  border-radius: 6px;
+  padding: 22px 24px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 24px 60px rgba(0,0,0,.6);
+  z-index: 5;
+  display: grid; gap: 12px;
+}
+.result h2 { font-family: var(--font-display); font-size: 30px; line-height: 1.05; margin: 0; text-wrap: balance; }
+.result p { margin: 0; }
+.result .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.result .btn { border-color: var(--ink); }
+.result .btn:hover { background: rgba(0,0,0,.07); border-color: var(--ink); }
+.result .btn.primary { background: var(--ink); color: var(--ivory); }
+.result .btn.primary:hover { background: #2b323a; }
+.result code { font-size: 13px; background: rgba(0,0,0,.08); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+.result :focus-visible { outline-color: var(--red); }
+.result h2:focus { outline: none; }
+
+/* Statute column */
+.statute {
+  grid-area: statute;
+  background: var(--ivory); color: var(--ink);
+  border-radius: 6px;
+  padding: 22px 22px 18px;
+  align-self: start;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.4);
+}
+.statute h2 {
+  font-family: var(--font-display); font-size: 24px; margin: 0 0 2px; line-height: 1.1;
+}
+.statute .sub { font-size: 13px; color: #5a5f63; margin: 0 0 12px; border-bottom: 3px double var(--ink); padding-bottom: 10px; }
+.statute h3 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin: 16px 0 6px; }
+.statute ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.statute li { display: grid; grid-template-columns: 2.4em 1fr; gap: 4px; font-size: 15px; }
+.statute li b { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 17px; color: var(--red); }
+.statute .note { font-size: 13.5px; color: #44494d; margin: 6px 0 0; }
+.statute dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 14px; align-items: baseline; }
+.statute dt { white-space: nowrap; }
+.statute dd { margin: 0; }
+kbd {
+  font-family: var(--font-body); font-size: 12px; font-weight: 700;
+  border: 1px solid var(--ink); border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; background: #fff;
+}
+.statute .record { font-variant-numeric: tabular-nums; font-size: 14px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pile .card.enter { animation: none; }
+  .hand .card { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header class="head">
+    <h1>Amend<em>ment</em></h1>
+    <span class="meta">Version 0.1.0 · Ruleset 1 · <span id="record">No games completed</span></span>
+    <div class="actions">
+      <button class="btn" id="btn-four" type="button" aria-pressed="false">Four-colour suits</button>
+      <button class="btn" id="btn-new" type="button">New game</button>
+    </div>
+  </header>
+
+  <main class="table" aria-label="Card table">
+    <section class="seat" aria-label="Claude">
+      <div class="seat-label">
+        <span class="name">Claude</span>
+        <span class="count" id="count-claude"></span>
+        <span class="turn-pill" id="pill-claude"></span>
+      </div>
+      <div class="fan" id="fan" aria-hidden="true"></div>
+    </section>
+
+    <section class="centre" aria-label="Discard pile">
+      <div>
+        <div class="pile" id="pile"></div>
+        <div class="pile-count" id="pile-count"></div>
+        <p class="status" id="status" aria-hidden="true"></p>
+      </div>
+    </section>
+
+    <section class="seat" aria-label="You">
+      <div class="seat-label">
+        <span class="name">You</span>
+        <span class="count" id="count-you"></span>
+        <span class="turn-pill" id="pill-you"></span>
+      </div>
+      <div class="hand" id="hand" role="group" aria-label="Your hand"></div>
+    </section>
+
+    <div id="result-host"></div>
+  </main>
+
+  <aside class="statute" aria-label="Rules in force">
+    <h2>Rules in force</h2>
+    <p class="sub">Ruleset 1. The winner of each game may amend this page.</p>
+
+    <h3>Rules</h3>
+    <ol>
+      <li><b>§1</b><span>To win, discard all your cards.</span></li>
+      <li><b>§2</b><span>To begin, divide the deck of 52 cards evenly between the two players.</span></li>
+      <li><b>§3</b><span>The winner may make one change: a new rule, a technical or design input, or a change to or removal of an existing rule.</span></li>
+      <li><b>§4</b><span>The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands.</span></li>
+    </ol>
+
+    <h3>Table defaults</h3>
+    <ol>
+      <li><b>D1</b><span>A coin flip selects the player who discards first.</span></li>
+      <li><b>D2</b><span>Players alternate turns.</span></li>
+      <li><b>D3</b><span>On a turn, a player discards one card of their choice.</span></li>
+      <li><b>D4</b><span>You see your cards. You do not see Claude's cards.</span></li>
+    </ol>
+    <p class="note">The rules do not say how a turn works. The defaults fill that gap. They are not rules, and a winner can replace them.</p>
+
+    <h3>Controls</h3>
+    <dl>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move along your hand</dd>
+      <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Go to the first or last card</dd>
+      <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd>Discard the selected card</dd>
+      <dt>Mouse</dt><dd>Click a card to discard it</dd>
+    </dl>
+  </aside>
+</div>
+
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+'use strict';
+const VERSION = '0.1.0';
+const SUITS = [
+  { key: 's', name: 'spades', glyph: '\u2660\uFE0E' },
+  { key: 'h', name: 'hearts', glyph: '\u2665\uFE0E' },
+  { key: 'c', name: 'clubs', glyph: '\u2663\uFE0E' },
+  { key: 'd', name: 'diamonds', glyph: '\u2666\uFE0E' },
+];
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const RANK_NAMES = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King'];
+const PLAYER_NAME = { you: 'You', claude: 'Claude' };
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const narrow = matchMedia('(max-width: 640px)');
+
+let state = null;
+let focusIdx = 0;
+let wantFocus = false;
+let justPlayed = false;
+let timer = 0;
+let confirmNew = 0;
+
+const suitOf = id => SUITS[Math.floor(id / 13)];
+const cardName = id => `${RANK_NAMES[id % 13]} of ${suitOf(id).name}`;
+
+function store(key, value) {
+  try {
+    if (value === undefined) return JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) { return null; }
+}
+
+/* ---------- Game logic ---------- */
+function newGame() {
+  const deck = Array.from({ length: 52 }, (_, i) => i);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  const sort = a => a.sort((x, y) => x - y);
+  const first = Math.random() < 0.5 ? 'you' : 'claude';
+  state = {
+    v: 1,
+    hands: { you: sort(deck.slice(0, 26)), claude: sort(deck.slice(26)) },
+    pile: [],
+    turn: first,
+    first,
+    over: null,
+    moves: 0,
+    counted: false,
+    status: first === 'you'
+      ? 'The coin flip selects you. Discard a card to start.'
+      : 'The coin flip selects Claude. Claude discards first.',
+  };
+  focusIdx = 0;
+  say(state.status);
+}
+
+function discard(player, id) {
+  if (state.over || state.turn !== player) return;
+  const hand = state.hands[player];
+  const at = hand.indexOf(id);
+  if (at < 0) return;
+  hand.splice(at, 1);
+  state.pile.push({
+    id, by: player,
+    rot: Math.round(Math.random() * 36 - 18),
+    dx: Math.round(Math.random() * 44 - 22),
+    dy: Math.round(Math.random() * 20 - 10),
+  });
+  state.moves++;
+  justPlayed = true;
+  const left = hand.length;
+  const who = player === 'you' ? 'You discard' : 'Claude discards';
+  if (left === 0) {
+    state.over = player;
+    state.status = `${who} the ${cardName(id)}. ${player === 'you' ? 'You win.' : 'Claude wins.'}`;
+    if (!state.counted) {
+      state.counted = true;
+      const rec = store('amendment.record') || { you: 0, claude: 0 };
+      rec[player]++;
+      store('amendment.record', rec);
+    }
+  } else {
+    state.turn = player === 'you' ? 'claude' : 'you';
+    state.status = `${who} the ${cardName(id)}. ${state.turn === 'you' ? 'It is your turn.' : 'It is Claude\u2019s turn.'}`;
+  }
+  say(state.status);
+  render();
+}
+
+function scheduleClaude() {
+  clearTimeout(timer);
+  if (!state || state.over || state.turn !== 'claude') return;
+  timer = setTimeout(() => {
+    const hand = state.hands.claude;
+    discard('claude', hand[Math.floor(Math.random() * hand.length)]);
+  }, reduced.matches ? 350 : 750);
+}
+
+/* ---------- Rendering ---------- */
+function say(text) { $('live').textContent = text; }
+
+function cardEl(id, tag) {
+  const s = suitOf(id);
+  const el = document.createElement(tag);
+  el.className = `card s-${s.key}`;
+  const idx = `<b>${RANKS[id % 13]}</b><i>${s.glyph}</i>`;
+  el.innerHTML = `<span class="idx" aria-hidden="true">${idx}</span><span class="pip" aria-hidden="true">${s.glyph}</span><span class="idx br" aria-hidden="true">${idx}</span>`;
+  return el;
+}
+
+function render() {
+  const { hands, pile, turn, over } = state;
+
+  // Seats
+  $('count-you').textContent = `${hands.you.length} cards`;
+  $('count-claude').textContent = `${hands.claude.length} cards`;
+  for (const p of ['you', 'claude']) {
+    const pill = $('pill-' + p);
+    const on = !over && turn === p;
+    pill.className = 'turn-pill ' + (on ? 'on' : 'off');
+    pill.textContent = over ? (over === p ? 'Winner' : 'Game over') : (on ? (p === 'you' ? 'Your turn' : 'Claude\u2019s turn') : 'Waits');
+    if (over === p) pill.className = 'turn-pill on';
+  }
+
+  // Opponent fan
+  const fan = $('fan');
+  fan.textContent = '';
+  const n = hands.claude.length;
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('div');
+    b.className = 'cardback';
+    b.style.setProperty('--o', (i - (n - 1) / 2).toFixed(1));
+    fan.appendChild(b);
+  }
+
+  // Pile
+  const pileEl = $('pile');
+  pileEl.textContent = '';
+  if (!pile.length) {
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.textContent = 'Discard pile';
+    pileEl.appendChild(slot);
+  }
+  const shown = pile.slice(-9);
+  shown.forEach((c, i) => {
+    const el = cardEl(c.id, 'div');
+    el.style.setProperty('--dx', c.dx + 'px');
+    el.style.setProperty('--dy', c.dy + 'px');
+    el.style.setProperty('--rot', c.rot + 'deg');
+    if (justPlayed && i === shown.length - 1) {
+      el.style.setProperty('--from', c.by === 'you' ? '230px' : '-230px');
+      el.classList.add('enter');
+    }
+    pileEl.appendChild(el);
+  });
+  justPlayed = false;
+  const top = pile[pile.length - 1];
+  $('pile-count').textContent = pile.length
+    ? `Discard pile: ${pile.length} cards. Top card: ${cardName(top.id)}.`
+    : 'Discard pile: 0 cards.';
+  $('status').textContent = state.status;
+
+  // Hand
+  const handEl = $('hand');
+  const hadFocus = wantFocus || handEl.contains(document.activeElement);
+  wantFocus = false;
+  handEl.textContent = '';
+  const count = hands.you.length;
+  handEl.style.setProperty('--cols', Math.max(1, narrow.matches ? Math.min(count, 13) : count));
+  handEl.setAttribute('aria-label', `Your hand, ${count} cards`);
+  focusIdx = Math.max(0, Math.min(focusIdx, count - 1));
+  const locked = !!over || turn !== 'you';
+  hands.you.forEach((id, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const el = cardEl(id, 'button');
+    el.type = 'button';
+    el.dataset.id = id;
+    el.dataset.i = i;
+    el.tabIndex = i === focusIdx ? 0 : -1;
+    el.setAttribute('aria-label', cardName(id));
+    if (locked) el.setAttribute('aria-disabled', 'true');
+    cell.appendChild(el);
+    handEl.appendChild(cell);
+  });
+  if (!count) {
+    const p = document.createElement('p');
+    p.className = 'hand-empty';
+    p.textContent = 'Your hand is empty.';
+    handEl.appendChild(p);
+  }
+  if (hadFocus && count && !over) handEl.querySelector(`[data-i="${focusIdx}"]`).focus();
+
+  renderResult();
+  renderRecord();
+  scheduleClaude();
+}
+
+function renderRecord() {
+  const rec = store('amendment.record');
+  $('record').textContent = rec && (rec.you || rec.claude)
+    ? `Games won: You ${rec.you}, Claude ${rec.claude}`
+    : 'No games completed';
+}
+
+function renderResult() {
+  const host = $('result-host');
+  if (!state.over) { host.textContent = ''; return; }
+  if (host.firstChild) return;
+  const w = state.over;
+  const line = `Amendment ${VERSION}, ruleset 1. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}.`;
+  const box = document.createElement('div');
+  box.className = 'result';
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-labelledby', 'result-title');
+  box.innerHTML = `
+    <h2 id="result-title" tabindex="-1">${w === 'you' ? 'You win. The amendment is yours.' : 'Claude wins. Claude holds the amendment.'}</h2>
+    <p>${w === 'you'
+      ? 'Propose one change in the chat: a new rule, a technical or design input, or a change to or removal of an existing rule. Claude has one objection.'
+      : 'Claude proposes one change in the chat. You have one objection. If you object, the second proposal from Claude stands.'}</p>
+    <p><code id="result-line"></code></p>
+    <div class="row">
+      <button class="btn primary" type="button" id="btn-copy">Copy result</button>
+      <button class="btn" type="button" id="btn-again">Play again</button>
+    </div>`;
+  host.appendChild(box);
+  $('result-line').textContent = line;
+  $('btn-copy').addEventListener('click', async e => {
+    try { await navigator.clipboard.writeText(line); e.target.textContent = 'Copied'; }
+    catch (err) { e.target.textContent = 'Copy failed. Select the text.'; }
+  });
+  $('btn-again').addEventListener('click', () => { newGame(); wantFocus = true; render(); });
+  $('result-title').focus();
+}
+
+/* ---------- Input ---------- */
+$('hand').addEventListener('click', e => {
+  const btn = e.target.closest('button.card');
+  if (!btn) return;
+  focusIdx = +btn.dataset.i;
+  if (state.over) return;
+  if (state.turn !== 'you') {
+    state.status = 'Wait. It is Claude\u2019s turn.';
+    $('status').textContent = state.status;
+    say(state.status);
+    return;
+  }
+  wantFocus = true;
+  discard('you', +btn.dataset.id);
+});
+$('hand').addEventListener('focusin', e => {
+  const btn = e.target.closest('button.card');
+  if (!btn) return;
+  focusIdx = +btn.dataset.i;
+  for (const b of $('hand').querySelectorAll('button.card')) b.tabIndex = b === btn ? 0 : -1;
+});
+$('hand').addEventListener('keydown', e => {
+  const count = state.hands.you.length;
+  if (!count) return;
+  let next = focusIdx;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (focusIdx + 1) % count;
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (focusIdx - 1 + count) % count;
+  else if (e.key === 'Home') next = 0;
+  else if (e.key === 'End') next = count - 1;
+  else return;
+  e.preventDefault();
+  $('hand').querySelector(`[data-i="${next}"]`).focus();
+});
+
+const btnNew = $('btn-new');
+btnNew.addEventListener('click', () => {
+  const inProgress = state && !state.over && state.moves > 0;
+  if (inProgress && !confirmNew) {
+    btnNew.textContent = 'Confirm: end this game';
+    confirmNew = setTimeout(() => { confirmNew = 0; btnNew.textContent = 'New game'; }, 4000);
+    return;
+  }
+  clearTimeout(confirmNew); confirmNew = 0;
+  btnNew.textContent = 'New game';
+  newGame();
+  render();
+});
+
+const btnFour = $('btn-four');
+function setFour(on) {
+  $('page').classList.toggle('four', on);
+  btnFour.setAttribute('aria-pressed', String(on));
+}
+btnFour.addEventListener('click', () => {
+  const on = btnFour.getAttribute('aria-pressed') !== 'true';
+  setFour(on);
+  store('amendment.four', on);
+});
+narrow.addEventListener('change', () => state && render());
+
+/* ---------- Boot ---------- */
+function start(saved) {
+  setFour(store('amendment.four') === true);
+  const ok = saved && saved.v === 1 && saved.hands && Array.isArray(saved.hands.you) && Array.isArray(saved.pile);
+  if (ok) state = saved; else newGame();
+  render();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => state);
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>
