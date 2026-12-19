@@ -325,7 +325,7 @@ kbd {
 <div class="page" id="page">
   <header class="head">
     <h1>Amend<em>ment</em></h1>
-    <span class="meta">Version 0.9.1 · Ruleset 9 · <span id="record">No games completed</span></span>
+    <span class="meta">Version 0.10.0 · Ruleset 10 · <span id="record">No games completed</span></span>
     <div class="actions">
       <button class="btn" id="btn-sound" type="button" aria-pressed="true">Sound</button>
       <button class="btn" id="btn-four" type="button" aria-pressed="false">Four-colour suits</button>
@@ -385,7 +385,7 @@ kbd {
 
   <aside class="statute" id="statute" aria-label="Rules in force">
     <h2>Rules in force</h2>
-    <p class="sub">Ruleset 9. The winner of each game may amend this page.</p>
+    <p class="sub">Ruleset 10. The winner of each game may amend this page.</p>
 
     <h3>Rules</h3>
     <ol>
@@ -400,6 +400,7 @@ kbd {
       <li><b>§9</b><span>A player receives one green gem <i class="gem green" aria-hidden="true"></i> for each extra turn and one blue gem <i class="gem blue" aria-hidden="true"></i> for each game won. Gems persist over games. The game screen shows the tallies.</span></li>
       <li><b>§10</b><span>A player who must pick up can pay 5 green gems instead. The player then takes no cards, the pile stays, and the turn ends.</span></li>
       <li><b>§11</b><span>A player can spend one blue gem to flip a coin. On heads, the opponent takes the top 5 cards of the pile. On tails, the player who spent the gem takes the top 2 cards. If the pile holds fewer cards, the player takes all of them.</span></li>
+      <li><b>§12</b><span>The loser of a game receives 3 green gems.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -436,8 +437,9 @@ kbd {
 
 <script>
 'use strict';
-const VERSION = '0.9.1';
-const RULESET = 9;
+const VERSION = '0.10.0';
+const RULESET = 10;
+const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const ASIDE = 6;
 const DRAW_AT = 400;
@@ -532,6 +534,12 @@ function loadGems() {
   const g = store('amendment.gems');
   const ok = g && g.you && g.claude;
   gems = ok ? g : { you: { green: 0, blue: 0 }, claude: { green: 0, blue: 0 } };
+  // \u00a712 applies from game 11, which you lost before the rule was on the page: one grant of 3 green gems.
+  if (ok && store('amendment.grant11') !== true) {
+    gems.you.green += LOSER_GEMS;
+    store('amendment.gems', gems);
+    store('amendment.grant11', true);
+  }
 }
 function award(player, colour) {
   gems[player][colour]++;
@@ -692,6 +700,10 @@ function discard(player, id) {
       rec[player]++;
       store('amendment.record', rec);
       award(player, 'blue');
+      const loser = player === 'you' ? 'claude' : 'you';
+      gems[loser].green += LOSER_GEMS;
+      store('amendment.gems', gems);
+      state.status += loser === 'you' ? ` You receive ${LOSER_GEMS} green gems as the loser.` : ` Claude receives ${LOSER_GEMS} green gems as the loser.`;
     }
   } else if (state.moves >= DRAW_AT) {
     state.over = 'draw';

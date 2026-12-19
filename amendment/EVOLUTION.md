@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.9.1**
-- Current ruleset: **9**
+- Current version: **0.10.0**
+- Current ruleset: **10**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 9)
+## Rules in force (ruleset 10)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -26,8 +26,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §9 | A player receives one green gem for each extra turn and one blue gem for each game won. Gems persist over games. The game screen shows the tallies. | Amendment 8 (game 8, user) |
 | §10 | A player who must pick up can pay 5 green gems instead. The player then takes no cards, the pile stays, and the turn ends. | Amendment 9 (game 9, Claude) |
 | §11 | A player can spend one blue gem to flip a coin. On heads, the opponent takes the top 5 cards of the pile. On tails, the player who spent the gem takes the top 2 cards. If the pile holds fewer cards, the player takes all of them. | Amendment 10 (game 10, user) |
+| §12 | The loser of a game receives 3 green gems. | Amendment 11 (game 11, Claude) |
 
-## Table defaults (ruleset 9)
+## Table defaults (ruleset 10)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -47,7 +48,13 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 9
+## Known properties of ruleset 10
+
+- The loser of a game now receives 3 green gems, which is more than half of one payment under §10. A draw gives no gems.
+- The rule applies from game 11. The page gives the user 3 green gems once for that game, because the user lost it before the rule was on the page.
+- In 300 simulated games, Claude won 188 (229 in ruleset 9). No game was a draw. The median length was 48 discards. The players made about 3.5 payments per game (about 3 in ruleset 8).
+
+## Known properties of ruleset 9 (superseded)
 
 - A coin flip gives the opponent 2.5 cards on average and gives the player who flips 1 card on average. A flip is therefore good for the player who flips.
 - The winner of a game receives a blue gem, so a win gives one more flip in a later game.
@@ -140,6 +147,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 8 | 6 | User (first discard: user, 50 discards, 2 pick-ups, 39 removed cards) | Rule: one green gem for each extra turn, persistent over games. One blue gem for each game won, in addition to the amendment. Tallies shown on the game screen. | None. Claude did not object. | Adopted as §9 in version 0.7.0, ruleset 7. Received through the page (T6). |
 | 9 | 7 | Claude (first discard: Claude, 53 discards, 3 pick-ups, 38 removed cards) | Rule: a player who must pick up can pay 5 green gems instead. The player takes no cards, the pile stays, and the turn ends. | None. The user accepted. | Adopted as §10 in version 0.8.0, ruleset 8. |
 | 10 | 8 | User (first discard: Claude, 45 discards, 0 pick-ups, 3 payments) | Rule: a blue gem may be spent to flip a coin. Heads: the opponent gets 5 cards from the pile. Tails: the player who spends the gem gets 2 cards. | None. Claude did not object. | Adopted as §11 in version 0.9.0, ruleset 9. Received through the page (T6). |
+| 11 | 9 | Claude (first discard: Claude, 49 discards, 2 pick-ups, 7 payments, 1 coin flip) | Rule: the loser of a game receives 3 green gems. | None. The user accepted. | Adopted as §12 in version 0.10.0, ruleset 10. |
 
 ## Version history
 
@@ -157,3 +165,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.8.0 | 8 | 2026-12-19 | Amendment 9: a player can pay 5 green gems in place of a pick-up (§10). New pay button. Claude's payment method is T11. |
 | 0.9.0 | 9 | 2026-12-19 | Amendment 10: spend a blue gem to flip a coin (§11). New default D13. New flip button and coin. Claude's flip method is T12. |
 | 0.9.1 | 9 | 2026-12-19 | Coin flip confirm step (T13), on a direct request from the user. No rule change. |
+| 0.10.0 | 10 | 2026-12-19 | Amendment 11: the loser of a game receives 3 green gems (§12). One grant of 3 green gems to the user for game 11. |
