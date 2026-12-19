@@ -483,6 +483,7 @@ kbd {
       <li><b>§12</b><span>The loser of a game receives 3 green gems.</span></li>
       <li><b>§13</b><span>A Jack-Queen-King flush is three cards: the jack, the queen and the king of one suit, all in one hand. On their turn, the player can set the three cards aside in place of a discard. The player then chooses one number from 2 to 10, and the cards of that number are also wild.</span></li>
       <li><b>§14</b><span>When a player discards a queen, the discard pile reverses. The bottom card becomes the top card, and the next discard must match it.</span></li>
+      <li><b>§15</b><span>When a player discards a 2, the opponent must take the bottom card of the discard pile.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -500,6 +501,7 @@ kbd {
       <li><b>D11</b><span>The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match.</span></li>
       <li><b>D12</b><span>The gem count started at zero with ruleset 7. This browser stores the gems.</span></li>
       <li><b>D15</b><span>A queen must match the top card before the pile reverses. A queen on a queen is a rank match first, and the pile then reverses. A pile of one card does not change. The page shows the bottom card of the pile.</span></li>
+      <li><b>D16</b><span>A 2 must match the top card first. The opponent takes the bottom card and the rest of the pile stays. If the pile holds only the 2, the opponent takes no card. A 2 that is the last card of a player wins.</span></li>
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
     </ol>
@@ -511,6 +513,7 @@ kbd {
       <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Go to the first or last card</dd>
       <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd>Discard the selected card, or press the pick-up button</dd>
       <dt>Queen</dt><dd>A queen reverses the pile. The small card at the left of the pile shows the bottom card.</dd>
+      <dt>2</dt><dd>A 2 gives the bottom card of the pile to the opponent.</dd>
       <dt>Flush</dt><dd>With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>Coin flip</dt><dd>The Coin flip button shows the two results first. The gem is spent only when you confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>Sound</dt><dd>The Sound button turns the effects on or off</dd>
@@ -523,8 +526,8 @@ kbd {
 
 <script>
 'use strict';
-const VERSION = '0.13.0';
-const RULESET = 12;
+const VERSION = '0.14.0';
+const RULESET = 13;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const ASIDE = 6;
@@ -687,6 +690,7 @@ function newGame() {
     wild: [],
     flushLog: [],
     reversals: 0,
+    gifts: 0,
     memSeed: Math.floor(Math.random() * 1e9),
     lastFlip: null,
     removed: 0,
@@ -841,6 +845,16 @@ function discard(player, id) {
     sfx.reverse();
     reversed = ` The pile reverses. The top card is now the ${cardName(topCard())}.`;
   }
+  if (id % 13 === 1 && state.pile.length >= 2 && hand.length) {
+    const other = player === 'you' ? 'claude' : 'you';
+    const given = state.pile.shift().id;
+    state.hands[other].push(given);
+    state.hands[other].sort((x, y) => x - y);
+    if (other === 'you') state.youKnown.push(given);
+    state.gifts++;
+    sfx.pickup(1);
+    reversed = ` ${other === 'you' ? 'You take' : 'Claude takes'} the bottom card, the ${cardName(given)}.`;
+  }
   const left = hand.length;
   const who = player === 'you' ? 'You discard' : 'Claude discards';
   if (left === 0) {
@@ -919,7 +933,7 @@ function scheduleClaude() {
         // A rank match in your hand gives you an extra turn, so it counts double.
         const weight = c => (c % 13 === face % 13 ? 2 : matches(c, face) ? 1 : 0);
         const yours = known.reduce((n, c) => n + weight(c), 0) + chance * pool.reduce((n, c) => n + weight(c), 0);
-        score = yours * 10 - own + (Math.random() - 0.5) * 12; // rough judgement, not exact
+        score = yours * 10 - own + (Math.random() - 0.5) * 12 - (id % 13 === 1 && state.pile.length ? 6 : 0); // rough judgement, not exact
       }
       if (score < bestScore) { bestScore = score; best = [id]; } else if (score === bestScore) best.push(id);
     }
@@ -1185,7 +1199,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
