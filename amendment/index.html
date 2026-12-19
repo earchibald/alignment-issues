@@ -237,6 +237,14 @@ button { font: inherit; color: inherit; }
 .result code { font-size: 13px; background: rgba(0,0,0,.08); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
 .result :focus-visible { outline-color: var(--red); }
 .result h2:focus { outline: none; }
+.result label { font-weight: 700; font-size: 14px; display: block; margin-bottom: 4px; }
+.result textarea {
+  width: 100%; min-height: 84px; resize: vertical;
+  font: inherit; color: var(--ink); background: #fff;
+  border: 1.5px solid var(--ink); border-radius: 4px; padding: 8px 10px;
+}
+.result .send-note { font-size: 14px; min-height: 1.4em; font-weight: 500; }
+.result .btn[disabled] { opacity: .55; cursor: default; }
 
 /* Statute column */
 .statute {
@@ -276,7 +284,7 @@ kbd {
 <div class="page" id="page">
   <header class="head">
     <h1>Amend<em>ment</em></h1>
-    <span class="meta">Version 0.1.0 · Ruleset 1 · <span id="record">No games completed</span></span>
+    <span class="meta">Version 0.1.1 · Ruleset 1 · <span id="record">No games completed</span></span>
     <div class="actions">
       <button class="btn" id="btn-four" type="button" aria-pressed="false">Four-colour suits</button>
       <button class="btn" id="btn-new" type="button">New game</button>
@@ -313,7 +321,7 @@ kbd {
     <div id="result-host"></div>
   </main>
 
-  <aside class="statute" aria-label="Rules in force">
+  <aside class="statute" id="statute" aria-label="Rules in force">
     <h2>Rules in force</h2>
     <p class="sub">Ruleset 1. The winner of each game may amend this page.</p>
 
@@ -348,7 +356,7 @@ kbd {
 
 <script>
 'use strict';
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const SUITS = [
   { key: 's', name: 'spades', glyph: '\u2660\uFE0E' },
   { key: 'h', name: 'hearts', glyph: '\u2665\uFE0E' },
@@ -368,6 +376,7 @@ let wantFocus = false;
 let justPlayed = false;
 let timer = 0;
 let confirmNew = 0;
+let commentsApi = null;
 
 const suitOf = id => SUITS[Math.floor(id / 13)];
 const cardName = id => `${RANK_NAMES[id % 13]} of ${suitOf(id).name}`;
@@ -397,6 +406,8 @@ function newGame() {
     over: null,
     moves: 0,
     counted: false,
+    draft: '',
+    sent: false,
     status: first === 'you'
       ? 'The coin flip selects you. Discard a card to start.'
       : 'The coin flip selects Claude. Claude discards first.',
@@ -568,18 +579,68 @@ function renderResult() {
   box.innerHTML = `
     <h2 id="result-title" tabindex="-1">${w === 'you' ? 'You win. The amendment is yours.' : 'Claude wins. Claude holds the amendment.'}</h2>
     <p>${w === 'you'
-      ? 'Propose one change in the chat: a new rule, a technical or design input, or a change to or removal of an existing rule. Claude has one objection.'
-      : 'Claude proposes one change in the chat. You have one objection. If you object, the second proposal from Claude stands.'}</p>
+      ? 'Write one change: a new rule, a technical or design input, or a change to or removal of an existing rule. Claude has one objection.'
+      : 'Claude must propose one change. You have one objection. If you object, the second proposal from Claude stands.'}</p>
+    ${w === 'you' ? '<div><label for="amend-text">Your amendment</label><textarea id="amend-text" maxlength="1500"></textarea></div>' : ''}
     <p><code id="result-line"></code></p>
     <div class="row">
-      <button class="btn primary" type="button" id="btn-copy">Copy result</button>
+      <button class="btn primary" type="button" id="btn-send">${w === 'you' ? 'Send amendment to Claude' : 'Ask Claude for its amendment'}</button>
+      <button class="btn" type="button" id="btn-copy">Copy message</button>
       <button class="btn" type="button" id="btn-again">Play again</button>
-    </div>`;
+    </div>
+    <p class="send-note" id="send-note" role="status"></p>`;
   host.appendChild(box);
   $('result-line').textContent = line;
-  $('btn-copy').addEventListener('click', async e => {
-    try { await navigator.clipboard.writeText(line); e.target.textContent = 'Copied'; }
-    catch (err) { e.target.textContent = 'Copy failed. Select the text.'; }
+  const draftEl = $('amend-text');
+  if (draftEl) {
+    draftEl.value = state.draft || '';
+    draftEl.addEventListener('input', () => { state.draft = draftEl.value; });
+  }
+  const message = () => w === 'you'
+    ? `${line}\nThe winner (the user) proposes this amendment under \u00a73:\n${(state.draft || '').trim()}`
+    : `${line}\nClaude won. Under \u00a73, Claude must now propose one amendment. The user holds one objection under \u00a74.`;
+  const note = $('send-note');
+  const needDraft = () => {
+    if (w !== 'you' || (state.draft || '').trim()) return false;
+    note.textContent = 'Write your amendment first.';
+    draftEl.focus();
+    return true;
+  };
+  const copy = async lead => {
+    try {
+      await navigator.clipboard.writeText(message());
+      note.textContent = lead + 'The message is copied. Paste it in the chat with Claude.';
+    } catch (err) {
+      $('result-line').textContent = message();
+      note.textContent = lead + 'Copy failed. Select the text above and paste it in the chat with Claude.';
+    }
+  };
+  const sendBtn = $('btn-send');
+  const markSent = () => {
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sent to Claude';
+    note.textContent = 'Sent. Claude answers in the comment thread on this page and in the chat session.';
+  };
+  if (state.sent) markSent();
+  $('btn-copy').addEventListener('click', () => { if (!needDraft()) copy(''); });
+  sendBtn.addEventListener('click', async () => {
+    if (state.sent || needDraft()) return;
+    const api = commentsApi;
+    if (!api) { copy('Direct send is not available in this view. '); return; }
+    sendBtn.disabled = true;
+    note.textContent = 'Sending\u2026';
+    try {
+      const can = await api.canSendToClaude();
+      if (can !== 'available') { sendBtn.disabled = false; copy('Direct send is not available now. '); return; }
+      const anchor = await api.anchorFor($('statute'));
+      await api.sendToClaude({ anchor, text: message() });
+      state.sent = true;
+      markSent();
+    } catch (err) {
+      sendBtn.disabled = false;
+      if (err && err.code === 'consent_required') note.textContent = 'Not sent. Permit this page to comment, then send again.';
+      else copy('The send failed. ');
+    }
   });
   $('btn-again').addEventListener('click', () => { newGame(); wantFocus = true; render(); });
   $('result-title').focus();
@@ -651,6 +712,9 @@ function start(saved) {
   const ok = saved && saved.v === 1 && saved.hands && Array.isArray(saved.hands.you) && Array.isArray(saved.pile);
   if (ok) state = saved; else newGame();
   render();
+}
+if (window.claude && window.claude.use) {
+  window.claude.use('comments').then(api => { commentsApi = api; }, () => {});
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => state);

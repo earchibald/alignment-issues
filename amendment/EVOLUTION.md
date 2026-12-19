@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.1.0**
+- Current version: **0.1.1**
 - Current ruleset: **1**
 
 ## Version scheme
@@ -46,16 +46,18 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T2 | The game is controllable by keyboard and by mouse. | Initial specification |
 | T3 | The game is accessibility-aware: labelled cards, live announcements, visible focus, reduced motion support, optional four-colour suits. | Initial specification |
 | T4 | The opponent is Claude, played by the page with random discards. | Implementation choice |
-| T5 | The meta-game of §3 and §4 occurs in the chat. The page shows a result line to report. | Implementation choice |
+| T5 | The page shows a result line for each game. A copy button is the fallback when the page cannot send to the session. | Implementation choice |
+| T6 | The page offers the amendment step. If the user wins, the page takes the amendment text and sends it to the Claude session. If Claude wins, the page sends a request to the session for the amendment from Claude. | Amendment 1 (game 1, user) |
 
 ## Amendment log
 
 | Game | Ruleset | Winner | First proposal | Objection | Final outcome |
 |------|---------|--------|----------------|-----------|---------------|
-| — | — | — | — | — | No game is complete yet. |
+| 1 | 1 | User (first discard: user, 51 discards) | Technical: the artifact includes the offer to the user to make a rule, fed back to the session, or prompts Claude for a rule update if Claude wins. | None. Claude did not object. | Adopted as T6 in version 0.1.1. |
 
 ## Version history
 
 | Version | Ruleset | Date | Change |
 |---------|---------|------|--------|
 | 0.1.0 | 1 | 2026-12-18 | First release. Initial rules §1 to §4, table defaults D1 to D5. |
+| 0.1.1 | 1 | 2026-12-19 | Amendment 1: the page sends the winner's amendment, or a request for Claude's amendment, to the Claude session (T6). No rule change. |
