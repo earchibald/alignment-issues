@@ -169,11 +169,23 @@ button { font: inherit; color: inherit; }
   from { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--from))) rotate(0deg) scale(1.12); opacity: .1; }
 }
 .pile-count { margin-top: 6px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
-.aside-stack { position: absolute; left: 2%; top: 8px; width: calc(var(--bw) + 12px); color: var(--muted); font-size: 12px; text-align: center; line-height: 1.2; }
-.aside-stack .cardback { width: var(--bw); height: calc(var(--bw) * 1.42); margin: 0 auto; }
+.aside-stack { background: none; border: 0; padding: 2px; border-radius: 8px; font: inherit; cursor: pointer; position: absolute; left: 1%; top: 8px; width: calc(var(--bw) + 34px); color: var(--muted); font-size: 12px; text-align: center; line-height: 1.2; }
+.aside-stack .cardback { display: block; width: var(--bw); height: calc(var(--bw) * 1.42); margin: 0 auto; }
 .aside-stack .cardback + .cardback { margin-top: calc(var(--bw) * -1.42 + 3px); transform: translateX(3px); }
 .aside-stack .cardback + .cardback + .cardback { transform: translateX(6px); }
 .aside-stack span { display: block; margin-top: 8px; }
+.aside-stack[aria-disabled="true"] { cursor: default; }
+.aside-stack:not([aria-disabled="true"]) span { color: var(--text); text-decoration: underline dotted; text-underline-offset: 3px; }
+.aside-stack:not([aria-disabled="true"]):hover { background: rgba(255,255,255,.07); }
+.aside-stack.armed { background: rgba(227,183,88,.18); box-shadow: inset 0 0 0 1.5px var(--brass); }
+.aside-stack.armed span { color: var(--brass); font-weight: 700; text-decoration: none; }
+.aside-stack.empty .cardback { opacity: .18; }
+.aside-stack.shuffle .cardback:nth-child(1) { animation: shufA .42s ease; }
+.aside-stack.shuffle .cardback:nth-child(2) { animation: shufB .42s ease; }
+.aside-stack.shuffle .cardback:nth-child(3) { animation: shufA .42s .08s ease; }
+@keyframes shufA { 40% { transform: translateX(-11px) rotate(-7deg); } }
+@keyframes shufB { 40% { transform: translateX(14px) rotate(8deg); } }
+.cardback.fly { position: fixed; z-index: 12; pointer-events: none; width: var(--cw); height: var(--ch); }
 .coin-box { position: absolute; right: 2%; top: 8px; width: 96px; display: grid; gap: 8px; justify-items: center; }
 .btn.small { font-size: 13px; padding: 5px 10px; border-radius: 10px; line-height: 1.2; }
 .btn.small span { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
@@ -461,6 +473,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
   .gems b.bump { animation: none; }
   .coin.spin { animation: none; }
   .pile.flip { animation: none; }
+  .aside-stack.shuffle .cardback { animation: none; }
   .hand .card.in-flush { animation: none; }
   .court.new { animation: none; }
   .flush-show .big .card, .flush-show .crown, .flush-show .words, .flush-show .big .card::before { animation: none; }
@@ -497,7 +510,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
     </section>
 
     <section class="centre" aria-label="Discard pile">
-      <div class="aside-stack" aria-hidden="true"><div class="cardback"></div><div class="cardback"></div><div class="cardback"></div><span id="aside-n">6 set aside</span></div>
+      <button class="aside-stack" id="deck" type="button"><i class="cardback"></i><i class="cardback"></i><i class="cardback"></i><span id="aside-n"></span></button>
       <div class="coin-box">
         <div class="coin" id="coin" aria-hidden="true" hidden></div>
         <button class="btn small" id="btn-flip" type="button" aria-expanded="false" aria-controls="flip-confirm" hidden>Coin flip<span>costs 1 blue gem</span></button>
@@ -556,7 +569,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
     <h3>Rules</h3>
     <ol>
       <li><b>§1</b><span>To win, discard all your cards.</span></li>
-      <li><b>§2</b><span>To begin, set 6 cards aside face down. They stay out of the game and no player sees them. Divide the other 46 cards evenly, 23 to each player.</span></li>
+      <li><b>§2</b><span>To begin, set 6 cards aside face down. They form the blind draw deck and no player sees them. Divide the other 46 cards evenly, 23 to each player.</span></li>
       <li><b>§3</b><span>The winner may make one change: a new rule, a technical or design input, or a change to or removal of an existing rule.</span></li>
       <li><b>§4</b><span>The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands.</span></li>
       <li><b>§5</b><span>A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 3 cards of the discard pile.</span></li>
@@ -573,6 +586,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§16</b><span>When a player discards a king, the opponent misses their next turn.</span></li>
       <li><b>§17</b><span>When a player discards a jack, the player with more cards gives one card of their choice to the other player.</span></li>
       <li><b>§18</b><span>The loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others.</span></li>
+      <li><b>§19</b><span>The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -594,6 +608,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D17</b><span>A king must match the top card first. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match and gives one more turn, not two. A king gives no green gem.</span></li>
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
       <li><b>D19</b><span>The loser starts with 20 cards, the winner with 23, and 9 cards are set aside. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
+      <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws. At this time, cards go to the deck only at the deal.</span></li>
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
     </ol>
@@ -610,6 +625,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <dt><span class="fx" aria-hidden="true"><i class="f-pass">⇄</i></span> Jack</dt><dd>The player with more cards gives one card to the other player. When you give, a dashed line shows around your hand. Select the card to give.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-skip">×</i></span> King</dt><dd>A king makes the opponent miss a turn.</dd>
       <dt>Flush</dt><dd>With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels. A gold edge marks the three cards in your hand.</dd>
+      <dt>Draw deck</dt><dd>On your turn, press the draw deck at the left of the pile. Press it again to draw 4 cards and end your turn.</dd>
       <dt>Coin flip</dt><dd>The Coin flip button shows the two results first. The gem is spent only when you confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>History</dt><dd>Press the status text under the pile to open the play history. <kbd>Esc</kbd> closes it.</dd>
       <dt>Game end</dt><dd>Close the result panel to look at the table and the history. Play again and Show the result buttons then appear under the pile.</dd>
@@ -628,12 +644,13 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.17.5';
-const RULESET = 16;
+const VERSION = '0.18.0';
+const RULESET = 17;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const ASIDE = 6;
 const HANDICAP = 3;
+const DRAW_N = 4;
 const DRAW_AT = 400;
 const SUITS = [
   { key: 's', name: 'spades', glyph: '\u2660\uFE0E' },
@@ -660,6 +677,7 @@ let gems = null;
 let bumped = '';
 let spinCoin = false;
 let pileFlip = false;
+let deckArm = false, deckArmTimer = 0, deckShuffle = false;
 let flipAsk = false;
 let showFlush = null;
 let holdUntil = 0;
@@ -804,6 +822,7 @@ function newGame() {
     gifts: 0,
     skips: 0,
     jacks: 0,
+    draws: 0,
     give: false,
     memSeed: Math.floor(Math.random() * 1e9),
     lastFlip: null,
@@ -817,6 +836,8 @@ function newGame() {
   };
   focusIdx = 0;
   seen = new Set();
+  deckShuffle = true;
+  deckArm = false;
   say(state.status);
   sfx.deal();
 }
@@ -895,16 +916,16 @@ function flipCoin(player) {
 }
 
 // Cards move from one place to the player who takes them: coin flip, pick-up, 2 and jack. Returns the time in ms.
-const boxOf = who => $(who === 'you' ? 'hand' : who === 'claude' ? 'fan' : 'pile').getBoundingClientRect();
-function flyCards(ids, target, fromBox, start = 550, quiet = false) {
+const boxOf = who => $(who === 'you' ? 'hand' : who === 'claude' ? 'fan' : who === 'deck' ? 'deck' : 'pile').getBoundingClientRect();
+function flyCards(ids, target, fromBox, start = 550, quiet = false, back = false) {
   if (reduced.matches || !fromBox.width || !document.body.animate) return 0;
   const toBox = $(target === 'you' ? 'hand' : 'fan').getBoundingClientRect();
   const sx = fromBox.left + fromBox.width / 2, sy = fromBox.top + fromBox.height / 2;
   const ty = toBox.top + toBox.height / 2 - sy;
   const START = start, STEP = 130, RUN = 700;
   ids.slice().reverse().forEach((id, i) => {
-    const el = cardEl(id, 'div');
-    el.className += ' fly';
+    const el = back ? document.createElement('div') : cardEl(id, 'div');
+    el.className = back ? 'cardback fly' : el.className + ' fly';
     el.setAttribute('aria-hidden', 'true');
     el.style.left = sx + 'px';
     el.style.top = sy + 'px';
@@ -921,6 +942,29 @@ function flyCards(ids, target, fromBox, start = 550, quiet = false) {
     if (!quiet) setTimeout(() => sfx.pickup(1), START + i * STEP);
   });
   return START + (ids.length - 1) * STEP + RUN;
+}
+
+// \u00a719: the blind draw deck. A player may draw 4 cards in place of a discard or a pick-up.
+function addToDeck(ids) {
+  state.aside.push(...ids);
+  for (let i = state.aside.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [state.aside[i], state.aside[j]] = [state.aside[j], state.aside[i]]; }
+  deckShuffle = true;
+}
+function drawDeck(player) {
+  if (state.over || state.give || state.turn !== player || !state.aside.length) return;
+  const taken = state.aside.splice(0, DRAW_N);
+  holdUntil = Math.max(holdUntil, Date.now() + flyCards(taken, player, boxOf('deck'), 0, true, player === 'claude'));
+  state.hands[player].push(...taken);
+  state.hands[player].sort((x, y) => x - y);
+  state.draws++;
+  deckArm = false;
+  sfx.pickup(taken.length);
+  state.turn = player === 'you' ? 'claude' : 'you';
+  const n = `${taken.length} ${taken.length === 1 ? 'card' : 'cards'}`;
+  state.status = `${player === 'you' ? `You draw ${n} from the draw deck: ${taken.map(cardName).join(', ')}.` : `Claude draws ${n} from the draw deck.`} ${turnLine()}`;
+  if (state.turn === 'you' && !legalMoves('you').length) sfx.mustPick();
+  say(state.status);
+  render();
 }
 
 function finish(player, lead) {
@@ -1102,7 +1146,9 @@ function scheduleClaude() {
     const legal = legalMoves('claude');
     if (!legal.length) {
       // Claude pays in place of a pick-up only when its hand is small.
-      if (gems.claude.green >= PAY_COST && state.hands.claude.length <= 8) payGems('claude'); else pickUp('claude');
+      if (gems.claude.green >= PAY_COST && state.hands.claude.length <= 8) payGems('claude');
+      else if (state.aside.length && (state.aside.length <= 2 || Math.random() < 0.2)) drawDeck('claude'); // fewer cards than a pick-up, or a guess
+      else pickUp('claude');
       return;
     }
     // A repeated position means a cycle. Claude then discards at random to break it.
@@ -1239,10 +1285,9 @@ function render() {
     : 'Discard pile: 0 cards.';
   const asideNote = document.createElement('span');
   asideNote.className = 'wide';
-  asideNote.textContent = ` Set aside: ${state.aside.length} cards.`;
+  asideNote.textContent = ` Draw deck: ${state.aside.length} cards.`;
   $('pile-count').append(asideNote, ` Wild: aces${state.wild.map(r => ', ' + RANKS[r] + 's').join('')}.`);
   if (state.removed) $('pile-count').append(` Out of the game: ${state.removed} cards.`);
-  $('aside-n').textContent = `${state.aside.length} set aside`;
   $('status').textContent = state.status;
   if (!state.log) state.log = [];
   if (state.status && state.status !== state.logged) {
@@ -1327,6 +1372,18 @@ function render() {
     ok.disabled = flushRank === null;
     ok.textContent = flushRank === null ? 'Choose a number first' : `Set aside and make ${RANKS[flushRank]}s wild`;
   }
+  // Blind draw deck (\u00a719)
+  const deckEl = $('deck');
+  const dn = state.aside.length, dk = Math.min(DRAW_N, dn);
+  const canDraw = !locked && dn > 0;
+  if (!canDraw) deckArm = false;
+  deckEl.setAttribute('aria-disabled', String(!canDraw));
+  deckEl.classList.toggle('armed', deckArm);
+  deckEl.classList.toggle('empty', !dn);
+  $('aside-n').textContent = deckArm ? `Press again to draw ${dk}` : canDraw ? `Draw ${dk} of ${dn}` : `Draw deck: ${dn}`;
+  deckEl.setAttribute('aria-label', `Blind draw deck, ${dn} ${dn === 1 ? 'card' : 'cards'}.${canDraw ? (deckArm ? ` Press again to draw ${dk} and end your turn.` : ` Draw ${dk} in place of a discard or a pick-up.`) : ''}`);
+  deckEl.classList.remove('shuffle');
+  if (deckShuffle) { void deckEl.offsetWidth; deckEl.classList.add('shuffle'); deckShuffle = false; }
   const flipBtn = $('btn-flip');
   const flipHadFocus = document.activeElement === flipBtn;
   const canFlip = !locked && gems.you.blue >= 1 && pile.length > 0;
@@ -1453,7 +1510,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
@@ -1643,6 +1700,17 @@ btnFour.addEventListener('click', () => {
   store('amendment.four', on);
 });
 narrow.addEventListener('change', () => state && render());
+
+$('deck').addEventListener('click', () => {
+  if ($('deck').getAttribute('aria-disabled') === 'true') return;
+  clearTimeout(deckArmTimer);
+  if (deckArm) { wantFocus = true; drawDeck('you'); return; }
+  deckArm = true;
+  deckArmTimer = setTimeout(() => { deckArm = false; if (state) render(); }, 4000);
+  render();
+  $('deck').focus();
+  say($('deck').getAttribute('aria-label'));
+});
 
 /* ---------- Play history ---------- */
 function openLog() {
