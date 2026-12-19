@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.31.0**
-- Current ruleset: **30**
+- Current version: **0.32.0**
+- Current ruleset: **31**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 30)
+## Rules in force (ruleset 31)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -41,8 +41,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §24 | Points decide the winner of a game. The first player to discard all their cards receives 10 points. A Jack-Queen-King flush gives 3 points. A coin flip gives 2 points to the player who flips on heads, and 1 point to the opponent on tails. A queen that reverses the pile, a 2 that moves the bottom card and a king that makes the opponent miss a turn each give 1 point. The wheel can also give points (§21). | Amendment 26 (user). Values from amendment 28 (user); Claude selected the numbers. |
 | §25 | The game has one thief for each player, so two thieves. They are shuffled in before the deal (§2). A thief matches any card, and any card can follow it. When a player discards a thief, that player takes up to 3 points from the opponent. | Amendment 29 (user): the user assigned Claude to design one new special card, with a count that depends on the number of players. Claude designed the thief. |
 | §26 | The game has one builder for each player, so two builders. On their turn, a player who holds a builder can pay 3 green gems to build a tower on their side. The builder is then out of the game and shows in the graveyard. While a tower stands, each award of points to its owner is 1 point higher. | Amendment 31 (user): a new card that, with a payment of green gems, is consumed and creates a structure on the side of the player. Claude selected the name, the cost and the effect of the structure. |
+| §27 | When the game ends, the player who still holds cards loses 2 points for each joker, thief or builder in their hand. A score does not go below 0. | Amendment 32 (Claude). The user accepted it. |
 
-## Table defaults (ruleset 30)
+## Table defaults (ruleset 31)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -77,7 +78,12 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 30
+## Known properties of ruleset 31
+
+- In 300 simulated games, §27 applied in 30 games and removed 60 points in total. So its effect is small.
+- The player with no cards lost on points in 20 games of 300. No game was a draw and no game stopped. The median length was 38 discards. Claude won 188 games.
+
+## Known properties of ruleset 30 (superseded)
 
 - The simulated players built a tower each time they could. In 300 games they built 280 towers. Payments under §10 fell to 458, against 630, because the gems went to towers.
 - Points matter more. The player with no cards lost on points in 21 games of 300, against 11 before.
@@ -321,6 +327,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T42 | Each player has a points display beside the gems. The result line and the status line give the points. On a phone, the wins tally shows as a trophy and a number, so that the header stays on one line. | Implementation choice for ruleset 25 |
 | T43 | The thief card is dark blue with a moon symbol and the label "steal". Claude keeps a thief until the user holds points, or until Claude holds 2 cards or fewer. | Implementation choice for ruleset 28 |
 | T44 | The builder card is brown with a rook symbol and the label "build". The button "Build a tower" shows when the user holds a builder, and a panel states the cost and the effect before the user confirms. A tower shows as a rook icon with "+1 pt" below its owner. The graveyard shows near the draw deck as a list of short card labels. Claude builds as soon as it holds a builder and 3 green gems. | Implementation choice for ruleset 30 |
+| T45 | The tower shows as a 3-D brick tower with battlements below its owner, in the style of the wall, with "+1 pt" beside it. It replaces the flat rook icon. Claude discards a thief or a builder when the user holds 3 cards or fewer, because of §27. | User request in chat, 2026-12-19, and implementation choice for ruleset 31 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -359,6 +366,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 29 | 27 | User (first discard: Claude, 23 discards, 1 pick-up, 20 cards returned to the deck, 1 payment, 2 reversals, 3 missed turns, wall for Claude with 1 card rejected, joker not played; points: user 14, Claude 1) | Assignment: Claude is to come up with one new special card, of which a given number go in the deck based on the number of players, in addition to the joker. | None. Claude did not object. | Adopted as §25, the thief, in version 0.29.0, ruleset 28, with default D27 and input T43. Received through the page (T6). |
 | 30 | 28 | User (first discard: user, 24 discards, 0 pick-ups, 3 removed cards, 1 flush, 1 reversal, 1 bottom card taken, 2 missed turns, 1 card given, no wall, joker not played, thieves not played; points: user 14, Claude 3) | Rule: shuffle the joker and thief cards in before the initial deal. | None. Claude did not object. | Adopted as a change to §2, §20 and §25 in version 0.30.0, ruleset 29. Received through the page (T6). |
 | 31 | 29 | User (first discard: user, 30 discards, 2 pick-ups, 21 cards returned to the deck, 2 payments, 4 reversals, 1 bottom card taken, 2 missed turns, 1 forced draw, no wall, joker played, 2 wheel spins, thieves not played; points: user 15, Claude 5) | Rule: create a new card that, combined with a green gem spend, is consumed (taken out of the game, but shown on the side in the graveyard) to create a structure on the side of the player playing and paying. | None. Claude did not object. | Adopted as §26, the builder and the tower, in version 0.31.0, ruleset 30, with §2 changed, default D28 and input T44. Received through the page (T6). |
+| 32 | 30 | Claude (first discard: user, 45 discards, 3 pick-ups, 30 cards returned to the deck, 2 payments, 1 coin flip, 1 reversal, 5 bottom cards taken, 3 missed turns, 3 cards given, 1 blind draw, 1 forced draw, 4 wheel spins, 3 thieves played, 1 tower built; points: user 13, Claude 13, and Claude discarded its last card) | Rule: when the game ends, the player who still holds cards loses 2 points for each joker, thief or builder in their hand. A score does not go below 0. | None. The user accepted. | Adopted as §27 in version 0.32.0, ruleset 31. |
 
 ## Version history
 
@@ -409,3 +417,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.29.0 | 28 | 2026-12-19 | Amendment 29: the thief, one for each player (§25, §2 changed). New default D27. Thief card (T43). |
 | 0.30.0 | 29 | 2026-12-19 | Amendment 30: the jokers and the thieves are shuffled in before the deal (§2, §20 and §25 changed). |
 | 0.31.0 | 30 | 2026-12-19 | Amendment 31: the builder, the tower and the graveyard (§26, §2 changed). New default D28. Builder card, tower icon and graveyard (T44). |
+| 0.32.0 | 31 | 2026-12-19 | Amendment 32: a loss of 2 points for each special card left in hand (§27). The tower is now a 3-D structure (T45). |
