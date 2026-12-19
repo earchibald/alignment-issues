@@ -220,13 +220,7 @@ button { font: inherit; color: inherit; }
 @keyframes spin { from { transform: translateY(-40px) rotateX(1080deg); } }
 /* Set-aside flushes: a persistent trio beside the player who made it */
 .courts { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; }
-.court {
-  --cw: 38px; --ch: 54px;
-  display: flex; align-items: center; gap: 10px;
-  padding: 6px 12px 6px 8px; border-radius: 999px;
-  background: linear-gradient(180deg, rgba(227,183,88,.22), rgba(227,183,88,.08));
-  box-shadow: inset 0 0 0 1.5px rgba(227,183,88,.7);
-}
+.court { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px 2px 5px; border-radius: 8px; background: rgba(227,183,88,.14); box-shadow: inset 0 0 0 1px rgba(227,183,88,.6); line-height: 1; }
 .court.new { animation: courtIn .6s 1.9s cubic-bezier(.2,.8,.25,1) backwards; }
 @keyframes courtIn { from { transform: scale(.4); opacity: 0; } }
 .trio { display: flex; padding: 0 6px; }
@@ -235,8 +229,13 @@ button { font: inherit; color: inherit; }
 .trio .card:last-child { transform: rotate(9deg) translateY(2px); }
 .trio .card .idx.br, .trio .card .pip { display: none; }
 .trio .card .idx { left: 12%; top: 8%; font-size: 15px; }
-.court-text { font-size: 13px; line-height: 1.25; text-align: left; }
-.court-text b { display: block; font-size: 15px; color: var(--brass); }
+.court-suit { display: grid; justify-items: center; color: #f4efe2; }
+.court-suit .crown { width: 13px; height: 9px; fill: var(--brass); }
+.court-suit i { font-style: normal; font-size: 17px; margin-top: -1px; }
+.court-suit.s-h, .court-suit.s-d { color: #ff8f8f; }
+.four .court-suit.s-d { color: #8fb8ff; }
+.four .court-suit.s-c { color: #8fdc9f; }
+.court-rank { font-size: 20px; font-weight: 800; color: var(--brass); font-variant-numeric: lining-nums; }
 .crown { width: 22px; height: 18px; flex: none; fill: var(--brass); }
 
 /* The flush moment: the trio fans out in the centre of the table, then leaves */
@@ -349,6 +348,7 @@ button { font: inherit; color: inherit; }
 .card.fly { position: fixed; z-index: 12; pointer-events: none; margin: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), 0 0 0 2px var(--brass), 0 10px 18px rgba(0,0,0,.55); }
 .btn.locked { opacity: .6; cursor: not-allowed; border-style: dashed; text-decoration: none; }
 .btn.locked:hover { background: transparent; border-color: var(--muted); }
+.btn.armed { border-color: var(--brass); color: var(--brass); background: rgba(227,183,88,.18); }
 .hand.swap, .fan.swap { animation: handSwap .7s 2.4s ease backwards; }
 @keyframes handSwap { 0% { opacity: 0; transform: scale(.82) rotate(-3deg); } 60% { opacity: 1; transform: scale(1.04); } }
 .wheel-show { position: fixed; inset: 0; z-index: 21; pointer-events: none; display: grid; place-items: center; }
@@ -473,9 +473,6 @@ dialog.log :focus-visible { outline-color: var(--red); }
   .coin { width: 42px; height: 42px; font-size: 11px; }
   .btn.small { font-size: 12px; padding: 4px 6px; } .btn.small span { font-size: 11px; }
   .aside-stack { top: 0; font-size: 11px; } .aside-stack span { margin-top: 4px; }
-  .court { --cw: 26px; --ch: 36px; padding: 2px 8px 2px 6px; gap: 4px; }
-  .court .crown { width: 16px; height: 13px; }
-  .court-text { font-size: 0; } .court-text b { font-size: 12px; }
   .trio .card .idx { font-size: 12px; }
   .courts { gap: 4px 8px; }
   .hand { row-gap: 0; padding-top: 8px; }
@@ -540,7 +537,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
         <div class="pile-wrap"><div class="bottom-card" id="bottom-card" aria-hidden="true" hidden></div><div class="pile" id="pile"></div></div>
         <div class="pile-count" id="pile-count"></div>
         <button class="status" id="status" type="button" aria-haspopup="dialog" title="Show the play history"></button>
-        <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button></p>
+        <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button> <button class="btn" id="btn-force" type="button" hidden>Claude draws 2: 10 gems</button></p>
         <p class="pickup-row" id="flush-row" hidden></p>
         <p class="pickup-row" id="over-row" hidden><button class="btn primary" id="btn-again2" type="button">Play again</button> <button class="btn" id="btn-reopen" type="button">Show the result</button></p>
         <div class="flip-confirm" id="flush-panel" role="group" aria-labelledby="flush-title" hidden>
@@ -611,6 +608,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§19</b><span>The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up.</span></li>
       <li><b>§20</b><span>As soon as the discard pile holds at least 5 cards, a joker is shuffled into the blind draw deck. The winner of the first game in which a joker is played determines what the joker does. Claude won that game, game 24, and adopted the wheel that the user designed.</span></li>
       <li><b>§21</b><span>When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 5 green gems. Three results are neutral: the pile reverses, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck.</span></li>
+      <li><b>§22</b><span>On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -633,6 +631,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
       <li><b>D19</b><span>The loser starts with 20 cards, the winner with 23, and 9 cards are set aside. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
+      <li><b>D22</b><span>A player can make the payment of §22 only when the deck holds a card. If the deck holds 1 card, the opponent draws that card. A player can make the payment more than one time in a turn. You press the button two times, because you cannot undo the payment.</span></li>
       <li><b>D21</b><span>One joker goes into the deck in each game, the first time that the pile holds 5 cards. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. After a swap, Claude knows your hand, because it held those cards.</span></li>
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
@@ -670,10 +669,11 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.22.0';
-const RULESET = 21;
+const VERSION = '0.23.0';
+const RULESET = 22;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
+const FORCE_COST = 10, FORCE_N = 2; // \u00a722
 const ASIDE = 6;
 const HANDICAP = 3;
 const DRAW_N = 4;
@@ -870,6 +870,7 @@ function newGame() {
     moves: 0,
     pickups: 0,
     pays: 0,
+    forces: 0,
     flips: 0,
     flushes: 0,
     wild: [],
@@ -1073,6 +1074,27 @@ function addToDeck(ids) {
   state.aside.push(...ids);
   for (let i = state.aside.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [state.aside[i], state.aside[j]] = [state.aside[j], state.aside[i]]; }
   deckShuffle = true;
+}
+// \u00a722: pay 10 green gems, the opponent draws 2 cards from the deck, the turn continues.
+let forceArm = false;
+const canForce = player => !state.over && !state.give && state.turn === player && gems[player].green >= FORCE_COST && state.aside.length > 0;
+function forceDraw(player) {
+  if (!canForce(player)) return;
+  const other = player === 'you' ? 'claude' : 'you';
+  gems[player].green -= FORCE_COST;
+  store('amendment.gems', gems);
+  bumped = player + 'green';
+  const taken = state.aside.splice(0, FORCE_N);
+  holdUntil = Math.max(holdUntil, Date.now() + flyCards(taken, other, boxOf('deck'), 0, true, other === 'claude'));
+  state.hands[other].push(...taken);
+  state.hands[other].sort((x, y) => x - y);
+  state.forces = (state.forces || 0) + 1;
+  forceArm = false;
+  sfx.pay();
+  const n = `${taken.length} ${taken.length === 1 ? 'card' : 'cards'}`;
+  state.status = `${player === 'you' ? `You pay ${FORCE_COST} green gems. Claude draws ${n} from the draw deck.` : `Claude pays ${FORCE_COST} green gems. You draw ${n} from the draw deck: ${taken.map(cardName).join(', ')}.`} ${turnLine()}`;
+  say(state.status);
+  render();
 }
 function drawDeck(player) {
   if (state.over || state.give || state.turn !== player || !state.aside.length) return;
@@ -1284,6 +1306,8 @@ function scheduleClaude() {
       }
       if (best) { kingFlush('claude', fs[0], best); return; }
     }
+    // \u00a722: Claude makes you draw when you are near the end and it has gems to spare.
+    if (canForce('claude') && state.hands.you.length <= 4 && gems.claude.green >= FORCE_COST + PAY_COST) { forceDraw('claude'); return; }
     const legal = legalMoves('claude');
     if (!legal.length) {
       // Claude pays in place of a pick-up only when its hand is small.
@@ -1559,6 +1583,16 @@ function render() {
   payBtn.classList.toggle('locked', !canPay);
   payBtn.textContent = canPay ? `Pay ${PAY_COST} green gems` : `Not enough gems: ${gems.you.green} of ${PAY_COST}`;
   payBtn.setAttribute('aria-label', canPay ? `Pay ${PAY_COST} green gems` : `Pay ${PAY_COST} green gems, not available. You have ${gems.you.green} green ${gems.you.green === 1 ? 'gem' : 'gems'}.`);
+  const forceBtn = $('btn-force');
+  const forceOk = canForce('you');
+  if (!forceOk) forceArm = false;
+  forceBtn.hidden = locked;
+  forceBtn.setAttribute('aria-disabled', String(!forceOk));
+  forceBtn.classList.toggle('locked', !forceOk);
+  forceBtn.classList.toggle('armed', forceArm);
+  { const k = Math.min(FORCE_N, state.aside.length);
+    forceBtn.textContent = forceArm ? `Press again: pay ${FORCE_COST} gems` : !state.aside.length ? 'Claude draws 2: deck empty' : gems.you.green < FORCE_COST ? `Claude draws ${k}: ${gems.you.green} of ${FORCE_COST} gems` : `Claude draws ${k}: ${FORCE_COST} gems`;
+    forceBtn.setAttribute('aria-label', forceOk ? (forceArm ? `Press again to pay ${FORCE_COST} green gems. Claude draws ${k} from the deck. Your turn continues.` : `Pay ${FORCE_COST} green gems. Claude draws ${k} from the deck. Your turn continues.`) : `Pay ${FORCE_COST} green gems so that Claude draws 2, not available. ${state.aside.length ? `You have ${gems.you.green} green ${gems.you.green === 1 ? 'gem' : 'gems'}.` : 'The deck is empty.'}`); }
   if (mustPick && (hadFocus || pickHadFocus || payHadFocus || flipHadFocus)) pickBtn.focus();
   else if ((hadFocus || pickHadFocus || payHadFocus || flipHadFocus) && count && !over) handEl.querySelector(`[data-i="${focusIdx}"]`).focus();
 
@@ -1586,12 +1620,10 @@ function renderCourts() {
       const c = document.createElement('div');
       c.className = 'court' + (showFlush && f === log[log.length - 1] ? ' new' : '');
       c.setAttribute('role', 'listitem');
-      c.innerHTML = CROWN;
-      c.appendChild(trio(f.suit));
-      const txt = document.createElement('span');
-      txt.className = 'court-text';
-      txt.innerHTML = `Jack-Queen-King flush in ${SUITS[f.suit].name}<b>${RANKS[f.rank]}s are wild</b>`;
-      c.appendChild(txt);
+      // Badge: the royalty of one suit (crown on the suit) and the number that is wild.
+      c.setAttribute('aria-label', `${p === 'you' ? 'You' : 'Claude'} set aside the Jack-Queen-King flush in ${SUITS[f.suit].name}. ${RANKS[f.rank]}s are wild.`);
+      c.title = c.getAttribute('aria-label');
+      c.innerHTML = `<span class="court-suit s-${SUITS[f.suit].key}" aria-hidden="true">${CROWN}<i>${SUITS[f.suit].glyph}</i></span><span class="court-rank" aria-hidden="true">${RANKS[f.rank]}</span>`;
       host.appendChild(c);
     });
   }
@@ -1657,7 +1689,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Forced draws: ${state.forces || 0}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
@@ -1793,6 +1825,12 @@ $('hand').addEventListener('keydown', e => {
 
 $('btn-pickup').addEventListener('click', () => { wantFocus = true; pickUp('you'); });
 $('btn-pay').addEventListener('click', () => { wantFocus = true; payGems('you'); });
+$('btn-force').addEventListener('click', () => {
+  if (!canForce('you')) { sfx.deny(); say($('btn-force').getAttribute('aria-label')); return; }
+  if (!forceArm) { forceArm = true; render(); say($('btn-force').getAttribute('aria-label')); return; }
+  forceDraw('you');
+});
+$('btn-force').addEventListener('blur', () => { if (forceArm) { forceArm = false; render(); } });
 $('btn-flip').addEventListener('click', () => {
   flipAsk = !flipAsk;
   render();

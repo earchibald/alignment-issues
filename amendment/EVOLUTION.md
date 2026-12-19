@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.22.0**
-- Current ruleset: **21**
+- Current version: **0.23.0**
+- Current ruleset: **22**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 21)
+## Rules in force (ruleset 22)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -36,8 +36,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §19 | The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up. | Amendment 20 (game 20, user) |
 | §20 | As soon as the discard pile holds at least 5 cards, a joker is shuffled into the blind draw deck. The winner of the first game in which a joker is played receives a bonus: that winner determines what the joker does. | Amendment 22 (game 22, user) |
 | §21 | When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 5 green gems. Three results are neutral: the pile reverses, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck. | Joker bonus of §20 (game 24, Claude). The user designed the wheel and its ratio of 4 good, 3 neutral and 1 bad. Claude selected the 8 results. |
+| §22 | On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn. | Amendment 24 (Claude). The user accepted it. |
 
-## Table defaults (ruleset 21)
+## Table defaults (ruleset 22)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -54,6 +55,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D9 | A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5. | Stated in the proposal for §6. |
 | D11 | The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match under §6. | §8 does not say what follows an ace. |
 | D21 | One joker goes into the deck in each game, the first time that the pile holds 5 cards. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. If the deck holds too few cards, the player draws all that it holds. After a swap, Claude knows the hand of the user, because Claude held those cards. | §20 and §21 do not state these points. |
+| D22 | A player can make the payment of §22 only when the deck holds a card. If the deck holds 1 card, the opponent draws that card. A player can make the payment more than one time in a turn. | §22 does not state these points. |
 | D20 | A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up under §7. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws. Cards go to the deck at the deal, under §7 and under §20. | §19 does not state these points. |
 | D19 | Under §18, the loser starts with 20 cards, the winner with 23, and 9 cards are set aside. §18 overrides the even division of §2 for that game. A draw keeps the hand sizes of the game before it. The browser of the user stores the name of the last loser. The first game under §18 counts the user as the loser, because the user lost game 18. | §18 does not state these points. |
 | D18 | A jack must match the top card before the player can discard it. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack on a jack is a rank match under §6, and the card is still given. A jack that is the last card of a player wins. A jack in a Jack-Queen-King flush is set aside, so it has no effect. | §17 does not state these points. |
@@ -65,7 +67,13 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 21
+## Known properties of ruleset 22
+
+- Green gems now have a second use. The payment of §22 costs two times the payment of §10 and does not end the turn.
+- In 300 simulated games, the two players made the payment 43 times. No game was a draw and no game stopped. The median length was 52 discards, and 90% of games ended within 76 discards. Claude won 203 games.
+- The simulated players made the payment only when the opponent held 4 cards or fewer. A different use is not tested.
+
+## Known properties of ruleset 21 (superseded)
 
 - The first game with a joker played was game 24. Claude won it and held the bonus of §20. Claude first selected a hand swap. The user then described a wheel, and Claude adopted the wheel with the swap as one result.
 - The wheel favours the player of the joker: 4 results of 8 are good and 1 is bad. So a player gains from a joker in most cases.
@@ -251,6 +259,8 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T36 | The joker is card number 53, with a purple face and a "joker" mark. When the joker was played and its effect is still open, the result panel shows the bonus: a second text box when the user wins, or a note when Claude wins. The message to Claude includes the bonus. | Implementation choice for ruleset 19 |
 | T37 | Sound fix for the iPhone: after a change of the sound output, such as headphones, the page resumes its audio context or makes a new one on the next press. No iPhone was available for the test. The user confirmed after game 23 that the sound works with headphones. | Fault report from the user after game 22 |
 | T38 | The wheel shows on top of the table for about 3 seconds. It spins, stops under a pointer and then names the result. Green parts are good, blue parts are neutral and the red part is bad, and each part has a word label. With reduced motion, the wheel does not spin. Cards that move wait until the wheel stops. Claude always discards a joker that it holds. | Implementation choice for ruleset 21 |
+| T39 | The button for §22 shows on each turn of the user. It has a dashed outline and shows the gem count when the payment is not possible. The user presses it two times, because the payment cannot be undone. Claude makes the payment when the user holds 4 cards or fewer and Claude holds 15 green gems or more. | Implementation choice for ruleset 22 |
+| T40 | Each flush that a player set aside shows as a small icon below that player: a crown on the suit symbol, and the number that is wild. The icon replaces the larger badge with three cards. | User request in chat, 2026-12-19 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -281,6 +291,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 22 | 17 | User (first discard: Claude, 58 discards, 3 pick-ups, 4 payments, 1 coin flip, 6 reversals, 4 bottom cards taken, 3 missed turns, 4 cards given, 0 blind draws) | Rule: as soon as there are at least five cards in the discard deck, a joker is shuffled in. The winner of the first game where a joker is played gets a bonus of determining what the joker does. | None. Claude did not object. | Adopted as §20 in version 0.20.0, ruleset 19, with default D21 and input T36. Received through the page (T6). |
 | 23 | 19 | Claude (first discard: Claude, 47 discards, 2 pick-ups, 36 cards returned to the deck, 3 payments, 7 reversals, 4 bottom cards taken, 2 missed turns, 3 cards given, 0 blind draws, joker not played) | Change to §5: a player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck. | None. The user accepted. | Adopted in version 0.21.0, ruleset 20. Default D8 changed. |
 | 24 | 20 | Claude (first discard: user, 45 discards, 1 pick-up, 32 cards returned to the deck, 1 payment, 1 flush, 4 reversals, 4 bottom cards taken, 2 missed turns, 1 card given, 1 blind draw, joker played) | Joker bonus of §20: the joker spins a wheel of 8 results. The amendment of §3 for this game is in a separate row. | Not possible for the bonus (D21). | Adopted as §21 in version 0.22.0, ruleset 21, with input T38. Default D21 changed. |
+| 24 | 20 | Claude (same game) | Rule: on their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn. | None. The user accepted. | Adopted as §22 in version 0.23.0, ruleset 22, with default D22 and input T39. |
 
 ## Version history
 
@@ -320,3 +331,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.20.1 | 19 | 2026-12-19 | Sound fix for a change of the output on the iPhone (T37). No rule change. |
 | 0.21.0 | 20 | 2026-12-19 | Amendment 23: a pick-up is 2 cards from the pile and 1 card from the draw deck (§5 changed). Default D8 changed. |
 | 0.22.0 | 21 | 2026-12-19 | Joker bonus of game 24: the joker wheel (§21). Default D21 changed. Wheel display (T38). |
+| 0.23.0 | 22 | 2026-12-19 | Amendment 24: a payment of 10 green gems makes the opponent draw 2 cards (§22). New default D22. Payment button (T39). Flush icon (T40). |
