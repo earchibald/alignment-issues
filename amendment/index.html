@@ -502,6 +502,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
         <button class="status" id="status" type="button" aria-haspopup="dialog" title="Show the play history"></button>
         <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button></p>
         <p class="pickup-row" id="flush-row" hidden></p>
+        <p class="pickup-row" id="over-row" hidden><button class="btn primary" id="btn-again2" type="button">Play again</button> <button class="btn" id="btn-reopen" type="button">Show the result</button></p>
         <div class="flip-confirm" id="flush-panel" role="group" aria-labelledby="flush-title" hidden>
           <p class="flip-title" id="flush-title"></p>
           <p>The three cards leave the game and your turn ends. Choose one number. The cards of that number are wild for you and for Claude until this game ends.</p>
@@ -604,6 +605,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <dt>Flush</dt><dd>With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels. A gold edge marks the three cards in your hand.</dd>
       <dt>Coin flip</dt><dd>The Coin flip button shows the two results first. The gem is spent only when you confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>History</dt><dd>Press the status text under the pile to open the play history. <kbd>Esc</kbd> closes it.</dd>
+      <dt>Game end</dt><dd>Close the result panel to look at the table and the history. Play again and Show the result buttons then appear under the pile.</dd>
       <dt>Sound</dt><dd>The Sound button turns the effects on or off</dd>
       <dt>Mouse</dt><dd>Click a card to discard it. Dimmed cards do not match. An ace or a card marked wild always matches.</dd>
     </dl>
@@ -619,7 +621,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.17.2';
+const VERSION = '0.17.3';
 const RULESET = 16;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
@@ -1418,8 +1420,11 @@ function renderRecord() {
 
 function renderResult() {
   const host = $('result-host');
-  if (!state.over) { host.textContent = ''; return; }
+  const overRow = $('over-row');
+  overRow.hidden = !(state.over && state.resultClosed);
+  if (!state.over || state.resultClosed) { host.textContent = ''; return; }
   if (host.firstChild) return;
+  const closeResult = () => { state.resultClosed = true; render(); $('btn-again2').focus(); };
   const w = state.over;
   if (w === 'draw') {
     const box = document.createElement('div');
@@ -1429,8 +1434,9 @@ function renderResult() {
     box.innerHTML = `
       <h2 id="result-title" tabindex="-1">Draw. No player holds the amendment.</h2>
       <p>The game reached ${DRAW_AT} discards. Under default D10, a draw gives no amendment.</p>
-      <div class="row"><button class="btn primary" type="button" id="btn-again">Play again</button></div>`;
+      <div class="row"><button class="btn primary" type="button" id="btn-again">Play again</button><button class="btn" type="button" id="btn-close">Close and view the table</button></div>`;
     host.appendChild(box);
+    $('btn-close').addEventListener('click', closeResult);
     $('btn-again').addEventListener('click', () => { newGame(); wantFocus = true; render(); });
     $('result-title').focus();
     return;
@@ -1451,6 +1457,7 @@ function renderResult() {
       <button class="btn primary" type="button" id="btn-send">${w === 'you' ? 'Send amendment to Claude' : 'Ask Claude for its amendment'}</button>
       <button class="btn" type="button" id="btn-copy">Copy message</button>
       <button class="btn" type="button" id="btn-again">Play again</button>
+      <button class="btn" type="button" id="btn-close">Close and view the table</button>
     </div>
     <p class="send-note" id="send-note" role="status"></p>`;
   host.appendChild(box);
@@ -1507,8 +1514,11 @@ function renderResult() {
     }
   });
   $('btn-again').addEventListener('click', () => { newGame(); wantFocus = true; render(); });
+  $('btn-close').addEventListener('click', closeResult);
   $('result-title').focus();
 }
+$('btn-again2').addEventListener('click', () => { newGame(); wantFocus = true; render(); });
+$('btn-reopen').addEventListener('click', () => { state.resultClosed = false; render(); });
 
 /* ---------- Input ---------- */
 $('hand').addEventListener('click', e => {
