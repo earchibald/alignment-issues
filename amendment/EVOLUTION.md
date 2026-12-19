@@ -3,20 +3,20 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.33.0**
-- Current ruleset: **32**
+- Current version: **0.34.0**
+- Current ruleset: **33**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 32)
+## Rules in force (ruleset 33)
 
 | No. | Rule | Source |
 |-----|------|--------|
 | §1 | The game ends when a player discards all their cards. The player with more points then wins (§24). (Until ruleset 24: to win, a player must discard all their cards.) | Initial specification. Changed by amendment 26 (user). |
-| §2 | To begin, shuffle the two jokers, the two thieves (§25) and the two builders (§26) into the 52 cards. Deal 15 cards to each player. The other 28 cards form the blind draw deck, face down, and no player sees them. (Until ruleset 28: the jokers and thieves started in the deck.) | Amendment 30 (user). Earlier forms: initial specification, amendments 6, 20 and 27. |
+| §2 | To begin, shuffle the two jokers, the two thieves (§25), the two builders (§26) and the two merchants (§29) into the 52 cards. Deal 15 cards to each player. The other 30 cards form the blind draw deck, face down, and no player sees them. (Until ruleset 28: the jokers and thieves started in the deck.) | Amendment 30 (user). Earlier forms: initial specification, amendments 6, 20 and 27. |
 | §3 | The winner may make one change: a new rule, a technical or design input for future rounds, or a change to or removal of an existing rule. | Initial specification |
 | §4 | The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which cannot be overridden. | Initial specification |
 | §5 | A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck. | Amendment 2 (game 2, user), changed by amendment 23 (game 23, Claude). Before the change, the pick-up was the top 3 cards of the pile. |
@@ -43,8 +43,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §26 | The game has one builder for each player, so two builders. On their turn, a player who holds a builder can pay 3 green gems to build a tower on their side. The builder is then out of the game and shows in the graveyard. While a tower stands, each award of points to its owner is 1 point higher. | Amendment 31 (user): a new card that, with a payment of green gems, is consumed and creates a structure on the side of the player. Claude selected the name, the cost and the effect of the structure. |
 | §27 | When the game ends, the player who still holds cards loses 2 points for each joker, thief or builder in their hand. A score does not go below 0. | Amendment 32 (Claude). The user accepted it. |
 | §28 | When a player discards a thief and the opponent has a tower, the thief knocks down one tower of the opponent and takes no points. When the opponent has no tower, the thief takes up to 3 points (§25). | Amendment 33 (Claude). The user accepted it with this reading: the tower is consumed, and later thieves take points again. |
+| §29 | The game has one merchant for each player, so two merchants. On their turn, a player can play a merchant at no cost and choose one rank from ace to king. The merchant is then out of the game, and a market stands on it on the side of that player. While the market stands, each card of that rank that the player discards on the same suit gives 1 extra point. When the player discards it on the same rank, the player draws 1 card from the draw deck and still takes the extra turn. | Amendment 34 (user): a new character card that underpins a building related to the character. Claude selected the merchant and the market. |
 
-## Table defaults (ruleset 32)
+## Table defaults (ruleset 33)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -68,6 +69,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D26 | The player with no cards can lose the game, if the opponent has more points. With equal points, the player with no cards wins. A card gives its points only when its effect occurs. The award for the last card rose from 1 point to 10, so that it stays the largest award. The values are a first balance. | §24 does not state these points. |
 | D27 | If the opponent holds fewer than 3 points, the thief takes all of them. A thief that is the last card of a player takes its points first, and the player then receives the 10 points of the last card. A thief gives no extra turn. With the loss of §18, the deck holds 29 cards. | §25 does not state these points. |
 | D28 | A build ends the turn. The tower stands until the game ends. Two towers of one player add 2 points to each award. A tower does not change the 10 points of the last card or the points that a thief takes. A player can also discard a builder without payment: it then matches any card, any card can follow it, and no tower stands. The graveyard also shows the cards of each Jack-Queen-King flush. With the loss of §18, the deck holds 31 cards. | §26 does not state these points. |
+| D29 | A merchant does not go on the discard pile, so a player can play it on any of their turns. The play ends the turn. Each discard of a market card that is not a rank match counts as the same suit: a suit match, a wild card, a first discard or a card on a joker, thief or builder. The market stands until the game ends, and a thief does not knock it down. A tower also adds its point to the market point. A merchant in hand at the end of the game costs no points under §27. With the loss of §18, the deck holds 33 cards. | §29 does not state these points. |
 | D20 | A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up under §7. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws. Cards go to the deck at the deal, under §7 and under §20. | §19 does not state these points. |
 | D19 | Under §18, the loser starts with 20 cards, the winner with 23, and 9 cards are set aside. §18 overrides the even division of §2 for that game. A draw keeps the hand sizes of the game before it. The browser of the user stores the name of the last loser. The first game under §18 counts the user as the loser, because the user lost game 18. | §18 does not state these points. |
 | D18 | A jack must match the top card before the player can discard it. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack on a jack is a rank match under §6, and the card is still given. A jack that is the last card of a player wins. A jack in a Jack-Queen-King flush is set aside, so it has no effect. | §17 does not state these points. |
@@ -79,7 +81,13 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 32
+## Known properties of ruleset 33
+
+- A market is free, so a player has no reason to keep a merchant. In 300 simulated games, the players opened 325 markets.
+- Points matter more again. The player with no cards lost on points in 26 games of 300, against 13 before.
+- No game was a draw and no game stopped. The median length was 37 discards. Claude won 172 games.
+
+## Known properties of ruleset 32 (superseded)
 
 - Game 33 was the first real game that the points decided: the user discarded the last card, and Claude won 17 to 10.
 - In 300 simulated games, thieves knocked down 114 of 256 towers. The player with no cards lost on points in 13 games, against 20 before.
@@ -335,6 +343,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T43 | The thief card is dark blue with a moon symbol and the label "steal". Claude keeps a thief until the user holds points, or until Claude holds 2 cards or fewer. | Implementation choice for ruleset 28 |
 | T44 | The builder card is brown with a rook symbol and the label "build". The button "Build a tower" shows when the user holds a builder, and a panel states the cost and the effect before the user confirms. A tower shows as a rook icon with "+1 pt" below its owner. The graveyard shows near the draw deck as a list of short card labels. Claude builds as soon as it holds a builder and 3 green gems. | Implementation choice for ruleset 30 |
 | T45 | The tower shows as a round stone tower below its owner, with battlements, a door, a window slit and a red flag, and "+1 pt" beside it. Version 0.32.0 had a brick tower, and the user asked for a stone tower that is easy to recognize (version 0.32.1). It replaces the flat rook icon. Claude discards a thief or a builder when the user holds 3 cards or fewer, because of §27. | User request in chat, 2026-12-19, and implementation choice for ruleset 31 |
+| T46 | The merchant card is green with a scales symbol and the label "market". A press on the card opens a panel with the 13 ranks and the count that the user holds of each. The market shows as a stall with a striped awning on the merchant card, with its rank. Each card of that rank in the hand of the user has the label "+1 pt". Claude plays a merchant as soon as it holds one, for the rank that it holds most. | Implementation choice for ruleset 33 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -375,6 +384,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 31 | 29 | User (first discard: user, 30 discards, 2 pick-ups, 21 cards returned to the deck, 2 payments, 4 reversals, 1 bottom card taken, 2 missed turns, 1 forced draw, no wall, joker played, 2 wheel spins, thieves not played; points: user 15, Claude 5) | Rule: create a new card that, combined with a green gem spend, is consumed (taken out of the game, but shown on the side in the graveyard) to create a structure on the side of the player playing and paying. | None. Claude did not object. | Adopted as §26, the builder and the tower, in version 0.31.0, ruleset 30, with §2 changed, default D28 and input T44. Received through the page (T6). |
 | 32 | 30 | Claude (first discard: user, 45 discards, 3 pick-ups, 30 cards returned to the deck, 2 payments, 1 coin flip, 1 reversal, 5 bottom cards taken, 3 missed turns, 3 cards given, 1 blind draw, 1 forced draw, 4 wheel spins, 3 thieves played, 1 tower built; points: user 13, Claude 13, and Claude discarded its last card) | Rule: when the game ends, the player who still holds cards loses 2 points for each joker, thief or builder in their hand. A score does not go below 0. | None. The user accepted. | Adopted as §27 in version 0.32.0, ruleset 31. |
 | 33 | 31 | Claude (first discard: user, 50 discards, 5 pick-ups, 31 cards returned to the deck, 1 payment, 1 coin flip, 3 reversals, 3 bottom cards taken, 4 missed turns, 1 card given, 2 wheel spins, 4 thieves played, 2 towers built; points: user 10, Claude 17. The user discarded the last card, and Claude won on points.) | Rule: when a player discards a thief and the opponent has a tower, the thief knocks down one tower of the opponent and takes no points. With no tower, the thief takes up to 3 points as before. | None. The user accepted. | Adopted as §28 in version 0.33.0, ruleset 32. |
+| 34 | 32 | User (first discard: user, 41 discards, 5 pick-ups, 25 cards returned to the deck, 1 payment, 1 coin flip, 4 reversals, 2 missed turns, 2 cards given, 1 wheel spin, 1 thief played; points: user 19, Claude 2) | Rule: a new character card. When played, it underpins a building related to the character (similar to the tower). The cost is 0 gems or points. While the building exists, a chosen standard-deck card (2 to 10, J, Q, K, A) gains that player 1 extra point when played on something considered the same suit. When played on the same rank, the player draws one card from the draw deck and still takes the normal extra turn. | None. Claude did not object. | Adopted as §29, the merchant and the market, in version 0.34.0, ruleset 33, with §2 changed, default D29 and input T46. Received through the page (T6). |
 
 ## Version history
 
@@ -430,3 +440,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.32.2 | 31 | 2026-12-19 | The tower now stands on its builder card, which lies flat on the side of the owner. User request in chat. No rule change. |
 | 0.32.3 | 31 | 2026-12-19 | The status under the pile shows the newest play, then the three plays before it in smaller text, then the link to the play history. User request in chat. No rule change. |
 | 0.33.0 | 32 | 2026-12-19 | Amendment 33: a thief knocks down a tower of the opponent in place of the points (§28). |
+| 0.34.0 | 33 | 2026-12-19 | Amendment 34: the merchant and the market (§29, §2 changed). New default D29. Merchant card, market panel and market drawing (T46). |

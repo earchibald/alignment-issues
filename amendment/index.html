@@ -290,6 +290,11 @@ button { font: inherit; color: inherit; }
 .fx .f-wild { background: var(--brass); color: var(--ink); }
 .fx .f-reverse { background: #1b5aa3; }
 .fx .f-give { background: #1c7439; }
+.fx .f-merchant, .fx .f-market { background: #0f6b5c; border-radius: 3px; }
+.card.s-m { color: #0f6b5c; background: linear-gradient(155deg, #fffdf6, #e3f1ec 55%, #c3e0d6); }
+.card.s-m .idx b { font-size: .62em; letter-spacing: .02em; }
+.site b.site-rank { position: absolute; left: 50%; top: 21px; transform: translateX(-50%); font: 800 11px/1 var(--font-body); color: #1d1d1d; background: #fff7df; border-radius: 3px; padding: 1px 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+.site-card.m { background: linear-gradient(155deg, #fffdf6, #e3f1ec 55%, #c3e0d6); color: #0f6b5c; }
 .fx .f-builder { background: #7a4a1e; border-radius: 3px; }
 .card.s-b { color: #7a4a1e; background: linear-gradient(155deg, #fffdf6, #f3e9da 55%, #e2cfb2); }
 .card.s-b .idx b { font-size: .62em; letter-spacing: .02em; }
@@ -590,6 +595,19 @@ dialog.log :focus-visible { outline-color: var(--red); }
             <button class="btn primary" id="btn-flush-ok" type="button" disabled>Choose a number first</button>
           </p>
         </div>
+        <div class="flip-confirm" id="market-panel" role="group" aria-labelledby="market-title" hidden>
+          <p class="flip-title" id="market-title">Play the merchant and open a market?</p>
+          <p>The merchant costs nothing. It leaves the game, a market stands on your side until this game ends, and your turn ends. Choose one rank. When you discard a card of that rank:</p>
+          <ul>
+            <li><b>On a suit match, a wild play or any play that is not a rank match:</b> you receive 1 extra point.</li>
+            <li><b>On a rank match:</b> you draw 1 card from the draw deck, and you still take the extra turn.</li>
+          </ul>
+          <p class="rank-row" id="market-ranks" role="group" aria-label="Rank for the market"></p>
+          <p class="flip-actions">
+            <button class="btn" id="btn-market-cancel" type="button">Cancel</button>
+            <button class="btn primary" id="btn-market-ok" type="button" disabled>Choose a rank first</button>
+          </p>
+        </div>
         <div class="flip-confirm" id="build-confirm" role="group" aria-labelledby="build-title" hidden>
           <p class="flip-title" id="build-title">Pay 3 green gems to build a tower?</p>
           <ul>
@@ -658,7 +676,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
     <h3>Rules</h3>
     <ol>
       <li><b>§1</b><span>The game ends when a player discards all their cards. The player with more points then wins (§24).</span></li>
-      <li><b>§2</b><span>To begin, shuffle the two jokers, the two thieves (§25) and the two builders (§26) into the 52 cards. Deal 15 cards to each player. The other 28 cards form the blind draw deck, face down, and no player sees them.</span></li>
+      <li><b>§2</b><span>To begin, shuffle the two jokers, the two thieves (§25), the two builders (§26) and the two merchants (§29) into the 52 cards. Deal 15 cards to each player. The other 30 cards form the blind draw deck, face down, and no player sees them.</span></li>
       <li><b>§3</b><span>The winner may make one change: a new rule, a technical or design input, or a change to or removal of an existing rule.</span></li>
       <li><b>§4</b><span>The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands.</span></li>
       <li><b>§5</b><span>A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck.</span></li>
@@ -685,6 +703,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§26</b><span>The game has one builder for each player, so two builders. On their turn, a player who holds a builder can pay 3 green gems to build a tower on their side. The builder is then out of the game and shows in the graveyard. While a tower stands, each award of points to its owner is 1 point higher.</span></li>
       <li><b>§27</b><span>When the game ends, the player who still holds cards loses 2 points for each joker, thief or builder in their hand. A score does not go below 0.</span></li>
       <li><b>§28</b><span>When a player discards a thief and the opponent has a tower, the thief knocks down one tower of the opponent and takes no points. When the opponent has no tower, the thief takes up to 3 points (§25).</span></li>
+      <li><b>§29</b><span>The game has one merchant for each player, so two merchants. On their turn, a player can play a merchant at no cost and choose one rank from ace to king. The merchant is then out of the game, and a market stands on it on the side of that player. While the market stands, each card of that rank that the player discards on the same suit gives 1 extra point. When the player discards it on the same rank, the player draws 1 card from the draw deck and still takes the extra turn.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -705,8 +724,9 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D16</b><span>A 2 must match the top card first. The opponent takes the bottom card and the rest of the pile stays. If the pile holds only the 2, the opponent takes no card. A 2 that is the last card of a player wins.</span></li>
       <li><b>D17</b><span>A king must match the top card first. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match and gives one more turn, not two. A king gives no green gem.</span></li>
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
-      <li><b>D19</b><span>The loser starts with 12 cards and the winner with 15. The deck then holds 31 cards. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
+      <li><b>D19</b><span>The loser starts with 12 cards and the winner with 15. The deck then holds 33 cards. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
+      <li><b>D29</b><span>A merchant does not go on the discard pile, so a player can play it on any of their turns. The play ends the turn. Each discard of a market card that is not a rank match counts as the same suit: a suit match, a wild card, a first discard or a card on a joker, thief or builder. The market stands until the game ends, and a thief does not knock it down. A tower also adds its point to the market point. A merchant in hand at the end of the game costs no points under §27.</span></li>
       <li><b>D28</b><span>A build ends the turn. The tower stands until the game ends. Two towers of one player add 2 points to each award. A tower does not change the 10 points of the last card or the points that a thief takes. A player can also discard a builder without payment: it then matches any card, any card can follow it, and no tower stands. The graveyard also shows the cards of each Jack-Queen-King flush.</span></li>
       <li><b>D27</b><span>If the opponent holds fewer than 3 points, the thief takes all of them. A thief that is the last card of a player takes its points first, and the player then receives the 10 points of the last card. A thief gives no extra turn.</span></li>
       <li><b>D24</b><span>Each game starts with 0 points for each player. The player with no cards can lose the game, if the opponent has more points. If the points are equal when the game ends, the player who discarded all their cards wins. A card gives its points only when its effect occurs. The values are a first balance and can change. A game that reaches 400 discards is a draw and gives no points.</span></li>
@@ -726,6 +746,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <dt><span class="fx" aria-hidden="true"><i class="f-wild">★</i></span> Wild</dt><dd>An ace, or a number that a flush made wild. It matches any card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-reverse">⇅</i></span> Queen</dt><dd>A queen reverses the pile. The small card at the left of the pile shows the bottom card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-give">↓</i></span> 2</dt><dd>A 2 gives the bottom card of the pile to the opponent.</dd>
+      <dt><span class="fx" aria-hidden="true"><i class="f-merchant">⚖︎</i></span> Merchant</dt><dd>Press the merchant to open a market for one rank at no cost (§29). Your cards of that rank then show "+1 pt".</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-builder">♜︎</i></span> Builder</dt><dd>Pay 3 green gems to build a tower with the builder (§26). Without payment, the builder matches any card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-thief">☾︎</i></span> Thief</dt><dd>The thief matches any card and takes up to 3 points from the opponent (§25). If the opponent has a tower, the thief knocks down one tower in place of the points (§28).</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-joker">↻</i></span> Joker</dt><dd>The joker matches any card and spins the wheel of §21. Green results are good for the player of the joker, blue results are neutral, and the red result is bad.</dd>
@@ -751,8 +772,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.33.0';
-const RULESET = 32;
+const VERSION = '0.34.0';
+const RULESET = 33;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const WALL_LOSSES = 3; // \u00a723
@@ -778,21 +799,25 @@ const SUITS = [
   { key: 'j', name: 'joker', glyph: '\u2726' },
   { key: 't', name: 'thief', glyph: '\u263E\uFE0E' },
   { key: 'b', name: 'builder', glyph: '\u265C\uFE0E' },
+  { key: 'm', name: 'merchant', glyph: '\u2696\uFE0E' },
 ];
 const JOKER = 52, JOKER2 = 53, DEAL = 15; // \u00a720, \u00a72
 const THIEF = 54, PLAYERS = 2, THIEF_PTS = 3; // \u00a725: one thief for each player
 const isJoker = id => id === JOKER || id === JOKER2;
 const HELD_PEN = 2; // \u00a727
+const MARKET_SVG = '<svg class="tower3d" viewBox="0 0 40 60" aria-hidden="true"><ellipse cx="20" cy="56" rx="17" ry="3.2" fill="rgba(0,0,0,.45)"/><path d="M6 30V55M34 30V55" stroke="#6b4423" stroke-width="2.4"/><path d="M5 40H35V55H5Z" fill="#a8743f" stroke="#4a2f1b" stroke-width="1"/><path d="M5 45H35M5 50H35M15 40V55M25 40V55" stroke="#4a2f1b" stroke-width=".6" opacity=".6"/><path d="M3 38H37V41H3Z" fill="#c99455" stroke="#4a2f1b" stroke-width=".8"/><path d="M2 30 L8 16 H32 L38 30 Z" fill="#f6f1e4" stroke="#3c3a35" stroke-width="1" stroke-linejoin="round"/><path d="M8 16 L2 30 H8 L12 16Z M16 16 L14 30 H20 V16Z M24 16 V16 L26 30 H32 L28 16Z" fill="#c0392b"/><path d="M2 30 q3 4 6 0 q3 4 6 0 q3 4 6 0 q3 4 6 0 q3 4 6 0 q3 4 6 0" fill="#f6f1e4" stroke="#3c3a35" stroke-width=".8"/><circle cx="11" cy="36" r="2.2" fill="#e0a526"/><circle cx="16" cy="36.3" r="2" fill="#c0392b"/><circle cx="29" cy="36" r="2.2" fill="#3f8f4f"/></svg>';
 const TOWER_SVG = '<svg class="tower3d" viewBox="0 0 40 60" aria-hidden="true"><defs><linearGradient id="twg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#e6e3da"/><stop offset=".35" stop-color="#bdb9ad"/><stop offset="1" stop-color="#5e5b54"/></linearGradient></defs><ellipse cx="20" cy="56" rx="16" ry="3.2" fill="rgba(0,0,0,.45)"/><path d="M9 56 L11 20 H29 L31 56 Z" fill="url(#twg)" stroke="#3c3a35" stroke-width="1"/><path d="M10.6 28H29.4M10.2 36H29.8M9.8 44H30.2M9.4 51H30.6M16 20v8M24 20v8M13 28v8M20 28v8M27 28v8M16 36v8M24 36v8M13 44v7M27 44v7" stroke="#3c3a35" stroke-width=".7" opacity=".55" fill="none"/><path d="M6 20 V8 H11 V12 H15 V8 H20 V12 H25 V8 H30 V12 H34 V8 H34 V20 Z" fill="url(#twg)" stroke="#3c3a35" stroke-width="1" stroke-linejoin="round"/><path d="M6 16H34" stroke="#3c3a35" stroke-width=".7" opacity=".55"/><path d="M6 20H34L30 23H10Z" fill="#4a4842" opacity=".8"/><path d="M19 30h2v8h-2z" fill="#26241f"/><path d="M16.5 56V49a3.5 3.5 0 0 1 7 0V56Z" fill="#4a2f1b" stroke="#26241f" stroke-width=".8"/><path d="M25 3 V8" stroke="#3c3a35" stroke-width="1"/><path d="M25 3 L33 5 L25 7Z" fill="#b3202a"/></svg>';
 const BUILDER = 56, BUILD_COST = 3; // \u00a726: one builder for each player
 const isThief = id => id >= THIEF && id < BUILDER;
-const isBuilder = id => id >= BUILDER;
+const MERCHANT = 58; // \u00a729: one merchant for each player
+const isBuilder = id => id >= BUILDER && id < MERCHANT;
+const isMerchant = id => id >= MERCHANT;
 const isSpecial = id => id >= JOKER;
 const JOKER_OPEN = false; // \u00a721: the joker spins a wheel (bonus of game 24)
-const rk = id => (isBuilder(id) ? 15 : isThief(id) ? 14 : isJoker(id) ? 13 : id % 13);
-const st = id => (isBuilder(id) ? 6 : isThief(id) ? 5 : isJoker(id) ? 4 : Math.floor(id / 13));
-const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'JK', 'TH', 'BU'];
-const RANK_NAMES = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King', 'Joker', 'Thief', 'Builder'];
+const rk = id => (isMerchant(id) ? 16 : isBuilder(id) ? 15 : isThief(id) ? 14 : isJoker(id) ? 13 : id % 13);
+const st = id => (isMerchant(id) ? 7 : isBuilder(id) ? 6 : isThief(id) ? 5 : isJoker(id) ? 4 : Math.floor(id / 13));
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'JK', 'TH', 'BU', 'ME'];
+const RANK_NAMES = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King', 'Joker', 'Thief', 'Builder', 'Merchant'];
 const PLAYER_NAME = { you: 'You', claude: 'Claude' };
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -821,7 +846,7 @@ let flushAsk = null;
 let flushRank = null;
 
 const suitOf = id => SUITS[st(id)];
-const cardName = id => (isBuilder(id) ? 'Builder' : isThief(id) ? 'Thief' : isJoker(id) ? 'Joker' : `${RANK_NAMES[rk(id)]} of ${suitOf(id).name}`);
+const cardName = id => (isMerchant(id) ? 'Merchant' : isBuilder(id) ? 'Builder' : isThief(id) ? 'Thief' : isJoker(id) ? 'Joker' : `${RANK_NAMES[rk(id)]} of ${suitOf(id).name}`);
 
 function store(key, value) {
   try {
@@ -943,7 +968,7 @@ function renderGems() {
 
 /* ---------- Game logic ---------- */
 function newGame() {
-  const deck = Array.from({ length: BUILDER + PLAYERS }, (_, i) => i); // \u00a72: 52 cards, two jokers, and one thief and one builder for each player
+  const deck = Array.from({ length: MERCHANT + PLAYERS }, (_, i) => i); // \u00a72: 52 cards, two jokers, and one thief, one builder and one merchant for each player
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -989,6 +1014,7 @@ function newGame() {
     wall, walled: 0,
     points: { you: 0, claude: 0 },
     towers: { you: 0, claude: 0 }, builds: 0,
+    markets: { you: [], claude: [] },
     jokerPlayed: false,
     give: false,
     memSeed: Math.floor(Math.random() * 1e9),
@@ -1270,7 +1296,7 @@ function finish(out, lead) {
     state.points[out] += OUT_POINTS;
     // \u00a727: the player who still holds cards loses 2 points for each joker, thief or builder in hand.
     const held = out === 'you' ? 'claude' : 'you';
-    const k = state.hands[held].filter(isSpecial).length;
+    const k = state.hands[held].filter(c => isSpecial(c) && !isMerchant(c)).length;
     const pen = Math.min(HELD_PEN * k, state.points[held]);
     state.points[held] -= pen;
     state.heldPen = pen;
@@ -1358,7 +1384,32 @@ function giveCard(id) {
   render();
 }
 
+// \u00a729: the merchant opens a market for one rank. The card goes to the graveyard and the market stands on it.
+let marketAsk = false, marketRank = null;
+function openMarket(player, rank) {
+  if (state.over || state.give || state.turn !== player || !(rank >= 0 && rank <= 12)) return;
+  const id = state.hands[player].find(isMerchant);
+  if (id === undefined) return;
+  state.hands[player] = state.hands[player].filter(c => c !== id);
+  if (player === 'you') state.youKnown = state.youKnown.filter(c => c !== id);
+  state.gone.push(id);
+  state.removed++;
+  if (!state.markets) state.markets = { you: [], claude: [] };
+  state.markets[player].push(rank);
+  marketAsk = false; marketRank = null;
+  sfx.flush();
+  const lead = `${player === 'you' ? 'You play' : 'Claude plays'} the merchant and ${player === 'you' ? 'open' : 'opens'} a market for ${RANK_NAMES[rank].toLowerCase()}s. The merchant goes to the graveyard.`;
+  if (!state.hands[player].length) finish(player, lead);
+  else {
+    state.turn = player === 'you' ? 'claude' : 'you';
+    state.status = `${lead} ${turnLine()}`;
+    if (state.turn === 'you' && !legalMoves('you').length) sfx.mustPick();
+  }
+  say(state.status);
+  render();
+}
 function discard(player, id) {
+  if (isMerchant(id)) return;
   if (state.over || state.give || state.turn !== player || !isLegal(id)) return;
   const prev = topCard();
   const hand = state.hands[player];
@@ -1441,6 +1492,17 @@ function discard(player, id) {
       jokerNote = ` The wheel stops on \u201c${WHEEL[k].name}\u201d.${res.text ? ' ' + res.text : ''}${isJoker(topCard()) ? ' Any card can follow the joker.' : ''}`;
     } else jokerNote = '';
   }
+  // \u00a729: a market card gives 1 point, or 1 card from the deck on a rank match.
+  if (id < JOKER && state.markets) for (const mr of state.markets[player]) {
+    if (mr !== rk(id)) continue;
+    if (prev !== null && rk(prev) === rk(id)) {
+      const t = wallFilter(player, state.aside.splice(0, 1));
+      state.hands[player].push(...t);
+      state.hands[player].sort((x, y) => x - y);
+      if (t.length) holdUntil = Math.max(holdUntil, Date.now() + flyCards(t, player, boxOf('deck'), 300, true, player === 'claude'));
+      jokerNote += t.length ? ` Rank match on a market card: ${player === 'you' ? `you draw the ${cardName(t[0])}` : 'Claude draws 1 card'} from the deck.` : ` Rank match on a market card, but ${player === 'you' ? 'you draw' : 'Claude draws'} no card.`;
+    } else addPts(player, 1, 'the market');
+  }
   const left = state.hands[player].length;
   const who = player === 'you' ? 'You discard' : 'Claude discards';
   if (left === 0) {
@@ -1483,6 +1545,11 @@ function scheduleClaude() {
   timer = setTimeout(() => {
     // Claude spends a blue gem when you are near the end and the pile can give you 5 cards.
     if (gems.claude.blue >= 1 && state.pile.length >= 5 && state.hands.you.length <= 5) { flipCoin('claude'); return; }
+    if (state.hands.claude.some(isMerchant)) { // \u00a729: Claude opens a market for the rank that it holds most
+      let best = 0, bestN = -1;
+      for (let r = 0; r <= 12; r++) { const n = state.hands.claude.filter(c => c < JOKER && rk(c) === r).length; if (n > bestN) { bestN = n; best = r; } }
+      openMarket('claude', best); return;
+    }
     if (canBuild('claude')) { buildTower('claude'); return; } // \u00a726: Claude builds when it can pay
     // Claude always sets aside a Jack-Queen-King flush. It makes wild the number it holds most.
     const fs = flushSuits('claude');
@@ -1581,6 +1648,8 @@ const FX = {
   give: { key: 'give', glyph: '\u2193', word: 'give', say: 'gives the bottom card to the opponent' },
   thief: { key: 'thief', glyph: '\u263E\uFE0E', word: 'steal', say: 'matches any card and takes up to 3 points from the opponent' },
   builder: { key: 'builder', glyph: '\u265C\uFE0E', word: 'build', say: 'matches any card, or builds a tower for 3 green gems' },
+  merchant: { key: 'merchant', glyph: '\u2696\uFE0E', word: 'market', say: 'opens a market for one rank' },
+  market: { key: 'market', glyph: '+', word: '+1 pt', say: 'market card: 1 point, or 1 card from the deck on a rank match' },
   joker: { key: 'joker', glyph: '\u21BB', word: 'wheel', say: 'matches any card and spins the wheel' },
   pass: { key: 'pass', glyph: '\u21C4', word: 'pass', say: 'the player with more cards gives one card' },
   skip: { key: 'skip', glyph: '\u00D7', word: 'skip', say: 'the opponent misses a turn' },
@@ -1593,6 +1662,8 @@ function effectsOf(id) {
   if (isJoker(id)) out.push(FX.joker);
   if (isThief(id)) out.push(FX.thief);
   if (isBuilder(id)) out.push(FX.builder);
+  if (isMerchant(id)) out.push(FX.merchant);
+  if (id < JOKER && state.markets && state.hands.you.includes(id) && state.markets.you.includes(rk(id))) out.push(FX.market);
   if (r === 10) out.push(FX.pass);
   if (r === 12) out.push(FX.skip);
   return out;
@@ -1816,6 +1887,24 @@ function render() {
     gv.hidden = !gone.length;
     gv.innerHTML = gone.length ? `<b>Graveyard: ${gone.length}</b>` + gone.map(c => `<i>${RANKS[rk(c)]}${isSpecial(c) ? '' : suitOf(c).glyph}</i>`).join('') : '';
     gv.setAttribute('aria-label', `Graveyard, cards out of the game: ${gone.map(cardName).join(', ')}.`); }
+  { if (locked || !hands.you.some(isMerchant)) { marketAsk = false; marketRank = null; }
+    $('market-panel').hidden = !marketAsk;
+    if (marketAsk) {
+      const rr = $('market-ranks');
+      rr.textContent = '';
+      for (let r = 0; r <= 12; r++) {
+        const n = hands.you.filter(c => c < JOKER && rk(c) === r).length;
+        const bt = document.createElement('button');
+        bt.type = 'button'; bt.className = 'btn'; bt.dataset.rank = r;
+        bt.setAttribute('aria-pressed', String(marketRank === r));
+        bt.setAttribute('aria-label', `${RANK_NAMES[r]}, you hold ${n}`);
+        bt.innerHTML = `${RANKS[r]}<small>${n} held</small>`;
+        rr.appendChild(bt);
+      }
+      const ok = $('btn-market-ok');
+      ok.disabled = marketRank === null;
+      ok.textContent = marketRank === null ? 'Choose a rank first' : `Open a market for ${RANK_NAMES[marketRank].toLowerCase()}s`;
+    } }
   const forceBtn = $('btn-force');
   const forceOk = canForce('you');
   if (!forceOk) forceArm = false;
@@ -1863,8 +1952,18 @@ function renderCourts() {
     const host = $('courts-' + p);
     const mine = log.filter(f => f.by === p);
     const tw = (state.towers && state.towers[p]) || 0;
-    host.hidden = !mine.length && !tw;
+    const mk = (state.markets && state.markets[p]) || [];
+    host.hidden = !mine.length && !tw && !mk.length;
     host.textContent = '';
+    mk.forEach(r => {
+      const t = document.createElement('div');
+      t.className = 'court tower';
+      t.setAttribute('role', 'listitem');
+      t.title = `Market for ${RANK_NAMES[r].toLowerCase()}s: ${p === 'you' ? 'you receive' : 'Claude receives'} 1 extra point for each ${RANK_NAMES[r].toLowerCase()} that is not a rank match. On a rank match, ${p === 'you' ? 'you draw' : 'Claude draws'} 1 card from the deck.`;
+      t.setAttribute('aria-label', t.title);
+      t.innerHTML = `<span class="site" aria-hidden="true"><span class="site-card m"><i>ME</i><i>\u2696\uFE0E</i></span>${MARKET_SVG}<b class="site-rank">${RANKS[r]}</b></span><b aria-hidden="true">${RANKS[r]}: +1 pt</b>`;
+      host.appendChild(t);
+    });
     if (tw) {
       const t = document.createElement('div');
       t.className = 'court tower';
@@ -1950,7 +2049,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. Points: You ${(state.points || {}).you || 0}, Claude ${(state.points || {}).claude || 0}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Forced draws: ${state.forces || 0}. Wall: ${state.wall ? PLAYER_NAME[state.wall] : 'none'}. Cards rejected: ${state.walled || 0}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Thieves played: ${state.thefts || 0}. Towers built: ${state.builds || 0}. Towers knocked down: ${state.razed || 0}. Points lost for special cards: ${state.heldPen || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. Points: You ${(state.points || {}).you || 0}, Claude ${(state.points || {}).claude || 0}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Forced draws: ${state.forces || 0}. Wall: ${state.wall ? PLAYER_NAME[state.wall] : 'none'}. Cards rejected: ${state.walled || 0}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Thieves played: ${state.thefts || 0}. Towers built: ${state.builds || 0}. Towers knocked down: ${state.razed || 0}. Markets: You ${((state.markets || {}).you || []).map(r => RANKS[r]).join(' ') || 'none'}, Claude ${((state.markets || {}).claude || []).map(r => RANKS[r]).join(' ') || 'none'}. Points lost for special cards: ${state.heldPen || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
@@ -2053,6 +2152,7 @@ $('hand').addEventListener('click', e => {
     say(state.status);
     return;
   }
+  if (isMerchant(+btn.dataset.id)) { marketAsk = true; marketRank = null; render(); say($('market-panel').innerText.replace(/\s+/g, ' ')); $('market-ranks').querySelector('button').focus(); return; }
   if (!isLegal(+btn.dataset.id)) {
     sfx.deny();
     const need = legalMoves('you').length ? 'Discard a card of the same suit or the same rank, or an ace.' : 'You have no match. Use the pick-up button.';
@@ -2086,6 +2186,15 @@ $('hand').addEventListener('keydown', e => {
 
 $('btn-pickup').addEventListener('click', () => { wantFocus = true; pickUp('you'); });
 $('btn-pay').addEventListener('click', () => { wantFocus = true; payGems('you'); });
+$('market-ranks').addEventListener('click', e => {
+  const bt = e.target.closest('button'); if (!bt) return;
+  marketRank = +bt.dataset.rank; render();
+  $('market-ranks').querySelector(`[data-rank="${marketRank}"]`).focus();
+});
+function closeMarket() { marketAsk = false; marketRank = null; wantFocus = true; render(); }
+$('btn-market-cancel').addEventListener('click', closeMarket);
+$('market-panel').addEventListener('keydown', e => { if (e.key === 'Escape') closeMarket(); });
+$('btn-market-ok').addEventListener('click', () => { if (marketRank === null) return; wantFocus = true; openMarket('you', marketRank); });
 $('btn-build').addEventListener('click', () => {
   if (!canBuild('you')) { sfx.deny(); say($('btn-build').getAttribute('aria-label')); return; }
   buildAsk = !buildAsk;
