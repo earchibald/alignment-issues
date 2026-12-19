@@ -133,14 +133,15 @@ button { font: inherit; color: inherit; }
 /* \u00a723: a wall in front of the hand of a player who lost 3 games in a row */
 .wall { perspective: 420px; margin: 4px auto 2px; max-width: 560px; }
 .wall span {
-  display: block; height: 30px; border-radius: 4px 4px 2px 2px; transform: rotateX(28deg); transform-origin: 50% 100%;
-  color: #fff3df; font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 30px; text-align: center; text-shadow: 0 1px 2px #000;
+  display: block; height: 36px; border-radius: 4px 4px 2px 2px; transform: rotateX(28deg); transform-origin: 50% 100%;
+  color: #fff3df; font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 36px; text-align: center;
   background-color: #8a4b33;
   background-image: linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,0) 30%, rgba(0,0,0,.35)), linear-gradient(90deg, rgba(0,0,0,.45) 2px, transparent 2px), linear-gradient(90deg, rgba(0,0,0,.45) 2px, transparent 2px), linear-gradient(rgba(0,0,0,.45) 2px, transparent 2px);
   background-size: 100% 100%, 36px 20px, 36px 20px, 100% 10px;
   background-position: 0 0, 0 0, 18px 10px, 0 0;
   box-shadow: 0 6px 10px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.25);
 }
+.wall b { background: rgba(20,10,6,.78); padding: 3px 8px; border-radius: 4px; }
 .wall.hit span { animation: wallHit .5s; }
 @keyframes wallHit { 30% { filter: brightness(1.8); transform: rotateX(28deg) translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .wall.hit span { animation: none; } }
@@ -1659,7 +1660,7 @@ function render() {
     const el = $('wall-' + w);
     el.hidden = state.wall !== w;
     if (state.wall !== w) continue;
-    el.firstElementChild.textContent = 'Wall: 1 chance in 2 to reject each card';
+    el.firstElementChild.innerHTML = '<b>Wall: rejects 1 card in 2</b>';
     el.setAttribute('aria-label', `A wall stands in front of ${w === 'you' ? 'your hand' : 'the hand of Claude'}. Each card that would enter the hand has 1 chance in 2 to go to the draw deck. Cards rejected in this game: ${state.walled || 0}.`);
     el.classList.remove('hit');
     if (wallHit === w) { void el.offsetWidth; el.classList.add('hit'); }
