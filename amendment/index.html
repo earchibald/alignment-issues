@@ -298,7 +298,10 @@ button { font: inherit; color: inherit; }
 .grave i { font-style: normal; background: rgba(255,255,255,.12); border-radius: 3px; padding: 0 3px; color: var(--text); }
 .court.tower { background: none; box-shadow: none; padding: 0 6px; gap: 12px; align-items: flex-end; }
 .court.tower b { color: var(--brass); font-size: 13px; font-weight: 800; padding-bottom: 4px; }
-.tower3d { display: block; width: 34px; height: 51px; flex: none; }
+.site { position: relative; display: block; width: 54px; height: 62px; flex: none; perspective: 160px; }
+.site-card { position: absolute; left: 4px; right: 4px; bottom: 0; height: 34px; border-radius: 4px; transform: rotateX(58deg); transform-origin: 50% 100%; background: linear-gradient(155deg, #fffdf6, #f3e9da 55%, #e2cfb2); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), 0 6px 8px rgba(0,0,0,.55); color: #7a4a1e; font: 700 9px/1 var(--font-body); display: flex; justify-content: space-between; align-items: flex-start; padding: 3px 4px; }
+.site-card i { font-style: normal; } .site-card i:last-child { align-self: flex-end; }
+.tower3d { position: absolute; left: 50%; bottom: 5px; width: 34px; height: 51px; transform: translateX(-50%); }
 .court.tower { gap: 4px; } .court.tower b { margin-left: 4px; }
 .fx .f-thief { background: #1f2a44; border-radius: 3px; }
 .card.s-t { color: #1f2a44; background: linear-gradient(155deg, #fffdf6, #e6eaf3 55%, #c9d2e6); }
@@ -744,7 +747,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.32.1';
+const VERSION = '0.32.2';
 const RULESET = 31;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
@@ -1838,7 +1841,7 @@ function renderCourts() {
       t.setAttribute('role', 'listitem');
       t.title = `${tw === 1 ? 'Tower' : tw + ' towers'}: each award of points to ${p === 'you' ? 'you' : 'Claude'} is ${tw} ${tw === 1 ? 'point' : 'points'} higher.`;
       t.setAttribute('aria-label', t.title);
-      t.innerHTML = TOWER_SVG.repeat(tw) + `<b aria-hidden="true">+${tw} pt</b>`;
+      t.innerHTML = `<span class="site" aria-hidden="true"><span class="site-card"><i>BU</i><i>\u265C\uFE0E</i></span>${TOWER_SVG}</span>`.repeat(tw) + `<b aria-hidden="true">+${tw} pt</b>`;
       host.appendChild(t);
     }
     mine.forEach(f => {
