@@ -321,6 +321,10 @@ button { font: inherit; color: inherit; }
 .hand .card:focus-visible { outline: 3px solid var(--brass); outline-offset: 1px; }
 .hand .card[aria-disabled="true"] { cursor: default; filter: saturate(.6) brightness(.72); }
 .hand .card[aria-disabled="true"]:hover { transform: none; }
+.hand .card.in-flush { box-shadow: inset 0 0 0 2.5px var(--brass), inset 0 0 0 3.5px rgba(0,0,0,.25), 0 0 10px 2px rgba(227,183,88,.6), 0 5px 9px rgba(0,0,0,.42); animation: flushGlow 2.4s ease-in-out infinite; }
+.hand .card.in-flush[aria-disabled="true"] { filter: saturate(.75) brightness(.86); }
+.hand .card.in-flush::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--brass); border-radius: 4px 4px 0 0; }
+@keyframes flushGlow { 50% { box-shadow: inset 0 0 0 2.5px var(--brass), inset 0 0 0 3.5px rgba(0,0,0,.25), 0 0 16px 5px rgba(227,183,88,.9), 0 5px 9px rgba(0,0,0,.42); } }
 .hand-empty { color: var(--muted); padding: 16px 0; }
 
 /* Result */
@@ -447,6 +451,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
   .gems b.bump { animation: none; }
   .coin.spin { animation: none; }
   .pile.flip { animation: none; }
+  .hand .card.in-flush { animation: none; }
   .court.new { animation: none; }
   .flush-show .big .card, .flush-show .crown, .flush-show .words, .flush-show .big .card::before { animation: none; }
   .flush-show .big .card:nth-child(1) { transform: rotate(-12deg) translateY(8%); }
@@ -586,7 +591,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <dt><span class="fx" aria-hidden="true"><i class="f-reverse">⇅</i></span> Queen</dt><dd>A queen reverses the pile. The small card at the left of the pile shows the bottom card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-give">↓</i></span> 2</dt><dd>A 2 gives the bottom card of the pile to the opponent.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-skip">×</i></span> King</dt><dd>A king makes the opponent miss a turn.</dd>
-      <dt>Flush</dt><dd>With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels.</dd>
+      <dt>Flush</dt><dd>With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels. A gold edge marks the three cards in your hand.</dd>
       <dt>Coin flip</dt><dd>The Coin flip button shows the two results first. The gem is spent only when you confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>History</dt><dd>Press the status text under the pile to open the play history. <kbd>Esc</kbd> closes it.</dd>
       <dt>Sound</dt><dd>The Sound button turns the effects on or off</dd>
@@ -604,7 +609,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.15.0';
+const VERSION = '0.15.1';
 const RULESET = 14;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
@@ -1141,6 +1146,7 @@ function render() {
   handEl.setAttribute('aria-label', `Your hand, ${count} cards`);
   focusIdx = Math.max(0, Math.min(focusIdx, count - 1));
   const locked = !!over || turn !== 'you';
+  const flushNow = flushSuits('you');
   hands.you.forEach((id, i) => {
     const cell = document.createElement('div');
     cell.className = 'cell';
@@ -1150,7 +1156,9 @@ function render() {
     el.dataset.i = i;
     el.tabIndex = i === focusIdx ? 0 : -1;
     const playable = !locked && isLegal(id);
-    el.setAttribute('aria-label', cardName(id) + effectsOf(id).map(f => ', ' + f.say).join('') + (!locked && !playable ? ', no match' : ''));
+    const inFlush = id % 13 >= 10 && flushNow.includes(Math.floor(id / 13));
+    if (inFlush) el.classList.add('in-flush');
+    el.setAttribute('aria-label', cardName(id) + (inFlush ? ', part of a Jack-Queen-King flush' : '') + effectsOf(id).map(f => ', ' + f.say).join('') + (!locked && !playable ? ', no match' : ''));
     if (!playable) el.setAttribute('aria-disabled', 'true');
     cell.appendChild(el);
     handEl.appendChild(cell);

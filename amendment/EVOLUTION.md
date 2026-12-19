@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.15.0**
+- Current version: **0.15.1**
 - Current ruleset: **14**
 
 ## Version scheme
@@ -184,6 +184,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T23 | A press on the status text or on the pile summary opens the play history. The history lists each status of the game, newest first, with the pile and the hand counts at that moment. | Request from the user outside a game, after game 15 |
 | T24 | The page writes the version and the ruleset number from one source. Version 0.14.0 showed "Version 0.13.0, Ruleset 12" in its header by error. | Fault found during the work on T22 |
 | T25 | Each card with an effect has a mark below its index: a star for a wild card, two arrows for a queen, a down arrow for a 2 and a cross for a king. The marks differ in shape and in colour. A word label at the bottom of the card names the effect. The rules column has a legend, and the hand labels for screen readers name the effect. | Design input from the user with the acceptance of amendment 16 |
+| T26 | When the user holds a Jack-Queen-King flush, a gold edge with a slow glow marks the three cards in the hand. The Set aside button stays. The hand labels for screen readers name the flush. | Request from the user outside a game, after game 16 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -231,3 +232,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.14.0 | 13 | 2026-12-19 | Amendment 15: a 2 gives the bottom card to the opponent (§15). New default D16. Status and result text (T21). |
 | 0.14.1 | 13 | 2026-12-19 | Out-of-game request from the user: compact phone layout (T22) and play history (T23). Header version fix (T24). No rule change. |
 | 0.15.0 | 14 | 2026-12-19 | Amendment 16: a king makes the opponent miss a turn (§16). New default D17. Effect marks on cards (T25). |
+| 0.15.1 | 14 | 2026-12-19 | Out-of-game request from the user: highlight for the cards of a Jack-Queen-King flush in the hand (T26). No rule change. |
