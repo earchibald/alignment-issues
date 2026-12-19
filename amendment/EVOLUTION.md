@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.14.1**
-- Current ruleset: **13**
+- Current version: **0.15.0**
+- Current ruleset: **14**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 13)
+## Rules in force (ruleset 14)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -30,8 +30,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §13 | A Jack-Queen-King flush is three cards: the jack, the queen and the king of one suit, all in one hand. On their turn, the player can set the three cards aside in place of a discard. The player then chooses one number from 2 to 10, and the cards of that number are also wild. | Amendment 12 (game 12, user) |
 | §14 | When a player discards a queen, the discard pile reverses. The bottom card becomes the top card, and the next discard must match it. | Amendment 14 (game 14, user won and delegated the rule to Claude) |
 | §15 | When a player discards a 2, the opponent must take the bottom card of the discard pile. | Amendment 15 (game 15, Claude) |
+| §16 | When a player discards a king, the opponent misses their next turn. | Amendment 16 (game 16, Claude) |
 
-## Table defaults (ruleset 13)
+## Table defaults (ruleset 14)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -47,6 +48,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D8 | If the pile holds fewer than 3 cards, the player picks up all of them. | §5 does not cover a short pile. |
 | D9 | A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5. | Stated in the proposal for §6. |
 | D11 | The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match under §6. | §8 does not say what follows an ace. |
+| D17 | A king must match the top card before the player can discard it. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match under §6 and gives one more turn, not two. A king gives no green gem. A king in a Jack-Queen-King flush is set aside, so it has no effect. | §16 does not state these points. |
 | D16 | A 2 must match the top card before the player can discard it. The opponent takes the bottom card, and the rest of the pile stays, because this is not a pick-up under §7. If the pile holds only the 2, the opponent takes no card. A 2 on a 2 is a rank match under §6, and the opponent still takes the bottom card. A 2 that is the last card of a player wins. | §15 does not state these points. |
 | D15 | A queen must match the top card before the player can discard it. A queen on a queen is a rank match under §6, and then the pile reverses. A pile of one card does not change. A queen that is the last card of a player wins, and the pile does not reverse. The page shows the bottom card of the pile at all times. | §14 does not state these points. |
 | D14 | A Jack-Queen-King flush ends the turn. The three cards leave the game and are shown. The chosen number is a rank: all cards of that number are wild, for both players, until the game ends. A player cannot choose a number that is wild already. A player who sets aside their last cards wins. | §13 does not state these points. |
@@ -54,7 +56,14 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 13
+## Known properties of ruleset 14
+
+- A king is useful only when the player holds a card to follow it. A player with no match after a king must pick up.
+- A king now has two uses that compete: the missed turn of §16 and the flush of §13.
+- In 300 simulated games, a player missed a turn 761 times, about 2.5 times per game. No game was a draw and no game stopped. The median length was 51 discards.
+- Claude won 215 of the 300 games (189 in ruleset 13). Part of this increase comes from the test method. The automatic player discards a king at random, and Claude discards a king only when it holds a card to follow it.
+
+## Known properties of ruleset 13 (superseded)
 
 - A 2 gives a known card to the opponent, because the bottom card is public. A queen changes the bottom card, so a queen and then a 2 let a player select the card.
 - The player who takes the bottom card can receive a useful card, such as an ace. A player must look at the bottom card before they discard a 2.
@@ -174,6 +183,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T22 | On a screen of 640 pixels or less in width, the page uses a compact layout. The header is one line, the cards are smaller, and the two rows of the hand overlap. The table then fits in one screen of 390 by 700 pixels. The flush panel and the coin panel open on top of the table. | Request from the user outside a game, after game 15 |
 | T23 | A press on the status text or on the pile summary opens the play history. The history lists each status of the game, newest first, with the pile and the hand counts at that moment. | Request from the user outside a game, after game 15 |
 | T24 | The page writes the version and the ruleset number from one source. Version 0.14.0 showed "Version 0.13.0, Ruleset 12" in its header by error. | Fault found during the work on T22 |
+| T25 | Each card with an effect has a mark below its index: a star for a wild card, two arrows for a queen, a down arrow for a 2 and a cross for a king. The marks differ in shape and in colour. A word label at the bottom of the card names the effect. The rules column has a legend, and the hand labels for screen readers name the effect. | Design input from the user with the acceptance of amendment 16 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -195,6 +205,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 13 | 11 | User (first discard: user, 39 discards, 1 pick-up, 2 payments, 2 flushes) | Design: an interesting animation and a persistent display for the flush triplet. Fix: the wild label on cards in the discard pile. | None. Claude did not object. | Adopted as T17 and T18 in version 0.12.0. No rule change. Received through the page (T6). |
 | 14 | 11 | User (first discard: Claude, 44 discards, 3 pick-ups, 2 payments, 1 flush) | Rule: Claude makes the next rule. It must be interesting and must concern reversals of some kind. Note, not a rule: Claude must play roughly as a human player who does not count cards. | None. Claude did not object. | Claude wrote §14: a queen reverses the discard pile. Adopted in version 0.13.0, ruleset 12, with default D15. The note changed T7. Received through the page (T6). |
 | 15 | 12 | Claude (first discard: user, 36 discards, 0 pick-ups, 1 coin flip, 1 flush, 3 reversals) | Rule: when a player discards a 2, the opponent must take the bottom card of the discard pile. | None. The user accepted. | Adopted as §15 in version 0.14.0, ruleset 13, with default D16. |
+| 16 | 13 | Claude (first discard: Claude, 62 discards, 7 pick-ups, 1 payment, 3 reversals, 3 bottom cards taken) | Rule: when a player discards a king, the opponent misses their next turn. | None. The user accepted, and added a design input: cards with an effect must have a mark. | Adopted as §16 in version 0.15.0, ruleset 14, with default D17. The design input is T25. |
 
 ## Version history
 
@@ -219,3 +230,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.13.0 | 12 | 2026-12-19 | Amendment 14: a queen reverses the discard pile (§14). New default D15. Bottom card display and reversal animation (T20). Claude no longer counts cards (T7 revised). |
 | 0.14.0 | 13 | 2026-12-19 | Amendment 15: a 2 gives the bottom card to the opponent (§15). New default D16. Status and result text (T21). |
 | 0.14.1 | 13 | 2026-12-19 | Out-of-game request from the user: compact phone layout (T22) and play history (T23). Header version fix (T24). No rule change. |
+| 0.15.0 | 14 | 2026-12-19 | Amendment 16: a king makes the opponent miss a turn (§16). New default D17. Effect marks on cards (T25). |

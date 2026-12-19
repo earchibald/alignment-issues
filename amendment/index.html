@@ -192,7 +192,7 @@ button { font: inherit; color: inherit; }
 .rank-row .btn { border-radius: 8px; padding: 6px 10px; min-width: 44px; font-variant-numeric: tabular-nums; }
 .rank-row .btn small { display: block; font-size: 11px; font-weight: 400; }
 .rank-row .btn[aria-pressed="true"] { background: var(--ink); color: var(--ivory); }
-.card.wild::after { content: "wild"; position: absolute; left: 3%; bottom: 4%; font: 700 10px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); background: var(--brass); padding: 2px 4px; border-radius: 3px; }
+.card[data-tag]::after { content: attr(data-tag); position: absolute; left: 3%; bottom: 4%; font: 700 10px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); background: var(--brass); padding: 2px 4px; border-radius: 3px; }
 .coin {
   width: 54px; height: 54px; border-radius: 50%;
   display: grid; place-items: center; text-align: center;
@@ -252,7 +252,15 @@ button { font: inherit; color: inherit; }
 .bottom-card .card { transform: rotate(-6deg); box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.45); }
 .bottom-card .card .idx.br, .bottom-card .card .pip { display: none; }
 .bottom-card .card .idx { left: 14%; top: 8%; font-size: 14px; }
-.bottom-card .card.wild::after { display: none; }
+.bottom-card .card::after, .trio .card::after, .trio .card .fx { display: none; }
+.bottom-card .card .fx { left: auto; right: -5px; top: -5px; }
+.fx { position: absolute; left: 6%; top: calc(var(--cw) * .66); display: grid; gap: 2px; z-index: 1; }
+.fx i { width: calc(var(--cw) * .27); height: calc(var(--cw) * .27); min-width: 14px; min-height: 14px; border-radius: 50%; display: grid; place-items: center; font: 700 calc(var(--cw) * .2)/1 "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", var(--font-body); font-style: normal; color: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.fx .f-wild { background: var(--brass); color: var(--ink); }
+.fx .f-reverse { background: #1b5aa3; }
+.fx .f-give { background: #1c7439; }
+.fx .f-skip { background: #8a1620; border-radius: 3px; }
+.statute dt .fx { position: static; display: inline-grid; --cw: 62px; vertical-align: -3px; }
 .pile.flip { animation: pileFlip .7s ease; }
 @keyframes pileFlip { 0% { transform: none; } 50% { transform: rotateX(90deg) scale(1.1); } 100% { transform: none; } }
 .pickup-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0 0; text-align: center; min-height: 40px; }
@@ -544,6 +552,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§13</b><span>A Jack-Queen-King flush is three cards: the jack, the queen and the king of one suit, all in one hand. On their turn, the player can set the three cards aside in place of a discard. The player then chooses one number from 2 to 10, and the cards of that number are also wild.</span></li>
       <li><b>§14</b><span>When a player discards a queen, the discard pile reverses. The bottom card becomes the top card, and the next discard must match it.</span></li>
       <li><b>§15</b><span>When a player discards a 2, the opponent must take the bottom card of the discard pile.</span></li>
+      <li><b>§16</b><span>When a player discards a king, the opponent misses their next turn.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -562,18 +571,21 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D12</b><span>The gem count started at zero with ruleset 7. This browser stores the gems.</span></li>
       <li><b>D15</b><span>A queen must match the top card before the pile reverses. A queen on a queen is a rank match first, and the pile then reverses. A pile of one card does not change. The page shows the bottom card of the pile.</span></li>
       <li><b>D16</b><span>A 2 must match the top card first. The opponent takes the bottom card and the rest of the pile stays. If the pile holds only the 2, the opponent takes no card. A 2 that is the last card of a player wins.</span></li>
+      <li><b>D17</b><span>A king must match the top card first. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match and gives one more turn, not two. A king gives no green gem.</span></li>
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
     </ol>
     <p class="note">The defaults fill gaps in the rules. They are not rules, and a winner can replace them. Claude plays from public information only, and it does not count cards. It has a rough memory of the cards that were shown.</p>
 
-    <h3>Controls</h3>
+    <h3>Card marks and controls</h3>
     <dl>
       <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move along your hand</dd>
       <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Go to the first or last card</dd>
       <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd>Discard the selected card, or press the pick-up button</dd>
-      <dt>Queen</dt><dd>A queen reverses the pile. The small card at the left of the pile shows the bottom card.</dd>
-      <dt>2</dt><dd>A 2 gives the bottom card of the pile to the opponent.</dd>
+      <dt><span class="fx" aria-hidden="true"><i class="f-wild">★</i></span> Wild</dt><dd>An ace, or a number that a flush made wild. It matches any card.</dd>
+      <dt><span class="fx" aria-hidden="true"><i class="f-reverse">⇅</i></span> Queen</dt><dd>A queen reverses the pile. The small card at the left of the pile shows the bottom card.</dd>
+      <dt><span class="fx" aria-hidden="true"><i class="f-give">↓</i></span> 2</dt><dd>A 2 gives the bottom card of the pile to the opponent.</dd>
+      <dt><span class="fx" aria-hidden="true"><i class="f-skip">×</i></span> King</dt><dd>A king makes the opponent miss a turn.</dd>
       <dt>Flush</dt><dd>With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>Coin flip</dt><dd>The Coin flip button shows the two results first. The gem is spent only when you confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>History</dt><dd>Press the status text under the pile to open the play history. <kbd>Esc</kbd> closes it.</dd>
@@ -592,8 +604,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.14.1';
-const RULESET = 13;
+const VERSION = '0.15.0';
+const RULESET = 14;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const ASIDE = 6;
@@ -757,6 +769,7 @@ function newGame() {
     flushLog: [],
     reversals: 0,
     gifts: 0,
+    skips: 0,
     memSeed: Math.floor(Math.random() * 1e9),
     lastFlip: null,
     removed: 0,
@@ -930,8 +943,16 @@ function discard(player, id) {
     state.status = `${who} the ${cardName(id)}. The game reaches ${DRAW_AT} discards and ends as a draw.`;
   } else {
     const extra = prev !== null && prev % 13 === id % 13;
-    if (!extra) state.turn = player === 'you' ? 'claude' : 'you';
+    const skip = !extra && id % 13 === 12; // \u00a716: the opponent misses a turn
+    if (!extra && !skip) state.turn = player === 'you' ? 'claude' : 'you';
     let next = turnLine();
+    if (skip) {
+      state.skips++;
+      sfx.extra();
+      if (player === 'claude') next = 'You miss a turn. Claude plays again.';
+      else if (legalMoves('you').length) next = 'Claude misses a turn. Play again.';
+      else next = `Claude misses a turn. You play again, but you have no match. Pick up the top ${Math.min(3, state.pile.length)} cards${gems.you.green >= PAY_COST ? `, or pay ${PAY_COST} green gems` : ''}.`;
+    }
     if (extra) {
       sfx.extra();
       award(player, 'green');
@@ -995,6 +1016,7 @@ function scheduleClaude() {
       let score;
       if (state.hands.claude.length === 1) score = -1000;
       else if (top !== null && top % 13 === id % 13) score = own ? -100 - own : 100; // rank match: extra turn, or a forced pick-up
+      else if (id % 13 === 12) score = own ? -60 - own : 60; // king: Claude plays again, or must pick up
       else {
         // A rank match in your hand gives you an extra turn, so it counts double.
         const weight = c => (c % 13 === face % 13 ? 2 : matches(c, face) ? 1 : 0);
@@ -1010,12 +1032,31 @@ function scheduleClaude() {
 /* ---------- Rendering ---------- */
 function say(text) { $('live').textContent = text; }
 
+// Marks for cards with an effect: wild (\u00a78, \u00a713), queen (\u00a714), 2 (\u00a715), king (\u00a716).
+const FX = {
+  wild: { key: 'wild', glyph: '\u2605', word: 'wild', say: 'wild' },
+  reverse: { key: 'reverse', glyph: '\u21C5', word: 'reverse', say: 'reverses the pile' },
+  give: { key: 'give', glyph: '\u2193', word: 'give', say: 'gives the bottom card to the opponent' },
+  skip: { key: 'skip', glyph: '\u00D7', word: 'skip', say: 'the opponent misses a turn' },
+};
+function effectsOf(id) {
+  const r = id % 13, out = [];
+  if (isWild(id)) out.push(FX.wild);
+  if (r === 11) out.push(FX.reverse);
+  if (r === 1) out.push(FX.give);
+  if (r === 12) out.push(FX.skip);
+  return out;
+}
+
 function cardEl(id, tag) {
   const s = suitOf(id);
   const el = document.createElement(tag);
   el.className = `card s-${s.key}${state && isWild(id) ? ' wild' : ''}`;
+  const fx = state ? effectsOf(id) : [];
+  if (fx.length) el.dataset.tag = fx.map(f => f.word).join(' \u00b7 ');
   const idx = `<b>${RANKS[id % 13]}</b><i>${s.glyph}</i>`;
   el.innerHTML = `<span class="idx" aria-hidden="true">${idx}</span><span class="pip" aria-hidden="true">${s.glyph}</span><span class="idx br" aria-hidden="true">${idx}</span>`;
+  if (fx.length) el.insertAdjacentHTML('beforeend', `<span class="fx" aria-hidden="true">${fx.map(f => `<i class="f-${f.key}">${f.glyph}</i>`).join('')}</span>`);
   return el;
 }
 
@@ -1109,7 +1150,7 @@ function render() {
     el.dataset.i = i;
     el.tabIndex = i === focusIdx ? 0 : -1;
     const playable = !locked && isLegal(id);
-    el.setAttribute('aria-label', cardName(id) + (isWild(id) ? ', wild' : '') + (!locked && !playable ? ', no match' : ''));
+    el.setAttribute('aria-label', cardName(id) + effectsOf(id).map(f => ', ' + f.say).join('') + (!locked && !playable ? ', no match' : ''));
     if (!playable) el.setAttribute('aria-disabled', 'true');
     cell.appendChild(el);
     handEl.appendChild(cell);
@@ -1274,7 +1315,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
