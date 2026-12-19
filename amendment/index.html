@@ -537,7 +537,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
         <div class="pile-wrap"><div class="bottom-card" id="bottom-card" aria-hidden="true" hidden></div><div class="pile" id="pile"></div></div>
         <div class="pile-count" id="pile-count"></div>
         <button class="status" id="status" type="button" aria-haspopup="dialog" title="Show the play history"></button>
-        <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button> <button class="btn" id="btn-force" type="button" hidden>Pay 10 gems to make Claude draw 2</button></p>
+        <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button> </p>
+        <p class="pickup-row" id="force-row" hidden><button class="btn small" id="btn-force" type="button" aria-expanded="false" aria-controls="force-confirm"></button></p>
         <p class="pickup-row" id="flush-row" hidden></p>
         <p class="pickup-row" id="over-row" hidden><button class="btn primary" id="btn-again2" type="button">Play again</button> <button class="btn" id="btn-reopen" type="button">Show the result</button></p>
         <div class="flip-confirm" id="flush-panel" role="group" aria-labelledby="flush-title" hidden>
@@ -547,6 +548,19 @@ dialog.log :focus-visible { outline-color: var(--red); }
           <p class="flip-actions">
             <button class="btn" id="btn-flush-cancel" type="button">Cancel</button>
             <button class="btn primary" id="btn-flush-ok" type="button" disabled>Choose a number first</button>
+          </p>
+        </div>
+        <div class="flip-confirm" id="force-confirm" role="group" aria-labelledby="force-title" hidden>
+          <p class="flip-title" id="force-title">Pay 10 green gems to give Claude more cards?</p>
+          <ul>
+            <li><b>You pay:</b> <span id="force-pay"></span></li>
+            <li><b>Claude takes:</b> <span id="force-take"></span></li>
+            <li><b>Your turn:</b> continues. You can still discard, pick up or draw.</li>
+          </ul>
+          <p>You cannot undo the payment.</p>
+          <p class="flip-actions">
+            <button class="btn" id="btn-force-cancel" type="button">Cancel</button>
+            <button class="btn primary" id="btn-force-ok" type="button">Pay 10 green gems</button>
           </p>
         </div>
         <div class="flip-confirm" id="flip-confirm" role="group" aria-labelledby="flip-title" hidden>
@@ -631,7 +645,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
       <li><b>D19</b><span>The loser starts with 20 cards, the winner with 23, and 9 cards are set aside. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
-      <li><b>D22</b><span>A player can make the payment of §22 only when the deck holds a card. If the deck holds 1 card, the opponent draws that card. A player can make the payment more than one time in a turn. You press the button two times, because you cannot undo the payment.</span></li>
+      <li><b>D22</b><span>A player can make the payment of §22 only when the deck holds a card. If the deck holds 1 card, the opponent draws that card. A player can make the payment more than one time in a turn. The page asks you to confirm, because you cannot undo the payment.</span></li>
       <li><b>D21</b><span>One joker goes into the deck in each game, the first time that the pile holds 5 cards. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. After a swap, Claude knows your hand, because it held those cards.</span></li>
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
@@ -669,7 +683,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.23.1';
+const VERSION = '0.23.2';
 const RULESET = 22;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
@@ -1586,13 +1600,18 @@ function render() {
   const forceBtn = $('btn-force');
   const forceOk = canForce('you');
   if (!forceOk) forceArm = false;
-  forceBtn.hidden = locked;
+  $('force-row').hidden = locked;
   forceBtn.setAttribute('aria-disabled', String(!forceOk));
   forceBtn.classList.toggle('locked', !forceOk);
-  forceBtn.classList.toggle('armed', forceArm);
-  { const k = Math.min(FORCE_N, state.aside.length);
-    forceBtn.textContent = forceArm ? `Press again to pay ${FORCE_COST} gems` : !state.aside.length ? 'Deck empty: Claude cannot draw' : gems.you.green < FORCE_COST ? `Need ${FORCE_COST} gems to make Claude draw ${k}` : `Pay ${FORCE_COST} gems to make Claude draw ${k}`;
-    forceBtn.setAttribute('aria-label', forceOk ? (forceArm ? `Press again to pay ${FORCE_COST} green gems. Claude draws ${k} from the deck. Your turn continues.` : `Pay ${FORCE_COST} green gems. Claude draws ${k} from the deck. Your turn continues.`) : `Pay ${FORCE_COST} green gems so that Claude draws 2, not available. ${state.aside.length ? `You have ${gems.you.green} green ${gems.you.green === 1 ? 'gem' : 'gems'}.` : 'The deck is empty.'}`); }
+  forceBtn.setAttribute('aria-expanded', String(forceArm));
+  $('force-confirm').hidden = !forceArm;
+  { const k = Math.min(FORCE_N, state.aside.length) || FORCE_N, g = gems.you.green;
+    const cards = `${k} extra ${k === 1 ? 'card' : 'cards'}`;
+    const why = !state.aside.length ? 'the draw deck is empty' : g < FORCE_COST ? `costs ${FORCE_COST} green gems, you have ${g}` : `costs ${FORCE_COST} of your ${g} green gems`;
+    forceBtn.innerHTML = `Give Claude ${cards}<span>${why}</span>`;
+    forceBtn.setAttribute('aria-label', `Give Claude ${cards} from the draw deck, ${why}.${forceOk ? ' Your turn continues.' : ' Not available.'}`);
+    $('force-pay').textContent = `${FORCE_COST} green gems. You then hold ${g - FORCE_COST}.`;
+    $('force-take').textContent = `${k} ${k === 1 ? 'card' : 'cards'} from the blind draw deck. Claude then holds ${state.hands.claude.length + k} cards.`; }
   if (mustPick && (hadFocus || pickHadFocus || payHadFocus || flipHadFocus)) pickBtn.focus();
   else if ((hadFocus || pickHadFocus || payHadFocus || flipHadFocus) && count && !over) handEl.querySelector(`[data-i="${focusIdx}"]`).focus();
 
@@ -1827,10 +1846,14 @@ $('btn-pickup').addEventListener('click', () => { wantFocus = true; pickUp('you'
 $('btn-pay').addEventListener('click', () => { wantFocus = true; payGems('you'); });
 $('btn-force').addEventListener('click', () => {
   if (!canForce('you')) { sfx.deny(); say($('btn-force').getAttribute('aria-label')); return; }
-  if (!forceArm) { forceArm = true; render(); say($('btn-force').getAttribute('aria-label')); return; }
-  forceDraw('you');
+  forceArm = !forceArm;
+  render();
+  if (forceArm) { say($('force-confirm').innerText.replace(/\s+/g, ' ')); $('btn-force-cancel').focus(); }
 });
-$('btn-force').addEventListener('blur', () => { if (forceArm) { forceArm = false; render(); } });
+function closeForce() { forceArm = false; render(); if (!$('force-row').hidden) $('btn-force').focus(); }
+$('btn-force-cancel').addEventListener('click', closeForce);
+$('force-confirm').addEventListener('keydown', e => { if (e.key === 'Escape') closeForce(); });
+$('btn-force-ok').addEventListener('click', () => { forceDraw('you'); $('btn-force').focus(); });
 $('btn-flip').addEventListener('click', () => {
   flipAsk = !flipAsk;
   render();

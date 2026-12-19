@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.23.1**
+- Current version: **0.23.2**
 - Current ruleset: **22**
 
 ## Version scheme
@@ -259,7 +259,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T36 | The joker is card number 53, with a purple face and a "joker" mark. When the joker was played and its effect is still open, the result panel shows the bonus: a second text box when the user wins, or a note when Claude wins. The message to Claude includes the bonus. | Implementation choice for ruleset 19 |
 | T37 | Sound fix for the iPhone: after a change of the sound output, such as headphones, the page resumes its audio context or makes a new one on the next press. No iPhone was available for the test. The user confirmed after game 23 that the sound works with headphones. | Fault report from the user after game 22 |
 | T38 | The wheel shows on top of the table for about 3 seconds. It spins, stops under a pointer and then names the result. Green parts are good, blue parts are neutral and the red part is bad, and each part has a word label. With reduced motion, the wheel does not spin. Cards that move wait until the wheel stops. Claude always discards a joker that it holds. | Implementation choice for ruleset 21 |
-| T39 | The button for §22 shows on each turn of the user. It has a dashed outline and shows the gem count when the payment is not possible. The user presses it two times, because the payment cannot be undone. Claude makes the payment when the user holds 4 cards or fewer and Claude holds 15 green gems or more. | Implementation choice for ruleset 22 |
+| T39 | The button for §22 shows on each turn of the user. It has a dashed outline and shows the gem count when the payment is not possible. A panel then states the cost, the cards that Claude takes and that the turn continues, and the user confirms there (version 0.23.2). Claude makes the payment when the user holds 4 cards or fewer and Claude holds 15 green gems or more. | Implementation choice for ruleset 22 |
 | T40 | Each flush that a player set aside shows as a small icon below that player: a crown on the suit symbol, and the number that is wild. The icon replaces the larger badge with three cards. | User request in chat, 2026-12-19 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
@@ -333,3 +333,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.22.0 | 21 | 2026-12-19 | Joker bonus of game 24: the joker wheel (§21). Default D21 changed. Wheel display (T38). |
 | 0.23.0 | 22 | 2026-12-19 | Amendment 24: a payment of 10 green gems makes the opponent draw 2 cards (§22). New default D22. Payment button (T39). Flush icon (T40). |
 | 0.23.1 | 22 | 2026-12-19 | The button of §22 has a clearer label: "Pay 10 gems to make Claude draw 2". The first label confused the user. No rule change. |
+| 0.23.2 | 22 | 2026-12-19 | The button of §22 now reads "Give Claude 2 extra cards" with the cost below it. A panel states what the payment does before the user confirms. User request in chat. No rule change. |
