@@ -3,20 +3,20 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.30.0**
-- Current ruleset: **29**
+- Current version: **0.31.0**
+- Current ruleset: **30**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 29)
+## Rules in force (ruleset 30)
 
 | No. | Rule | Source |
 |-----|------|--------|
 | §1 | The game ends when a player discards all their cards. The player with more points then wins (§24). (Until ruleset 24: to win, a player must discard all their cards.) | Initial specification. Changed by amendment 26 (user). |
-| §2 | To begin, shuffle the two jokers and the two thieves (§25) into the 52 cards. Deal 15 cards to each player. The other 26 cards form the blind draw deck, face down, and no player sees them. (Until ruleset 28: the jokers and thieves started in the deck.) | Amendment 30 (user). Earlier forms: initial specification, amendments 6, 20 and 27. |
+| §2 | To begin, shuffle the two jokers, the two thieves (§25) and the two builders (§26) into the 52 cards. Deal 15 cards to each player. The other 28 cards form the blind draw deck, face down, and no player sees them. (Until ruleset 28: the jokers and thieves started in the deck.) | Amendment 30 (user). Earlier forms: initial specification, amendments 6, 20 and 27. |
 | §3 | The winner may make one change: a new rule, a technical or design input for future rounds, or a change to or removal of an existing rule. | Initial specification |
 | §4 | The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which cannot be overridden. | Initial specification |
 | §5 | A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck. | Amendment 2 (game 2, user), changed by amendment 23 (game 23, Claude). Before the change, the pick-up was the top 3 cards of the pile. |
@@ -40,8 +40,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §23 | If a player loses 3 games in a row, a wall stands in front of their hand in the next game. Each card that would enter that hand has 1 chance in 2 to be rejected. A rejected card goes to the blind draw deck, and the deck is shuffled. The wall lasts for one game. | Amendment 25 (user) |
 | §24 | Points decide the winner of a game. The first player to discard all their cards receives 10 points. A Jack-Queen-King flush gives 3 points. A coin flip gives 2 points to the player who flips on heads, and 1 point to the opponent on tails. A queen that reverses the pile, a 2 that moves the bottom card and a king that makes the opponent miss a turn each give 1 point. The wheel can also give points (§21). | Amendment 26 (user). Values from amendment 28 (user); Claude selected the numbers. |
 | §25 | The game has one thief for each player, so two thieves. They are shuffled in before the deal (§2). A thief matches any card, and any card can follow it. When a player discards a thief, that player takes up to 3 points from the opponent. | Amendment 29 (user): the user assigned Claude to design one new special card, with a count that depends on the number of players. Claude designed the thief. |
+| §26 | The game has one builder for each player, so two builders. On their turn, a player who holds a builder can pay 3 green gems to build a tower on their side. The builder is then out of the game and shows in the graveyard. While a tower stands, each award of points to its owner is 1 point higher. | Amendment 31 (user): a new card that, with a payment of green gems, is consumed and creates a structure on the side of the player. Claude selected the name, the cost and the effect of the structure. |
 
-## Table defaults (ruleset 29)
+## Table defaults (ruleset 30)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -64,6 +65,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D25 | With the loss of §18, the loser starts with 12 cards and the winner with 15. The 3 cards go to the deck, which then holds 27 cards. Each of the two jokers spins the wheel of §21. | §2 does not state these points. |
 | D26 | The player with no cards can lose the game, if the opponent has more points. With equal points, the player with no cards wins. A card gives its points only when its effect occurs. The award for the last card rose from 1 point to 10, so that it stays the largest award. The values are a first balance. | §24 does not state these points. |
 | D27 | If the opponent holds fewer than 3 points, the thief takes all of them. A thief that is the last card of a player takes its points first, and the player then receives the 10 points of the last card. A thief gives no extra turn. With the loss of §18, the deck holds 29 cards. | §25 does not state these points. |
+| D28 | A build ends the turn. The tower stands until the game ends. Two towers of one player add 2 points to each award. A tower does not change the 10 points of the last card or the points that a thief takes. A player can also discard a builder without payment: it then matches any card, any card can follow it, and no tower stands. The graveyard also shows the cards of each Jack-Queen-King flush. With the loss of §18, the deck holds 31 cards. | §26 does not state these points. |
 | D20 | A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up under §7. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws. Cards go to the deck at the deal, under §7 and under §20. | §19 does not state these points. |
 | D19 | Under §18, the loser starts with 20 cards, the winner with 23, and 9 cards are set aside. §18 overrides the even division of §2 for that game. A draw keeps the hand sizes of the game before it. The browser of the user stores the name of the last loser. The first game under §18 counts the user as the loser, because the user lost game 18. | §18 does not state these points. |
 | D18 | A jack must match the top card before the player can discard it. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack on a jack is a rank match under §6, and the card is still given. A jack that is the last card of a player wins. A jack in a Jack-Queen-King flush is set aside, so it has no effect. | §17 does not state these points. |
@@ -75,7 +77,13 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 29
+## Known properties of ruleset 30
+
+- The simulated players built a tower each time they could. In 300 games they built 280 towers. Payments under §10 fell to 458, against 630, because the gems went to towers.
+- Points matter more. The player with no cards lost on points in 21 games of 300, against 11 before.
+- No game was a draw and no game stopped. The median length was 39 discards. Claude won 184 games.
+
+## Known properties of ruleset 29 (superseded)
 
 - A player can now hold a joker or a thief from the first turn. The two hands hold about 2 of the 4 special cards at the start.
 - In 300 simulated games, the players discarded 475 thieves, against 158 before. A player discarded a joker in 249 games, against 101.
@@ -312,6 +320,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T41 | The wall shows as a brick strip with a 3-D tilt in front of the hand, with the label "Wall: rejects 1 card in 2". The strip flashes when it rejects a card, and the status line gives the count. A rejected card has no flight to the deck yet. The page keeps the count of losses in the browser. | Implementation choice for ruleset 24 |
 | T42 | Each player has a points display beside the gems. The result line and the status line give the points. On a phone, the wins tally shows as a trophy and a number, so that the header stays on one line. | Implementation choice for ruleset 25 |
 | T43 | The thief card is dark blue with a moon symbol and the label "steal". Claude keeps a thief until the user holds points, or until Claude holds 2 cards or fewer. | Implementation choice for ruleset 28 |
+| T44 | The builder card is brown with a rook symbol and the label "build". The button "Build a tower" shows when the user holds a builder, and a panel states the cost and the effect before the user confirms. A tower shows as a rook icon with "+1 pt" below its owner. The graveyard shows near the draw deck as a list of short card labels. Claude builds as soon as it holds a builder and 3 green gems. | Implementation choice for ruleset 30 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -349,6 +358,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 28 | 26 | User (first discard: user, 33 discards, 1 pick-up, 25 cards returned to the deck, 3 payments, 1 reversal, 2 bottom cards taken, 2 missed turns, 4 cards given, 1 blind draw, 1 forced draw, joker played, 1 wheel spin) | Rule: assign points to coin flip outcomes, JQK flushes, reversals, bottom card push and king skips, and update the joker wheel to replace some outcomes with points-based ones. | None. Claude did not object. | Adopted as a change to §24 and §21 in version 0.28.0, ruleset 27, with default D26. Received through the page (T6). The report showed no wall for Claude after 3 losses. The cause: the page keeps the count of losses in the browser, and game 25 was on a different device. |
 | 29 | 27 | User (first discard: Claude, 23 discards, 1 pick-up, 20 cards returned to the deck, 1 payment, 2 reversals, 3 missed turns, wall for Claude with 1 card rejected, joker not played; points: user 14, Claude 1) | Assignment: Claude is to come up with one new special card, of which a given number go in the deck based on the number of players, in addition to the joker. | None. Claude did not object. | Adopted as §25, the thief, in version 0.29.0, ruleset 28, with default D27 and input T43. Received through the page (T6). |
 | 30 | 28 | User (first discard: user, 24 discards, 0 pick-ups, 3 removed cards, 1 flush, 1 reversal, 1 bottom card taken, 2 missed turns, 1 card given, no wall, joker not played, thieves not played; points: user 14, Claude 3) | Rule: shuffle the joker and thief cards in before the initial deal. | None. Claude did not object. | Adopted as a change to §2, §20 and §25 in version 0.30.0, ruleset 29. Received through the page (T6). |
+| 31 | 29 | User (first discard: user, 30 discards, 2 pick-ups, 21 cards returned to the deck, 2 payments, 4 reversals, 1 bottom card taken, 2 missed turns, 1 forced draw, no wall, joker played, 2 wheel spins, thieves not played; points: user 15, Claude 5) | Rule: create a new card that, combined with a green gem spend, is consumed (taken out of the game, but shown on the side in the graveyard) to create a structure on the side of the player playing and paying. | None. Claude did not object. | Adopted as §26, the builder and the tower, in version 0.31.0, ruleset 30, with §2 changed, default D28 and input T44. Received through the page (T6). |
 
 ## Version history
 
@@ -398,3 +408,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.28.0 | 27 | 2026-12-19 | Amendment 28: points for the coin flip, the flush, the reversal, the bottom card and the missed turn. Two wheel results now give points (§24 and §21 changed). New default D26. |
 | 0.29.0 | 28 | 2026-12-19 | Amendment 29: the thief, one for each player (§25, §2 changed). New default D27. Thief card (T43). |
 | 0.30.0 | 29 | 2026-12-19 | Amendment 30: the jokers and the thieves are shuffled in before the deal (§2, §20 and §25 changed). |
+| 0.31.0 | 30 | 2026-12-19 | Amendment 31: the builder, the tower and the graveyard (§26, §2 changed). New default D28. Builder card, tower icon and graveyard (T44). |

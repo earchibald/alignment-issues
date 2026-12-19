@@ -290,6 +290,13 @@ button { font: inherit; color: inherit; }
 .fx .f-wild { background: var(--brass); color: var(--ink); }
 .fx .f-reverse { background: #1b5aa3; }
 .fx .f-give { background: #1c7439; }
+.fx .f-builder { background: #7a4a1e; border-radius: 3px; }
+.card.s-b { color: #7a4a1e; background: linear-gradient(155deg, #fffdf6, #f3e9da 55%, #e2cfb2); }
+.card.s-b .idx b { font-size: .62em; letter-spacing: .02em; }
+.grave { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; max-width: 92px; margin: 6px auto 0; font-size: 10px; line-height: 1.2; color: var(--muted); }
+.grave b { flex-basis: 100%; text-align: center; font-weight: 600; }
+.grave i { font-style: normal; background: rgba(255,255,255,.12); border-radius: 3px; padding: 0 3px; color: var(--text); }
+.court.tower { color: var(--brass); font-weight: 800; font-size: 15px; } .court.tower span { font-size: 19px; color: #f4efe2; }
 .fx .f-thief { background: #1f2a44; border-radius: 3px; }
 .card.s-t { color: #1f2a44; background: linear-gradient(155deg, #fffdf6, #e6eaf3 55%, #c9d2e6); }
 .card.s-t .idx b { font-size: .62em; letter-spacing: .02em; }
@@ -551,6 +558,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
     <section class="centre" aria-label="Discard pile">
       <button class="aside-stack" id="deck" type="button"><i class="cardback"></i><i class="cardback"></i><i class="cardback"></i><span id="aside-n"></span></button>
+      <div class="grave" id="grave" role="img" hidden></div>
       <div class="coin-box">
         <div class="coin" id="coin" aria-hidden="true" hidden></div>
         <button class="btn small" id="btn-flip" type="button" aria-expanded="false" aria-controls="flip-confirm" hidden>Coin flip<span>costs 1 blue gem</span></button>
@@ -560,6 +568,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
         <div class="pile-count" id="pile-count"></div>
         <button class="status" id="status" type="button" aria-haspopup="dialog" title="Show the play history"></button>
         <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button> </p>
+        <p class="pickup-row" id="build-row" hidden><button class="btn small" id="btn-build" type="button" aria-expanded="false" aria-controls="build-confirm"></button></p>
         <p class="pickup-row" id="force-row" hidden><button class="btn small" id="btn-force" type="button" aria-expanded="false" aria-controls="force-confirm"></button></p>
         <p class="pickup-row" id="flush-row" hidden></p>
         <p class="pickup-row" id="over-row" hidden><button class="btn primary" id="btn-again2" type="button">Play again</button> <button class="btn" id="btn-reopen" type="button">Show the result</button></p>
@@ -570,6 +579,20 @@ dialog.log :focus-visible { outline-color: var(--red); }
           <p class="flip-actions">
             <button class="btn" id="btn-flush-cancel" type="button">Cancel</button>
             <button class="btn primary" id="btn-flush-ok" type="button" disabled>Choose a number first</button>
+          </p>
+        </div>
+        <div class="flip-confirm" id="build-confirm" role="group" aria-labelledby="build-title" hidden>
+          <p class="flip-title" id="build-title">Pay 3 green gems to build a tower?</p>
+          <ul>
+            <li><b>You pay:</b> <span id="build-pay"></span></li>
+            <li><b>The builder card:</b> leaves the game and goes to the graveyard.</li>
+            <li><b>The tower:</b> stands on your side until this game ends. Each award of points to you is 1 point higher. The 10 points of the last card do not change.</li>
+            <li><b>Your turn:</b> ends.</li>
+          </ul>
+          <p>You cannot undo the payment.</p>
+          <p class="flip-actions">
+            <button class="btn" id="btn-build-cancel" type="button">Cancel</button>
+            <button class="btn primary" id="btn-build-ok" type="button">Pay 3 gems and build</button>
           </p>
         </div>
         <div class="flip-confirm" id="force-confirm" role="group" aria-labelledby="force-title" hidden>
@@ -626,7 +649,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
     <h3>Rules</h3>
     <ol>
       <li><b>§1</b><span>The game ends when a player discards all their cards. The player with more points then wins (§24).</span></li>
-      <li><b>§2</b><span>To begin, shuffle the two jokers and the two thieves (§25) into the 52 cards. Deal 15 cards to each player. The other 26 cards form the blind draw deck, face down, and no player sees them.</span></li>
+      <li><b>§2</b><span>To begin, shuffle the two jokers, the two thieves (§25) and the two builders (§26) into the 52 cards. Deal 15 cards to each player. The other 28 cards form the blind draw deck, face down, and no player sees them.</span></li>
       <li><b>§3</b><span>The winner may make one change: a new rule, a technical or design input, or a change to or removal of an existing rule.</span></li>
       <li><b>§4</b><span>The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands.</span></li>
       <li><b>§5</b><span>A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck.</span></li>
@@ -650,6 +673,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§23</b><span>If a player loses 3 games in a row, a wall stands in front of their hand in the next game. Each card that would enter that hand has 1 chance in 2 to be rejected. A rejected card goes to the blind draw deck, and the deck is shuffled. The wall lasts for one game.</span></li>
       <li><b>§24</b><span>Points decide the winner of a game. The first player to discard all their cards receives 10 points. A Jack-Queen-King flush gives 3 points. A coin flip gives 2 points to the player who flips on heads, and 1 point to the opponent on tails. A queen that reverses the pile, a 2 that moves the bottom card and a king that makes the opponent miss a turn each give 1 point. The wheel can also give points (§21).</span></li>
       <li><b>§25</b><span>The game has one thief for each player, so two thieves. They are shuffled in before the deal (§2). A thief matches any card, and any card can follow it. When a player discards a thief, that player takes up to 3 points from the opponent.</span></li>
+      <li><b>§26</b><span>The game has one builder for each player, so two builders. On their turn, a player who holds a builder can pay 3 green gems to build a tower on their side. The builder is then out of the game and shows in the graveyard. While a tower stands, each award of points to its owner is 1 point higher.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -670,8 +694,9 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D16</b><span>A 2 must match the top card first. The opponent takes the bottom card and the rest of the pile stays. If the pile holds only the 2, the opponent takes no card. A 2 that is the last card of a player wins.</span></li>
       <li><b>D17</b><span>A king must match the top card first. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match and gives one more turn, not two. A king gives no green gem.</span></li>
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
-      <li><b>D19</b><span>The loser starts with 12 cards and the winner with 15. The deck then holds 29 cards. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
+      <li><b>D19</b><span>The loser starts with 12 cards and the winner with 15. The deck then holds 31 cards. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
+      <li><b>D28</b><span>A build ends the turn. The tower stands until the game ends. Two towers of one player add 2 points to each award. A tower does not change the 10 points of the last card or the points that a thief takes. A player can also discard a builder without payment: it then matches any card, any card can follow it, and no tower stands. The graveyard also shows the cards of each Jack-Queen-King flush.</span></li>
       <li><b>D27</b><span>If the opponent holds fewer than 3 points, the thief takes all of them. A thief that is the last card of a player takes its points first, and the player then receives the 10 points of the last card. A thief gives no extra turn.</span></li>
       <li><b>D24</b><span>Each game starts with 0 points for each player. The player with no cards can lose the game, if the opponent has more points. If the points are equal when the game ends, the player who discarded all their cards wins. A card gives its points only when its effect occurs. The values are a first balance and can change. A game that reaches 400 discards is a draw and gives no points.</span></li>
       <li><b>D23</b><span>The wall acts on each card that would enter the hand after the deal, from any source. This includes a draw that the player selects. It does not act on a swap of hands. After the game with the wall, the count of losses starts again at 0. A game that ends as a draw does not change the count.</span></li>
@@ -690,6 +715,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <dt><span class="fx" aria-hidden="true"><i class="f-wild">★</i></span> Wild</dt><dd>An ace, or a number that a flush made wild. It matches any card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-reverse">⇅</i></span> Queen</dt><dd>A queen reverses the pile. The small card at the left of the pile shows the bottom card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-give">↓</i></span> 2</dt><dd>A 2 gives the bottom card of the pile to the opponent.</dd>
+      <dt><span class="fx" aria-hidden="true"><i class="f-builder">♜︎</i></span> Builder</dt><dd>Pay 3 green gems to build a tower with the builder (§26). Without payment, the builder matches any card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-thief">☾︎</i></span> Thief</dt><dd>The thief matches any card and takes up to 3 points from the opponent (§25).</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-joker">↻</i></span> Joker</dt><dd>The joker matches any card and spins the wheel of §21. Green results are good for the player of the joker, blue results are neutral, and the red result is bad.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-pass">⇄</i></span> Jack</dt><dd>The player with more cards gives one card to the other player. When you give, a dashed line shows around your hand. Select the card to give.</dd>
@@ -714,8 +740,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.30.0';
-const RULESET = 29;
+const VERSION = '0.31.0';
+const RULESET = 30;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const WALL_LOSSES = 3; // \u00a723
@@ -724,6 +750,7 @@ const PTS = { flush: 3, heads: 2, tails: 1, reverse: 1, push: 1, skip: 1, wheel:
 let ptsMsg = '';
 function addPts(player, n, why) {
   if (!state.points) state.points = { you: 0, claude: 0 };
+  n += (state.towers && state.towers[player]) || 0; // \u00a726: each tower adds 1 point to each award
   state.points[player] += n;
   ptsMsg += ` ${player === 'you' ? 'You receive' : 'Claude receives'} ${n} ${n === 1 ? 'point' : 'points'} for ${why}.`;
 }
@@ -739,17 +766,20 @@ const SUITS = [
   { key: 'd', name: 'diamonds', glyph: '\u2666\uFE0E' },
   { key: 'j', name: 'joker', glyph: '\u2726' },
   { key: 't', name: 'thief', glyph: '\u263E\uFE0E' },
+  { key: 'b', name: 'builder', glyph: '\u265C\uFE0E' },
 ];
 const JOKER = 52, JOKER2 = 53, DEAL = 15; // \u00a720, \u00a72
 const THIEF = 54, PLAYERS = 2, THIEF_PTS = 3; // \u00a725: one thief for each player
 const isJoker = id => id === JOKER || id === JOKER2;
-const isThief = id => id >= THIEF;
+const BUILDER = 56, BUILD_COST = 3; // \u00a726: one builder for each player
+const isThief = id => id >= THIEF && id < BUILDER;
+const isBuilder = id => id >= BUILDER;
 const isSpecial = id => id >= JOKER;
 const JOKER_OPEN = false; // \u00a721: the joker spins a wheel (bonus of game 24)
-const rk = id => (isThief(id) ? 14 : isJoker(id) ? 13 : id % 13);
-const st = id => (isThief(id) ? 5 : isJoker(id) ? 4 : Math.floor(id / 13));
-const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'JK', 'TH'];
-const RANK_NAMES = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King', 'Joker', 'Thief'];
+const rk = id => (isBuilder(id) ? 15 : isThief(id) ? 14 : isJoker(id) ? 13 : id % 13);
+const st = id => (isBuilder(id) ? 6 : isThief(id) ? 5 : isJoker(id) ? 4 : Math.floor(id / 13));
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'JK', 'TH', 'BU'];
+const RANK_NAMES = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King', 'Joker', 'Thief', 'Builder'];
 const PLAYER_NAME = { you: 'You', claude: 'Claude' };
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -778,7 +808,7 @@ let flushAsk = null;
 let flushRank = null;
 
 const suitOf = id => SUITS[st(id)];
-const cardName = id => (isThief(id) ? 'Thief' : isJoker(id) ? 'Joker' : `${RANK_NAMES[rk(id)]} of ${suitOf(id).name}`);
+const cardName = id => (isBuilder(id) ? 'Builder' : isThief(id) ? 'Thief' : isJoker(id) ? 'Joker' : `${RANK_NAMES[rk(id)]} of ${suitOf(id).name}`);
 
 function store(key, value) {
   try {
@@ -900,7 +930,7 @@ function renderGems() {
 
 /* ---------- Game logic ---------- */
 function newGame() {
-  const deck = Array.from({ length: THIEF + PLAYERS }, (_, i) => i); // \u00a72: 52 cards, two jokers and one thief for each player
+  const deck = Array.from({ length: BUILDER + PLAYERS }, (_, i) => i); // \u00a72: 52 cards, two jokers, and one thief and one builder for each player
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -945,6 +975,7 @@ function newGame() {
     jokerIn: true,
     wall, walled: 0,
     points: { you: 0, claude: 0 },
+    towers: { you: 0, claude: 0 }, builds: 0,
     jokerPlayed: false,
     give: false,
     memSeed: Math.floor(Math.random() * 1e9),
@@ -1173,6 +1204,34 @@ function forceDraw(player) {
   say(state.status);
   render();
 }
+// \u00a726: pay 3 green gems and consume a builder to build a tower. The builder goes to the graveyard.
+let buildAsk = false;
+const canBuild = player => !state.over && !state.give && state.turn === player && gems[player].green >= BUILD_COST && state.hands[player].some(isBuilder);
+function buildTower(player) {
+  if (!canBuild(player)) return;
+  const id = state.hands[player].find(isBuilder);
+  state.hands[player] = state.hands[player].filter(c => c !== id);
+  if (player === 'you') state.youKnown = state.youKnown.filter(c => c !== id);
+  gems[player].green -= BUILD_COST;
+  store('amendment.gems', gems);
+  bumped = player + 'green';
+  state.gone.push(id);
+  state.removed++;
+  if (!state.towers) state.towers = { you: 0, claude: 0 };
+  state.towers[player]++;
+  state.builds = (state.builds || 0) + 1;
+  buildAsk = false;
+  sfx.flush();
+  const lead = `${player === 'you' ? 'You pay' : 'Claude pays'} ${BUILD_COST} green gems and ${player === 'you' ? 'build' : 'builds'} a tower. The builder goes to the graveyard. Each award of points to ${player === 'you' ? 'you' : 'Claude'} is now ${state.towers[player]} ${state.towers[player] === 1 ? 'point' : 'points'} higher.`;
+  if (!state.hands[player].length) finish(player, lead);
+  else {
+    state.turn = player === 'you' ? 'claude' : 'you';
+    state.status = `${lead} ${turnLine()}`;
+    if (state.turn === 'you' && !legalMoves('you').length) sfx.mustPick();
+  }
+  say(state.status);
+  render();
+}
 function drawDeck(player) {
   if (state.over || state.give || state.turn !== player || !state.aside.length) return;
   const taken = wallFilter(player, state.aside.splice(0, DRAW_N));
@@ -1342,6 +1401,7 @@ function discard(player, id) {
     jokerNote = n ? ` The thief takes ${n} ${n === 1 ? 'point' : 'points'} from ${other === 'you' ? 'you' : 'Claude'}.` : ` ${other === 'you' ? 'You have' : 'Claude has'} no points, so the thief takes nothing.`;
     if (hand.length) jokerNote += ' Any card can follow the thief.';
   }
+  if (isBuilder(id) && hand.length) jokerNote = ' You did not pay, so no tower stands. Any card can follow the builder.'.replace('You', player === 'you' ? 'You' : 'Claude');
   if (isJoker(id)) {
     state.jokerPlayed = true;
     if (hand.length) {
@@ -1360,7 +1420,7 @@ function discard(player, id) {
     state.give = false;
     state.status = `${who} the ${cardName(id)}. The game reaches ${DRAW_AT} discards and ends as a draw.`;
   } else {
-    const extra = prev !== null && rk(prev) === rk(id) && !isThief(id);
+    const extra = prev !== null && rk(prev) === rk(id) && !isThief(id) && !isBuilder(id);
     const skip = !extra && (rk(id) === 12 || wheelSkip); // \u00a716 and the wheel: the opponent misses a turn
     if (!extra && !skip) state.turn = player === 'you' ? 'claude' : 'you';
     let next = turnLine();
@@ -1393,6 +1453,7 @@ function scheduleClaude() {
   timer = setTimeout(() => {
     // Claude spends a blue gem when you are near the end and the pile can give you 5 cards.
     if (gems.claude.blue >= 1 && state.pile.length >= 5 && state.hands.you.length <= 5) { flipCoin('claude'); return; }
+    if (canBuild('claude')) { buildTower('claude'); return; } // \u00a726: Claude builds when it can pay
     // Claude always sets aside a Jack-Queen-King flush. It makes wild the number it holds most.
     const fs = flushSuits('claude');
     if (fs.length) {
@@ -1440,6 +1501,7 @@ function scheduleClaude() {
       let score;
       if (state.hands.claude.length === 1) score = -1000;
       else if (top !== null && rk(top) === rk(id)) score = own ? -100 - own : 100; // rank match: extra turn, or a forced pick-up
+      else if (isBuilder(id)) score = state.hands.claude.length <= 3 ? -40 : 60; // Claude keeps the builder until it can pay
       else if (isThief(id)) score = state.points.you > 0 || state.hands.claude.length <= 2 ? -75 : 40; // Claude keeps the thief until you have points
       else if (isJoker(id)) score = -70; // the wheel is good for the player in 4 cases of 8, bad in 1
       else if (rk(id) === 10 && state.hands.claude.length - 1 !== state.hands.you.length) score = state.hands.claude.length - 1 > state.hands.you.length ? -40 - own : 40; // jack: Claude gives a card, or takes one
@@ -1469,6 +1531,7 @@ const FX = {
   reverse: { key: 'reverse', glyph: '\u21C5', word: 'reverse', say: 'reverses the pile' },
   give: { key: 'give', glyph: '\u2193', word: 'give', say: 'gives the bottom card to the opponent' },
   thief: { key: 'thief', glyph: '\u263E\uFE0E', word: 'steal', say: 'matches any card and takes up to 3 points from the opponent' },
+  builder: { key: 'builder', glyph: '\u265C\uFE0E', word: 'build', say: 'matches any card, or builds a tower for 3 green gems' },
   joker: { key: 'joker', glyph: '\u21BB', word: 'wheel', say: 'matches any card and spins the wheel' },
   pass: { key: 'pass', glyph: '\u21C4', word: 'pass', say: 'the player with more cards gives one card' },
   skip: { key: 'skip', glyph: '\u00D7', word: 'skip', say: 'the opponent misses a turn' },
@@ -1480,6 +1543,7 @@ function effectsOf(id) {
   if (r === 1) out.push(FX.give);
   if (isJoker(id)) out.push(FX.joker);
   if (isThief(id)) out.push(FX.thief);
+  if (isBuilder(id)) out.push(FX.builder);
   if (r === 10) out.push(FX.pass);
   if (r === 12) out.push(FX.skip);
   return out;
@@ -1688,6 +1752,21 @@ function render() {
   payBtn.classList.toggle('locked', !canPay);
   payBtn.textContent = canPay ? `Pay ${PAY_COST} green gems` : `Not enough gems: ${gems.you.green} of ${PAY_COST}`;
   payBtn.setAttribute('aria-label', canPay ? `Pay ${PAY_COST} green gems` : `Pay ${PAY_COST} green gems, not available. You have ${gems.you.green} green ${gems.you.green === 1 ? 'gem' : 'gems'}.`);
+  { const has = !locked && hands.you.some(isBuilder), ok = canBuild('you'), g = gems.you.green, bb = $('btn-build');
+    if (!ok) buildAsk = false;
+    $('build-row').hidden = !has;
+    bb.setAttribute('aria-disabled', String(!ok));
+    bb.classList.toggle('locked', !ok);
+    bb.setAttribute('aria-expanded', String(buildAsk));
+    $('build-confirm').hidden = !buildAsk;
+    const why = g < BUILD_COST ? `costs ${BUILD_COST} green gems, you have ${g}` : `uses the builder card and ${BUILD_COST} of your ${g} green gems`;
+    bb.innerHTML = `Build a tower<span>${why}</span>`;
+    bb.setAttribute('aria-label', `Build a tower, ${why}.${ok ? ' Your turn ends.' : ' Not available.'}`);
+    $('build-pay').textContent = `${BUILD_COST} green gems. You then hold ${g - BUILD_COST}.`; }
+  { const gv = $('grave'), gone = state.gone || [];
+    gv.hidden = !gone.length;
+    gv.innerHTML = gone.length ? `<b>Graveyard: ${gone.length}</b>` + gone.map(c => `<i>${RANKS[rk(c)]}${isSpecial(c) ? '' : suitOf(c).glyph}</i>`).join('') : '';
+    gv.setAttribute('aria-label', `Graveyard, cards out of the game: ${gone.map(cardName).join(', ')}.`); }
   const forceBtn = $('btn-force');
   const forceOk = canForce('you');
   if (!forceOk) forceArm = false;
@@ -1734,8 +1813,18 @@ function renderCourts() {
   for (const p of ['you', 'claude']) {
     const host = $('courts-' + p);
     const mine = log.filter(f => f.by === p);
-    host.hidden = !mine.length;
+    const tw = (state.towers && state.towers[p]) || 0;
+    host.hidden = !mine.length && !tw;
     host.textContent = '';
+    if (tw) {
+      const t = document.createElement('div');
+      t.className = 'court tower';
+      t.setAttribute('role', 'listitem');
+      t.title = `${tw === 1 ? 'Tower' : tw + ' towers'}: each award of points to ${p === 'you' ? 'you' : 'Claude'} is ${tw} ${tw === 1 ? 'point' : 'points'} higher.`;
+      t.setAttribute('aria-label', t.title);
+      t.innerHTML = `<span aria-hidden="true">${'\u265C\uFE0E'.repeat(tw)}</span><span aria-hidden="true" style="font-size:13px;color:var(--brass)">+${tw} pt</span>`;
+      host.appendChild(t);
+    }
     mine.forEach(f => {
       const c = document.createElement('div');
       c.className = 'court' + (showFlush && f === log[log.length - 1] ? ' new' : '');
@@ -1812,7 +1901,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. Points: You ${(state.points || {}).you || 0}, Claude ${(state.points || {}).claude || 0}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Forced draws: ${state.forces || 0}. Wall: ${state.wall ? PLAYER_NAME[state.wall] : 'none'}. Cards rejected: ${state.walled || 0}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Thieves played: ${state.thefts || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. Points: You ${(state.points || {}).you || 0}, Claude ${(state.points || {}).claude || 0}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Forced draws: ${state.forces || 0}. Wall: ${state.wall ? PLAYER_NAME[state.wall] : 'none'}. Cards rejected: ${state.walled || 0}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Thieves played: ${state.thefts || 0}. Towers built: ${state.builds || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
@@ -1948,6 +2037,16 @@ $('hand').addEventListener('keydown', e => {
 
 $('btn-pickup').addEventListener('click', () => { wantFocus = true; pickUp('you'); });
 $('btn-pay').addEventListener('click', () => { wantFocus = true; payGems('you'); });
+$('btn-build').addEventListener('click', () => {
+  if (!canBuild('you')) { sfx.deny(); say($('btn-build').getAttribute('aria-label')); return; }
+  buildAsk = !buildAsk;
+  render();
+  if (buildAsk) { say($('build-confirm').innerText.replace(/\s+/g, ' ')); $('btn-build-cancel').focus(); }
+});
+function closeBuild() { buildAsk = false; render(); if (!$('build-row').hidden) $('btn-build').focus(); }
+$('btn-build-cancel').addEventListener('click', closeBuild);
+$('build-confirm').addEventListener('keydown', e => { if (e.key === 'Escape') closeBuild(); });
+$('btn-build-ok').addEventListener('click', () => { wantFocus = true; buildTower('you'); });
 $('btn-force').addEventListener('click', () => {
   if (!canForce('you')) { sfx.deny(); say($('btn-force').getAttribute('aria-label')); return; }
   forceArm = !forceArm;
