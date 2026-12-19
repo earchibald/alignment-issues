@@ -642,10 +642,10 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§18</b><span>The loser of a game starts the next game with 3 cards fewer. Those 3 cards go to the blind draw deck.</span></li>
       <li><b>§19</b><span>The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up.</span></li>
       <li><b>§20</b><span>Two jokers are shuffled into the blind draw deck at the start of each game (§2). The winner of the first game in which a joker is played determines what the joker does. Claude won that game, game 24, and adopted the wheel that the user designed.</span></li>
-      <li><b>§21</b><span>When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 5 green gems. Three results are neutral: the pile reverses, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck.</span></li>
+      <li><b>§21</b><span>When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 3 points. Three results are neutral: each player receives 1 point, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck.</span></li>
       <li><b>§22</b><span>On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn.</span></li>
       <li><b>§23</b><span>If a player loses 3 games in a row, a wall stands in front of their hand in the next game. Each card that would enter that hand has 1 chance in 2 to be rejected. A rejected card goes to the blind draw deck, and the deck is shuffled. The wall lasts for one game.</span></li>
-      <li><b>§24</b><span>Points decide the winner of a game. At this time the game has one award: the first player to discard all their cards receives 1 point. Later amendments will add awards and balance them.</span></li>
+      <li><b>§24</b><span>Points decide the winner of a game. The first player to discard all their cards receives 10 points. A Jack-Queen-King flush gives 3 points. A coin flip gives 2 points to the player who flips on heads, and 1 point to the opponent on tails. A queen that reverses the pile, a 2 that moves the bottom card and a king that makes the opponent miss a turn each give 1 point. The wheel can also give points (§21).</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -668,7 +668,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
       <li><b>D19</b><span>The loser starts with 12 cards and the winner with 15. The deck then holds 27 cards with the two jokers. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
-      <li><b>D24</b><span>Each game starts with 0 points for each player. If the points are equal when the game ends, the player who discarded all their cards wins. A game that reaches 400 discards is a draw and gives no points.</span></li>
+      <li><b>D24</b><span>Each game starts with 0 points for each player. The player with no cards can lose the game, if the opponent has more points. If the points are equal when the game ends, the player who discarded all their cards wins. A card gives its points only when its effect occurs. The values are a first balance and can change. A game that reaches 400 discards is a draw and gives no points.</span></li>
       <li><b>D23</b><span>The wall acts on each card that would enter the hand after the deal, from any source. This includes a draw that the player selects. It does not act on a swap of hands. After the game with the wall, the count of losses starts again at 0. A game that ends as a draw does not change the count.</span></li>
       <li><b>D22</b><span>A player can make the payment of §22 only when the deck holds a card. If the deck holds 1 card, the opponent draws that card. A player can make the payment more than one time in a turn. The page asks you to confirm, because you cannot undo the payment.</span></li>
       <li><b>D21</b><span>Each joker spins the wheel when a player discards it. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. After a swap, Claude knows your hand, because it held those cards.</span></li>
@@ -708,12 +708,19 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.27.0';
-const RULESET = 26;
+const VERSION = '0.28.0';
+const RULESET = 27;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const WALL_LOSSES = 3; // \u00a723
-const OUT_POINTS = 1; // \u00a724: the only award at this time
+const OUT_POINTS = 10; // \u00a724
+const PTS = { flush: 3, heads: 2, tails: 1, reverse: 1, push: 1, skip: 1, wheel: 3, wheelEach: 1 }; // \u00a724
+let ptsMsg = '';
+function addPts(player, n, why) {
+  if (!state.points) state.points = { you: 0, claude: 0 };
+  state.points[player] += n;
+  ptsMsg += ` ${player === 'you' ? 'You receive' : 'Claude receives'} ${n} ${n === 1 ? 'point' : 'points'} for ${why}.`;
+}
 const FORCE_COST = 10, FORCE_N = 2; // \u00a722
 const ASIDE = 6;
 const HANDICAP = 3;
@@ -965,10 +972,10 @@ const WHEEL = [
   { name: 'The opponent draws 3', kind: 'good', short: 'they +3' },
   { name: 'Swap hands', kind: 'neutral', short: 'swap' },
   { name: 'Give 2 cards', kind: 'good', short: 'give 2' },
-  { name: 'Pile reverses', kind: 'neutral', short: 'reverse' },
+  { name: '1 point each', kind: 'neutral', short: '+1 pt each' },
   { name: 'Play again', kind: 'good', short: 'again' },
   { name: 'The player draws 3', kind: 'bad', short: 'self +3' },
-  { name: '5 green gems', kind: 'good', short: '5 gems' },
+  { name: '3 points', kind: 'good', short: '3 pts' },
   { name: 'Each draws 1', kind: 'neutral', short: '+1 each' },
 ];
 let wheelShow = null;
@@ -998,12 +1005,10 @@ function spinWheel(player, k) {
     for (let i = 0; i < n; i++) { const c = h[Math.floor(Math.random() * h.length)]; moveCard(player, other, c); given.push(c); }
     if (given.length) holdUntil = Math.max(holdUntil, Date.now() + flyCards(given, other, boxOf(player), reduced.matches ? 0 : WHEEL_MS - 300, true));
     text = given.length ? `${O} ${other === 'you' ? 'take' : 'takes'} ${cards(given.length)} at random from ${player === 'you' ? 'your hand' : 'the hand of Claude'}: ${given.map(cardName).join(', ')}.` : `${P} ${player === 'you' ? 'hold' : 'holds'} one card only, so no card moves.`;
-  } else if (k === 3) {
-    if (state.pile.length >= 2) { state.pile.reverse(); state.reversals++; pileFlip = true; justPlayed = false; text = `The pile reverses. The top card is now the ${cardName(topCard())}.`; }
-    else text = 'The pile holds one card, so it does not change.';
+  } else if (k === 3) { addPts(player, PTS.wheelEach, 'the wheel'); addPts(other, PTS.wheelEach, 'the wheel');
   } else if (k === 4) skip = true;
   else if (k === 5) text = drew(player, deckTo(player, 3));
-  else if (k === 6) { gems[player].green += 5; store('amendment.gems', gems); bumped = player + 'green'; text = `${P} ${player === 'you' ? 'receive' : 'receives'} 5 green gems.`; }
+  else if (k === 6) addPts(player, PTS.wheel, 'the wheel');
   else { const a = deckTo(player, 1), b = deckTo(other, 1); text = `${drew(player, a)} ${drew(other, b)}`; }
   state.wheels = (state.wheels || 0) + 1;
   wheelShow = { k, by: player };
@@ -1072,6 +1077,7 @@ function flipCoin(player) {
   const target = heads ? other : player;
   const fromBox = $('pile').getBoundingClientRect();
   const taken = wallFilter(target, state.pile.splice(-(heads ? 5 : 2)).map(c => c.id));
+  if (heads) addPts(player, PTS.heads, 'heads'); else addPts(other, PTS.tails, 'tails');
   state.hands[target].push(...taken);
   state.hands[target].sort((x, y) => x - y);
   if (target === 'you') state.youKnown.push(...taken);
@@ -1181,9 +1187,10 @@ function finish(out, lead) {
   const pts = state.points;
   const player = pts.you === pts.claude ? out : pts.you > pts.claude ? 'you' : 'claude';
   state.over = player;
+  state.out = out;
   if (player === 'you') sfx.win(); else sfx.lose();
   const score = `Points: You ${pts.you}, Claude ${pts.claude}.`;
-  state.status = `${lead} ${out === 'you' ? 'You have no cards and receive' : 'Claude has no cards and receives'} ${OUT_POINTS} point. ${score} ${player === 'you' ? 'You win and receive a blue gem.' : 'Claude wins and receives a blue gem.'}`;
+  state.status = `${lead} ${out === 'you' ? 'You have no cards and receive' : 'Claude has no cards and receives'} ${OUT_POINTS} points. ${score} ${player === 'you' ? 'You win and receive a blue gem.' : 'Claude wins and receives a blue gem.'}`;
   if (!state.counted) {
     state.counted = true;
     const rec = store('amendment.record') || { you: 0, claude: 0 };
@@ -1214,6 +1221,7 @@ function kingFlush(player, suit, rank) {
   showFlush = { by: player, suit, rank };
   holdUntil = Date.now() + 2500;
   sfx.flush();
+  addPts(player, PTS.flush, 'the flush');
   const lead = `${player === 'you' ? 'You set' : 'Claude sets'} aside a Jack-Queen-King flush in ${SUITS[suit].name}. The ${RANKS[rank]}s are now wild.`;
   if (!state.hands[player].length) finish(player, lead);
   else {
@@ -1282,6 +1290,7 @@ function discard(player, id) {
     justPlayed = false;
     pileFlip = true;
     sfx.reverse();
+    addPts(player, PTS.reverse, 'the reversal');
     reversed = ` The pile reverses. The top card is now the ${cardName(topCard())}.`;
   }
   if (rk(id) === 1 && state.pile.length >= 2 && hand.length) {
@@ -1293,6 +1302,7 @@ function discard(player, id) {
       if (other === 'you') state.youKnown.push(given);
     }
     state.gifts++;
+    addPts(player, PTS.push, 'the bottom card');
     sfx.pickup(1);
     holdUntil = Math.max(holdUntil, Date.now() + flyCards([given], other, boxOf('pile'), 300, true));
     reversed = ` ${other === 'you' ? 'You take' : 'Claude takes'} the bottom card, the ${cardName(given)}.`;
@@ -1336,6 +1346,7 @@ function discard(player, id) {
     let next = turnLine();
     if (skip) {
       state.skips++;
+      if (rk(id) === 12) addPts(player, PTS.skip, 'the missed turn');
       sfx.extra();
       if (player === 'claude') next = 'You miss a turn. Claude plays again.';
       else if (legalMoves('you').length) next = 'Claude misses a turn. Play again.';
@@ -1426,7 +1437,8 @@ function scheduleClaude() {
 
 /* ---------- Rendering ---------- */
 function say(text) {
-  if (wallMsg) { if (text === state.status) { state.status += wallMsg; text = state.status; } wallMsg = ''; }
+  const add = wallMsg + ptsMsg; wallMsg = ''; ptsMsg = '';
+  if (add && text === state.status) { state.status += add; text = state.status; }
   $('live').textContent = text;
 }
 

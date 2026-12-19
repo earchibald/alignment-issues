@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.27.0**
-- Current ruleset: **26**
+- Current version: **0.28.0**
+- Current ruleset: **27**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 26)
+## Rules in force (ruleset 27)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -35,12 +35,12 @@ This document tracks the game as it changes. Git holds the version history of th
 | §18 | The loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others. | Amendment 18 (game 18, Claude) |
 | §19 | The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up. | Amendment 20 (game 20, user) |
 | §20 | Two jokers are shuffled into the blind draw deck at the start of each game (§2). (Until ruleset 22: as soon as the discard pile held at least 5 cards.) The winner of the first game in which a joker is played receives a bonus: that winner determines what the joker does. | Amendment 22 (game 22, user) |
-| §21 | When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 5 green gems. Three results are neutral: the pile reverses, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck. | Joker bonus of §20 (game 24, Claude). The user designed the wheel and its ratio of 4 good, 3 neutral and 1 bad. Claude selected the 8 results. |
+| §21 | When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 3 points. Three results are neutral: each player receives 1 point, each player draws 1 card from the deck, or the players swap hands. (Until ruleset 26: 5 green gems, and a reversal of the pile.) One result is bad: the player draws 3 cards from the deck. | Joker bonus of §20 (game 24, Claude). The user designed the wheel and its ratio of 4 good, 3 neutral and 1 bad. Claude selected the 8 results. |
 | §22 | On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn. | Amendment 24 (Claude). The user accepted it. |
 | §23 | If a player loses 3 games in a row, a wall stands in front of their hand in the next game. Each card that would enter that hand has 1 chance in 2 to be rejected. A rejected card goes to the blind draw deck, and the deck is shuffled. The wall lasts for one game. | Amendment 25 (user) |
-| §24 | Points decide the winner of a game. At this time the game has one award: the first player to discard all their cards receives 1 point. Later amendments will add awards and balance them. | Amendment 26 (user) |
+| §24 | Points decide the winner of a game. The first player to discard all their cards receives 10 points. A Jack-Queen-King flush gives 3 points. A coin flip gives 2 points to the player who flips on heads, and 1 point to the opponent on tails. A queen that reverses the pile, a 2 that moves the bottom card and a king that makes the opponent miss a turn each give 1 point. The wheel can also give points (§21). | Amendment 26 (user). Values from amendment 28 (user); Claude selected the numbers. |
 
-## Table defaults (ruleset 26)
+## Table defaults (ruleset 27)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -61,6 +61,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D23 | The wall acts on each card that would enter the hand after the deal, from any source: a pick-up, a coin flip, a bottom card, a given card, a wheel result, a forced draw and a draw that the player selects. It does not act on a swap of hands. After the game with the wall, the count of losses starts again at 0. A game that ends as a draw does not change the count. The count started with game 25, which Claude lost. | §23 does not state these points. |
 | D24 | Each game starts with 0 points for each player. If the points are equal when the game ends, the player who discarded all their cards wins. A game that reaches 400 discards is a draw and gives no points. | §24 does not state these points. |
 | D25 | With the loss of §18, the loser starts with 12 cards and the winner with 15. The 3 cards go to the deck, which then holds 27 cards. Each of the two jokers spins the wheel of §21. | §2 does not state these points. |
+| D26 | The player with no cards can lose the game, if the opponent has more points. With equal points, the player with no cards wins. A card gives its points only when its effect occurs. The award for the last card rose from 1 point to 10, so that it stays the largest award. The values are a first balance. | §24 does not state these points. |
 | D20 | A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up under §7. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws. Cards go to the deck at the deal, under §7 and under §20. | §19 does not state these points. |
 | D19 | Under §18, the loser starts with 20 cards, the winner with 23, and 9 cards are set aside. §18 overrides the even division of §2 for that game. A draw keeps the hand sizes of the game before it. The browser of the user stores the name of the last loser. The first game under §18 counts the user as the loser, because the user lost game 18. | §18 does not state these points. |
 | D18 | A jack must match the top card before the player can discard it. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack on a jack is a rank match under §6, and the card is still given. A jack that is the last card of a player wins. A jack in a Jack-Queen-King flush is set aside, so it has no effect. | §17 does not state these points. |
@@ -72,7 +73,13 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 26
+## Known properties of ruleset 27
+
+- The last card is still decisive. In 300 simulated games, the player with no cards lost on points in 1 game. The mean score was 9.1 points for the simulated user and 12.0 for Claude.
+- No game was a draw and no game stopped. The median length was 39 discards. Claude won 180 games.
+- Claude does not yet play for points. It plays to discard its cards.
+
+## Known properties of ruleset 26 (superseded)
 
 - Hands are smaller and the deck is larger. Games are shorter: in 300 simulated games, the median length was 40 discards, against 52 before.
 - A player discarded a joker in 90 of the 300 games. Blind draws rose to 347, against 256 before. Flushes fell to 52, against 177, because a hand of 15 cards seldom holds a jack, queen and king of one suit.
@@ -323,6 +330,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 25 | 23 | User (first discard: Claude, 61 discards, 0 pick-ups, 3 payments, 2 coin flips, 7 reversals, 5 bottom cards taken, 5 missed turns, 3 cards given, 2 blind draws, 2 forced draws, joker played, 1 wheel spin) | Rule: if a player loses three games in a row, during the next game a 3-D wall is erected in front of their hand. It has a 50% chance of rejecting any incoming card into the blind draw deck, which is reshuffled. The wall lasts for one game. | None. Claude did not object. | Adopted as §23 in version 0.25.0, ruleset 24, with default D23 and input T41. Received through the page (T6). |
 | 26 | 24 | User (first discard: user, 51 discards, 4 pick-ups, 37 cards returned to the deck, 3 payments, 1 reversal, 4 bottom cards taken, 2 missed turns, 2 cards given, no wall, joker not played) | Rule: we begin to switch over to a points-based victory system. The end condition remains the same, and the net effect is the same, because the value of being the first to exhaust cards is the only value awarded. We will expand on this and balance as we go. | None. Claude did not object. | Adopted as §24 in version 0.26.0, ruleset 25, with §1 changed, default D24 and input T42. Received through the page (T6). |
 | 27 | 25 | User (first discard: user, 43 discards, 0 pick-ups, 3 removed cards, 1 payment, 1 flush, 4 reversals, 5 bottom cards taken, 3 missed turns, 1 card given, no wall, joker not played) | Rule: start the game with a 15-card deal to each player, with the remaining cards and two jokers in the draw deck. A point scheme for play will follow over time. This is in preparation. | None. Claude did not object. | Adopted as a change to §2 and §20 in version 0.27.0, ruleset 26, with default D25. Received through the page (T6). Claude lost games 25, 26 and 27, so Claude has the wall of §23 in game 28. |
+| 28 | 26 | User (first discard: user, 33 discards, 1 pick-up, 25 cards returned to the deck, 3 payments, 1 reversal, 2 bottom cards taken, 2 missed turns, 4 cards given, 1 blind draw, 1 forced draw, joker played, 1 wheel spin) | Rule: assign points to coin flip outcomes, JQK flushes, reversals, bottom card push and king skips, and update the joker wheel to replace some outcomes with points-based ones. | None. Claude did not object. | Adopted as a change to §24 and §21 in version 0.28.0, ruleset 27, with default D26. Received through the page (T6). The report showed no wall for Claude after 3 losses. The cause: the page keeps the count of losses in the browser, and game 25 was on a different device. |
 
 ## Version history
 
@@ -369,3 +377,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.25.0 | 24 | 2026-12-19 | Amendment 25: the wall after 3 losses in a row (§23). New default D23. Wall display (T41). |
 | 0.26.0 | 25 | 2026-12-19 | Amendment 26: points decide the winner (§24, §1 changed). New default D24. Points display (T42). |
 | 0.27.0 | 26 | 2026-12-19 | Amendment 27: 15 cards to each player, and a draw deck of 22 cards and two jokers (§2 and §20 changed). New default D25. |
+| 0.28.0 | 27 | 2026-12-19 | Amendment 28: points for the coin flip, the flush, the reversal, the bottom card and the missed turn. Two wheel results now give points (§24 and §21 changed). New default D26. |
