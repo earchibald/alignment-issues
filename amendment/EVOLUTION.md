@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.6.0**
-- Current ruleset: **6**
+- Current version: **0.7.0**
+- Current ruleset: **7**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 6)
+## Rules in force (ruleset 7)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -23,8 +23,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §6 | A player who discards a card of the same rank as the top card takes another turn. | Amendment 4 (game 4, Claude) |
 | §7 | After a pick-up, the rest of the discard pile leaves the game. | Amendment 5 (game 5, Claude) |
 | §8 | An ace is wild. A player can discard an ace on any card. | Amendment 7 (game 7, Claude, second proposal) |
+| §9 | A player receives one green gem for each extra turn and one blue gem for each game won. Gems persist over games. The game screen shows the tallies. | Amendment 8 (game 8, user) |
 
-## Table defaults (ruleset 6)
+## Table defaults (ruleset 7)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -40,9 +41,17 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D8 | If the pile holds fewer than 3 cards, the player picks up all of them. | §5 does not cover a short pile. |
 | D9 | A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5. | Stated in the proposal for §6. |
 | D11 | The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match under §6. | §8 does not say what follows an ace. |
+| D12 | Gems have no effect on play. The count starts at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 6
+## Known properties of ruleset 7
+
+- Gems are a tally only. They do not change play, so the test figures of ruleset 6 still apply (300 new simulated games: 191 wins for Claude, no draw, median 53 discards).
+- The gems are in the local storage of the browser. A different browser or device shows a different count, and cleared browser data removes the gems.
+- A rank match on the last card of a hand gives no green gem, because the game ends and no extra turn occurs.
+- Wording note: the amendment text was "For each extra turn, they get, a player receives one green gem which persists over games for each game one in addition to making a rule. The player receives one blue gem there to be shown and tallied on the game screen." Claude read "for each game one" as "for each game won".
+
+## Known properties of ruleset 6 (superseded)
 
 - An ace is always a legal discard, so a player who holds an ace never has to pick up.
 - Claude does not give an ace a special value. It plays an ace by the same method as other cards. A player who keeps aces for a turn with no other match has an advantage over this method.
@@ -105,6 +114,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 5 | 3 | Claude (first discard: Claude, 71 discards, 7 pick-ups) | Rule: after a pick-up, the rest of the discard pile leaves the game. | None. The user accepted. | Adopted as §7 in version 0.4.0, ruleset 4. |
 | 6 | 4 | Claude (first discard: user, 67 discards, 7 pick-ups, 43 removed cards) | Change to §2: set 6 cards aside face down and deal 23 cards to each player. | None. The user approved. | Adopted in version 0.5.0, ruleset 5. Claude now plays from public information only. |
 | 7 | 5 | Claude (first discard: Claude, 52 discards, 5 pick-ups, 36 removed cards) | Design: a card tracker grid of all 52 cards that marks each card as in the hand of the user, in the pile, removed, picked up by Claude, or not seen. | Yes. The user objected. | Second proposal, which stands under §4: an ace is wild. Adopted as §8 in version 0.6.0, ruleset 6. |
+| 8 | 6 | User (first discard: user, 50 discards, 2 pick-ups, 39 removed cards) | Rule: one green gem for each extra turn, persistent over games. One blue gem for each game won, in addition to the amendment. Tallies shown on the game screen. | None. Claude did not object. | Adopted as §9 in version 0.7.0, ruleset 7. Received through the page (T6). |
 
 ## Version history
 
@@ -118,3 +128,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.4.0 | 4 | 2026-12-19 | Amendment 5: after a pick-up, the rest of the pile leaves the game (§7). The page shows the count of removed cards. |
 | 0.5.0 | 5 | 2026-12-19 | Amendment 6: 6 cards are set aside face down and each player gets 23 cards (§2). Claude plays from public information only (T7). |
 | 0.6.0 | 6 | 2026-12-19 | Amendment 7: an ace is wild (§8). New default D11. The first proposal, a card tracker, was rejected by objection. |
+| 0.7.0 | 7 | 2026-12-19 | Amendment 8: green gems for extra turns and blue gems for wins, with tallies on screen (§9). New default D12. |
