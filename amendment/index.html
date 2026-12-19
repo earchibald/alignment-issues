@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amendment card game</title>
-<meta name="claude:search" content="Amendment is a two-player card game against Claude with a standard 52-card deck. Six cards are set aside face down, each player starts with 23 cards and discards one card per turn that matches the top card in suit or rank, or picks up three cards, and a rank match gives another turn; the first player with no cards wins and may then amend the rules. The page shows a dark petrol card table with ivory cards, a discard pile, and a statute panel that lists the rules in force. It works with mouse or keyboard and has optional sound effects. Also known as a shedding game or a self-amending rules game.">
+<meta name="claude:search" content="Amendment is a two-player card game against Claude with a standard 52-card deck. Six cards are set aside face down, each player starts with 23 cards and discards one card per turn that matches the top card in suit or rank, or picks up three cards, a rank match gives another turn, and aces are wild; the first player with no cards wins and may then amend the rules. The page shows a dark petrol card table with ivory cards, a discard pile, and a statute panel that lists the rules in force. It works with mouse or keyboard and has optional sound effects. Also known as a shedding game or a self-amending rules game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -290,7 +290,7 @@ kbd {
 <div class="page" id="page">
   <header class="head">
     <h1>Amend<em>ment</em></h1>
-    <span class="meta">Version 0.5.0 · Ruleset 5 · <span id="record">No games completed</span></span>
+    <span class="meta">Version 0.6.0 · Ruleset 6 · <span id="record">No games completed</span></span>
     <div class="actions">
       <button class="btn" id="btn-sound" type="button" aria-pressed="true">Sound</button>
       <button class="btn" id="btn-four" type="button" aria-pressed="false">Four-colour suits</button>
@@ -332,7 +332,7 @@ kbd {
 
   <aside class="statute" id="statute" aria-label="Rules in force">
     <h2>Rules in force</h2>
-    <p class="sub">Ruleset 5. The winner of each game may amend this page.</p>
+    <p class="sub">Ruleset 6. The winner of each game may amend this page.</p>
 
     <h3>Rules</h3>
     <ol>
@@ -343,6 +343,7 @@ kbd {
       <li><b>§5</b><span>A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 3 cards of the discard pile.</span></li>
       <li><b>§6</b><span>A player who discards a card of the same rank as the top card takes another turn.</span></li>
       <li><b>§7</b><span>After a pick-up, the rest of the discard pile leaves the game.</span></li>
+      <li><b>§8</b><span>An ace is wild. A player can discard an ace on any card.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -366,7 +367,7 @@ kbd {
       <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Go to the first or last card</dd>
       <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd>Discard the selected card, or press the pick-up button</dd>
       <dt>Sound</dt><dd>The Sound button turns the effects on or off</dd>
-      <dt>Mouse</dt><dd>Click a card to discard it. Dimmed cards do not match.</dd>
+      <dt>Mouse</dt><dd>Click a card to discard it. Dimmed cards do not match. An ace always matches.</dd>
     </dl>
   </aside>
 </div>
@@ -375,8 +376,8 @@ kbd {
 
 <script>
 'use strict';
-const VERSION = '0.5.0';
-const RULESET = 5;
+const VERSION = '0.6.0';
+const RULESET = 6;
 const ASIDE = 6;
 const DRAW_AT = 400;
 const SUITS = [
@@ -496,7 +497,7 @@ function newGame() {
 
 const topCard = () => state.pile.length ? state.pile[state.pile.length - 1].id : null;
 const matches = (a, b) => Math.floor(a / 13) === Math.floor(b / 13) || a % 13 === b % 13;
-const isLegal = id => { const t = topCard(); return t === null || matches(id, t); };
+const isLegal = id => { const t = topCard(); return t === null || id % 13 === 0 || matches(id, t); }; // an ace is wild (\u00a78)
 const legalMoves = player => state.hands[player].filter(isLegal);
 function turnLine() {
   if (state.turn === 'claude') return 'It is Claude\u2019s turn.';
@@ -836,7 +837,7 @@ $('hand').addEventListener('click', e => {
   }
   if (!isLegal(+btn.dataset.id)) {
     sfx.deny();
-    const need = legalMoves('you').length ? 'Discard a card of the same suit or the same rank.' : 'You have no match. Use the pick-up button.';
+    const need = legalMoves('you').length ? 'Discard a card of the same suit or the same rank, or an ace.' : 'You have no match. Use the pick-up button.';
     state.status = `The ${cardName(+btn.dataset.id)} does not match the ${cardName(topCard())}. ${need}`;
     $('status').textContent = state.status;
     say(state.status);

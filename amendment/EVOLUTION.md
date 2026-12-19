@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.5.0**
-- Current ruleset: **5**
+- Current version: **0.6.0**
+- Current ruleset: **6**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 5)
+## Rules in force (ruleset 6)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -22,8 +22,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §5 | A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 3 cards of the discard pile. | Amendment 2 (game 2, user) |
 | §6 | A player who discards a card of the same rank as the top card takes another turn. | Amendment 4 (game 4, Claude) |
 | §7 | After a pick-up, the rest of the discard pile leaves the game. | Amendment 5 (game 5, Claude) |
+| §8 | An ace is wild. A player can discard an ace on any card. | Amendment 7 (game 7, Claude, second proposal) |
 
-## Table defaults (ruleset 5)
+## Table defaults (ruleset 6)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -38,9 +39,17 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D7 | A pick-up ends the turn. | §5 does not say if the player then discards. |
 | D8 | If the pile holds fewer than 3 cards, the player picks up all of them. | §5 does not cover a short pile. |
 | D9 | A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5. | Stated in the proposal for §6. |
+| D11 | The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match under §6. | §8 does not say what follows an ace. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 5
+## Known properties of ruleset 6
+
+- An ace is always a legal discard, so a player who holds an ace never has to pick up.
+- Claude does not give an ace a special value. It plays an ace by the same method as other cards. A player who keeps aces for a turn with no other match has an advantage over this method.
+- In 300 simulated games against simple automatic players, Claude won 207 and no game was a draw. The median length was 52 discards and the 90th percentile was 69. The automatic players also give an ace no special value.
+- Options tested and not proposed for amendment 7: the player who picks up leads the next card (17 draws in 300 games, 224 wins for Claude); a pick-up of 2 cards (195 wins for Claude, against 192); the loser of the last game discards first (800 games showed no advantage for the first discard).
+
+## Known properties of ruleset 5 (superseded)
 
 - Six cards are unknown to both players. A player who counts cards can no longer know the full hand of the other player.
 - Claude plays from public information only (T7). It knows its own hand, the pile, the removed cards, and the cards that the user picked up. It estimates the rest.
@@ -95,6 +104,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 4 | 2 | Claude (first discard: Claude, 75 discards, 8 pick-ups) | Rule: a player who discards a card of the same rank as the top card takes another turn. | None. The user accepted. | Adopted as §6 in version 0.3.0, ruleset 3. |
 | 5 | 3 | Claude (first discard: Claude, 71 discards, 7 pick-ups) | Rule: after a pick-up, the rest of the discard pile leaves the game. | None. The user accepted. | Adopted as §7 in version 0.4.0, ruleset 4. |
 | 6 | 4 | Claude (first discard: user, 67 discards, 7 pick-ups, 43 removed cards) | Change to §2: set 6 cards aside face down and deal 23 cards to each player. | None. The user approved. | Adopted in version 0.5.0, ruleset 5. Claude now plays from public information only. |
+| 7 | 5 | Claude (first discard: Claude, 52 discards, 5 pick-ups, 36 removed cards) | Design: a card tracker grid of all 52 cards that marks each card as in the hand of the user, in the pile, removed, picked up by Claude, or not seen. | Yes. The user objected. | Second proposal, which stands under §4: an ace is wild. Adopted as §8 in version 0.6.0, ruleset 6. |
 
 ## Version history
 
@@ -107,3 +117,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.3.0 | 3 | 2026-12-19 | Amendment 4: a rank match gives another turn (§6). New defaults D9 and D10 (draw at 400 discards). New extra-turn sound. Claude breaks cycles (T10). Correction: a game does not always end. |
 | 0.4.0 | 4 | 2026-12-19 | Amendment 5: after a pick-up, the rest of the pile leaves the game (§7). The page shows the count of removed cards. |
 | 0.5.0 | 5 | 2026-12-19 | Amendment 6: 6 cards are set aside face down and each player gets 23 cards (§2). Claude plays from public information only (T7). |
+| 0.6.0 | 6 | 2026-12-19 | Amendment 7: an ace is wild (§8). New default D11. The first proposal, a card tracker, was rejected by objection. |
