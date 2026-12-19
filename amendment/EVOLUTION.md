@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.23.0**
+- Current version: **0.23.1**
 - Current ruleset: **22**
 
 ## Version scheme
@@ -332,3 +332,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.21.0 | 20 | 2026-12-19 | Amendment 23: a pick-up is 2 cards from the pile and 1 card from the draw deck (§5 changed). Default D8 changed. |
 | 0.22.0 | 21 | 2026-12-19 | Joker bonus of game 24: the joker wheel (§21). Default D21 changed. Wheel display (T38). |
 | 0.23.0 | 22 | 2026-12-19 | Amendment 24: a payment of 10 green gems makes the opponent draw 2 cards (§22). New default D22. Payment button (T39). Flush icon (T40). |
+| 0.23.1 | 22 | 2026-12-19 | The button of §22 has a clearer label: "Pay 10 gems to make Claude draw 2". The first label confused the user. No rule change. |

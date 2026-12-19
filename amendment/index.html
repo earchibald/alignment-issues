@@ -537,7 +537,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
         <div class="pile-wrap"><div class="bottom-card" id="bottom-card" aria-hidden="true" hidden></div><div class="pile" id="pile"></div></div>
         <div class="pile-count" id="pile-count"></div>
         <button class="status" id="status" type="button" aria-haspopup="dialog" title="Show the play history"></button>
-        <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button> <button class="btn" id="btn-force" type="button" hidden>Claude draws 2: 10 gems</button></p>
+        <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button> <button class="btn" id="btn-force" type="button" hidden>Pay 10 gems to make Claude draw 2</button></p>
         <p class="pickup-row" id="flush-row" hidden></p>
         <p class="pickup-row" id="over-row" hidden><button class="btn primary" id="btn-again2" type="button">Play again</button> <button class="btn" id="btn-reopen" type="button">Show the result</button></p>
         <div class="flip-confirm" id="flush-panel" role="group" aria-labelledby="flush-title" hidden>
@@ -669,7 +669,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.23.0';
+const VERSION = '0.23.1';
 const RULESET = 22;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
@@ -1591,7 +1591,7 @@ function render() {
   forceBtn.classList.toggle('locked', !forceOk);
   forceBtn.classList.toggle('armed', forceArm);
   { const k = Math.min(FORCE_N, state.aside.length);
-    forceBtn.textContent = forceArm ? `Press again: pay ${FORCE_COST} gems` : !state.aside.length ? 'Claude draws 2: deck empty' : gems.you.green < FORCE_COST ? `Claude draws ${k}: ${gems.you.green} of ${FORCE_COST} gems` : `Claude draws ${k}: ${FORCE_COST} gems`;
+    forceBtn.textContent = forceArm ? `Press again to pay ${FORCE_COST} gems` : !state.aside.length ? 'Deck empty: Claude cannot draw' : gems.you.green < FORCE_COST ? `Need ${FORCE_COST} gems to make Claude draw ${k}` : `Pay ${FORCE_COST} gems to make Claude draw ${k}`;
     forceBtn.setAttribute('aria-label', forceOk ? (forceArm ? `Press again to pay ${FORCE_COST} green gems. Claude draws ${k} from the deck. Your turn continues.` : `Pay ${FORCE_COST} green gems. Claude draws ${k} from the deck. Your turn continues.`) : `Pay ${FORCE_COST} green gems so that Claude draws 2, not available. ${state.aside.length ? `You have ${gems.you.green} green ${gems.you.green === 1 ? 'gem' : 'gems'}.` : 'The deck is empty.'}`); }
   if (mustPick && (hadFocus || pickHadFocus || payHadFocus || flipHadFocus)) pickBtn.focus();
   else if ((hadFocus || pickHadFocus || payHadFocus || flipHadFocus) && count && !over) handEl.querySelector(`[data-i="${focusIdx}"]`).focus();
