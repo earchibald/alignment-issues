@@ -31,6 +31,7 @@
   --bw: clamp(34px, 4.2vw, 48px);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
   background: var(--rim);
@@ -112,6 +113,9 @@ button { font: inherit; color: inherit; }
 .gem.blue { width: 17px; height: 15px; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: linear-gradient(135deg, #c4e1ff, #2f7de0 55%, #113c86); }
 .gems b.bump { animation: bump .6s ease; }
 @keyframes bump { 30% { transform: scale(1.7); color: var(--brass); } }
+.wins { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; color: var(--brass); border: 1.5px solid rgba(227,183,88,.55); border-radius: 999px; padding: 1px 10px 1px 7px; font-size: 13px; }
+.wins svg { width: 13px; height: 13px; fill: var(--brass); flex: none; }
+.wins b { color: var(--text); }
 .turn-pill {
   border-radius: 999px;
   padding: 2px 12px;
@@ -424,6 +428,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
   .seat-label { font-size: 13px; gap: 2px 8px; }
   .seat-label .name { font-size: 17px; }
   .turn-pill { font-size: 11px; padding: 1px 8px; }
+  .wins { font-size: 11px; padding: 0 7px 0 5px; gap: 3px; } .wins svg { width: 11px; height: 11px; }
   .gems { gap: 8px; } .gems > span { gap: 4px; }
   .fan { height: calc(var(--bw) * 1.42 + 8px); padding-top: 2px; }
   .pile { height: calc(var(--ch) * 1.3); }
@@ -485,6 +490,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
         <span class="count" id="count-claude"></span>
         <span class="turn-pill" id="pill-claude"></span>
         <span class="gems" id="gems-claude"></span>
+        <span class="wins" id="wins-claude"></span>
       </div>
       <div class="fan" id="fan" aria-hidden="true"></div>
       <div class="courts" id="courts-claude" role="list" aria-label="Flushes that Claude set aside" hidden></div>
@@ -533,6 +539,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
         <span class="count" id="count-you"></span>
         <span class="turn-pill" id="pill-you"></span>
         <span class="gems" id="gems-you"></span>
+        <span class="wins" id="wins-you"></span>
       </div>
       <div class="courts" id="courts-you" role="list" aria-label="Flushes that you set aside" hidden></div>
       <div class="hand" id="hand" role="group" aria-label="Your hand"></div>
@@ -621,7 +628,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.17.3';
+const VERSION = '0.17.4';
 const RULESET = 16;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
@@ -1416,6 +1423,10 @@ function renderRecord() {
   $('record').textContent = rec && (rec.you || rec.claude)
     ? `Games won: You ${rec.you}, Claude ${rec.claude}`
     : 'No games completed';
+  for (const p of ['you', 'claude']) {
+    const n = (rec && rec[p]) || 0;
+    $('wins-' + p).innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1h8v2h3v2a3 3 0 0 1-3 3h-.4A4 4 0 0 1 9 9.9V12h2.5v2h-7v-2H7V9.9A4 4 0 0 1 4.400 8H4a3 3 0 0 1-3-3V3h3zm0 3.500H2.500V5A1.500 1.500 0 0 0 4 6.500zm8 0v2A1.500 1.500 0 0 0 13.500 5v-.500z"/></svg><b>${n}</b><span class="sr"> ${n === 1 ? 'game' : 'games'} won, all time</span><span aria-hidden="true">${n === 1 ? 'win' : 'wins'}</span>`;
+  }
 }
 
 function renderResult() {

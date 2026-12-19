@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.17.3**
+- Current version: **0.17.4**
 - Current ruleset: **16**
 
 ## Version scheme
@@ -210,6 +210,8 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T29 | The animation of T28 also plays for a pick-up, for the bottom card that a 2 gives, and for the card that a jack moves. The cards move face up, because the status line names them. | Request from the user outside a game, after game 18 |
 | T30 | When the user must pick up and has fewer than 5 green gems, the pay button stays visible but is not active. It has a dashed edge and reads "Not enough gems", with the count of gems. | Request from the user outside a game, after game 18 |
 | T31 | The result panel has a "Close and view the table" button. With the panel closed, the user can look at the table and the play history of the finished game. Two buttons then show under the pile: "Play again" and "Show the result". | Request from the user outside a game, after game 19 |
+| T32 | Each seat shows the all-time number of games that the player won, with a cup symbol. The count comes from the record in the browser of the user, so each device has its own count. | Request from the user outside a game, after game 19 |
+| T33 | Fault fix: in version 0.17.3, the "Play again" and "Show the result" buttons showed during a game. The page now hides them until the result panel is closed. | Fault found during the work on T32 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -266,3 +268,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.17.1 | 16 | 2026-12-19 | Out-of-game request from the user: card animation for the pick-up, the 2 and the jack (T29). No rule change. |
 | 0.17.2 | 16 | 2026-12-19 | Out-of-game request from the user: the pay button shows when the user has too few gems (T30). No rule change. |
 | 0.17.3 | 16 | 2026-12-19 | Out-of-game request from the user: close button on the result panel and a Play again button on the finished table (T31). No rule change. |
+| 0.17.4 | 16 | 2026-12-19 | Out-of-game request from the user: all-time wins tally at each seat (T32). Fix for buttons that showed during a game (T33). No rule change. |
