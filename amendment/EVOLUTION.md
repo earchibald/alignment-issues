@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.32.0**
+- Current version: **0.32.1**
 - Current ruleset: **31**
 
 ## Version scheme
@@ -327,7 +327,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T42 | Each player has a points display beside the gems. The result line and the status line give the points. On a phone, the wins tally shows as a trophy and a number, so that the header stays on one line. | Implementation choice for ruleset 25 |
 | T43 | The thief card is dark blue with a moon symbol and the label "steal". Claude keeps a thief until the user holds points, or until Claude holds 2 cards or fewer. | Implementation choice for ruleset 28 |
 | T44 | The builder card is brown with a rook symbol and the label "build". The button "Build a tower" shows when the user holds a builder, and a panel states the cost and the effect before the user confirms. A tower shows as a rook icon with "+1 pt" below its owner. The graveyard shows near the draw deck as a list of short card labels. Claude builds as soon as it holds a builder and 3 green gems. | Implementation choice for ruleset 30 |
-| T45 | The tower shows as a 3-D brick tower with battlements below its owner, in the style of the wall, with "+1 pt" beside it. It replaces the flat rook icon. Claude discards a thief or a builder when the user holds 3 cards or fewer, because of §27. | User request in chat, 2026-12-19, and implementation choice for ruleset 31 |
+| T45 | The tower shows as a round stone tower below its owner, with battlements, a door, a window slit and a red flag, and "+1 pt" beside it. Version 0.32.0 had a brick tower, and the user asked for a stone tower that is easy to recognize (version 0.32.1). It replaces the flat rook icon. Claude discards a thief or a builder when the user holds 3 cards or fewer, because of §27. | User request in chat, 2026-12-19, and implementation choice for ruleset 31 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -418,3 +418,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.30.0 | 29 | 2026-12-19 | Amendment 30: the jokers and the thieves are shuffled in before the deal (§2, §20 and §25 changed). |
 | 0.31.0 | 30 | 2026-12-19 | Amendment 31: the builder, the tower and the graveyard (§26, §2 changed). New default D28. Builder card, tower icon and graveyard (T44). |
 | 0.32.0 | 31 | 2026-12-19 | Amendment 32: a loss of 2 points for each special card left in hand (§27). The tower is now a 3-D structure (T45). |
+| 0.32.1 | 31 | 2026-12-19 | New drawing of the tower: a round stone tower with battlements and a flag. User request in chat. No rule change. |
