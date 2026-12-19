@@ -3,19 +3,19 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.25.0**
-- Current ruleset: **24**
+- Current version: **0.26.0**
+- Current ruleset: **25**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 24)
+## Rules in force (ruleset 25)
 
 | No. | Rule | Source |
 |-----|------|--------|
-| §1 | To win, a player must discard all their cards. | Initial specification |
+| §1 | The game ends when a player discards all their cards. The player with more points then wins (§24). (Until ruleset 24: to win, a player must discard all their cards.) | Initial specification. Changed by amendment 26 (user). |
 | §2 | To begin, set 6 cards aside face down. They form the blind draw deck and no player sees them. Divide the other 46 cards evenly, 23 to each player. | Initial specification, changed by amendment 6 (game 6, Claude) and by amendment 20 (game 20, user) |
 | §3 | The winner may make one change: a new rule, a technical or design input for future rounds, or a change to or removal of an existing rule. | Initial specification |
 | §4 | The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which cannot be overridden. | Initial specification |
@@ -38,8 +38,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §21 | When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 5 green gems. Three results are neutral: the pile reverses, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck. | Joker bonus of §20 (game 24, Claude). The user designed the wheel and its ratio of 4 good, 3 neutral and 1 bad. Claude selected the 8 results. |
 | §22 | On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn. | Amendment 24 (Claude). The user accepted it. |
 | §23 | If a player loses 3 games in a row, a wall stands in front of their hand in the next game. Each card that would enter that hand has 1 chance in 2 to be rejected. A rejected card goes to the blind draw deck, and the deck is shuffled. The wall lasts for one game. | Amendment 25 (user) |
+| §24 | Points decide the winner of a game. At this time the game has one award: the first player to discard all their cards receives 1 point. Later amendments will add awards and balance them. | Amendment 26 (user) |
 
-## Table defaults (ruleset 24)
+## Table defaults (ruleset 25)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -58,6 +59,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D21 | One joker is in the deck at the start of each game, in addition to the cards set aside. The deck thus starts with 7 or 10 cards. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. If the deck holds too few cards, the player draws all that it holds. After a swap, Claude knows the hand of the user, because Claude held those cards. | §20 and §21 do not state these points. |
 | D22 | A player can make the payment of §22 only when the deck holds a card. If the deck holds 1 card, the opponent draws that card. A player can make the payment more than one time in a turn. | §22 does not state these points. |
 | D23 | The wall acts on each card that would enter the hand after the deal, from any source: a pick-up, a coin flip, a bottom card, a given card, a wheel result, a forced draw and a draw that the player selects. It does not act on a swap of hands. After the game with the wall, the count of losses starts again at 0. A game that ends as a draw does not change the count. The count started with game 25, which Claude lost. | §23 does not state these points. |
+| D24 | Each game starts with 0 points for each player. If the points are equal when the game ends, the player who discarded all their cards wins. A game that reaches 400 discards is a draw and gives no points. | §24 does not state these points. |
 | D20 | A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up under §7. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws. Cards go to the deck at the deal, under §7 and under §20. | §19 does not state these points. |
 | D19 | Under §18, the loser starts with 20 cards, the winner with 23, and 9 cards are set aside. §18 overrides the even division of §2 for that game. A draw keeps the hand sizes of the game before it. The browser of the user stores the name of the last loser. The first game under §18 counts the user as the loser, because the user lost game 18. | §18 does not state these points. |
 | D18 | A jack must match the top card before the player can discard it. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack on a jack is a rank match under §6, and the card is still given. A jack that is the last card of a player wins. A jack in a Jack-Queen-King flush is set aside, so it has no effect. | §17 does not state these points. |
@@ -69,7 +71,12 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 24
+## Known properties of ruleset 25
+
+- The winner of each game is the same as under ruleset 24, because the only award goes to the first player with no cards.
+- In 300 simulated games, no game was a draw and no game stopped. The median length was 52 discards. Claude won 172 games.
+
+## Known properties of ruleset 24 (superseded)
 
 - The wall helps the player who has it, because most incoming cards are a cost. In 300 simulated games, 41 games had a wall. The player with the wall won 14 of them, or 34%. The walls rejected 294 cards.
 - No game was a draw and no game stopped. The median length was 50 discards. Claude won 200 games. The count of cards stayed correct in each game.
@@ -274,6 +281,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T39 | The button for §22 shows on each turn of the user. It has a dashed outline and shows the gem count when the payment is not possible. A panel then states the cost, the cards that Claude takes and that the turn continues, and the user confirms there (version 0.23.2). Claude makes the payment when the user holds 4 cards or fewer and Claude holds 15 green gems or more. | Implementation choice for ruleset 22 |
 | T40 | Each flush that a player set aside shows as a small icon below that player: a crown on the suit symbol, and the number that is wild. The icon replaces the larger badge with three cards. | User request in chat, 2026-12-19 |
 | T41 | The wall shows as a brick strip with a 3-D tilt in front of the hand, with the label "Wall: rejects 1 card in 2". The strip flashes when it rejects a card, and the status line gives the count. A rejected card has no flight to the deck yet. The page keeps the count of losses in the browser. | Implementation choice for ruleset 24 |
+| T42 | Each player has a points display beside the gems. The result line and the status line give the points. On a phone, the wins tally shows as a trophy and a number, so that the header stays on one line. | Implementation choice for ruleset 25 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -306,6 +314,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 24 | 20 | Claude (first discard: user, 45 discards, 1 pick-up, 32 cards returned to the deck, 1 payment, 1 flush, 4 reversals, 4 bottom cards taken, 2 missed turns, 1 card given, 1 blind draw, joker played) | Joker bonus of §20: the joker spins a wheel of 8 results. The amendment of §3 for this game is in a separate row. | Not possible for the bonus (D21). | Adopted as §21 in version 0.22.0, ruleset 21, with input T38. Default D21 changed. |
 | 24 | 20 | Claude (same game) | Rule: on their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn. | None. The user accepted. | Adopted as §22 in version 0.23.0, ruleset 22, with default D22 and input T39. |
 | 25 | 23 | User (first discard: Claude, 61 discards, 0 pick-ups, 3 payments, 2 coin flips, 7 reversals, 5 bottom cards taken, 5 missed turns, 3 cards given, 2 blind draws, 2 forced draws, joker played, 1 wheel spin) | Rule: if a player loses three games in a row, during the next game a 3-D wall is erected in front of their hand. It has a 50% chance of rejecting any incoming card into the blind draw deck, which is reshuffled. The wall lasts for one game. | None. Claude did not object. | Adopted as §23 in version 0.25.0, ruleset 24, with default D23 and input T41. Received through the page (T6). |
+| 26 | 24 | User (first discard: user, 51 discards, 4 pick-ups, 37 cards returned to the deck, 3 payments, 1 reversal, 4 bottom cards taken, 2 missed turns, 2 cards given, no wall, joker not played) | Rule: we begin to switch over to a points-based victory system. The end condition remains the same, and the net effect is the same, because the value of being the first to exhaust cards is the only value awarded. We will expand on this and balance as we go. | None. Claude did not object. | Adopted as §24 in version 0.26.0, ruleset 25, with §1 changed, default D24 and input T42. Received through the page (T6). |
 
 ## Version history
 
@@ -350,3 +359,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.23.2 | 22 | 2026-12-19 | The button of §22 now reads "Give Claude 2 extra cards" with the cost below it. A panel states what the payment does before the user confirms. User request in chat. No rule change. |
 | 0.24.0 | 23 | 2026-12-19 | Correction of §20 by its author, the user: the joker is in the blind draw deck from the start of each game. Claude had read "discard deck" as the discard pile. The user first clarified that the count of 5 meant the draw deck, then selected the start of the game. Not an amendment under §3. |
 | 0.25.0 | 24 | 2026-12-19 | Amendment 25: the wall after 3 losses in a row (§23). New default D23. Wall display (T41). |
+| 0.26.0 | 25 | 2026-12-19 | Amendment 26: points decide the winner (§24, §1 changed). New default D24. Points display (T42). |

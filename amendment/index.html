@@ -116,6 +116,7 @@ button { font: inherit; color: inherit; }
 .wins { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; color: var(--brass); border: 1.5px solid rgba(227,183,88,.55); border-radius: 999px; padding: 1px 10px 1px 7px; font-size: 13px; }
 .wins svg { width: 13px; height: 13px; fill: var(--brass); flex: none; }
 .wins b { color: var(--text); }
+.wins.pts { color: var(--text); border-color: rgba(255,255,255,.4); padding: 1px 8px; }
 .turn-pill {
   border-radius: 999px;
   padding: 2px 12px;
@@ -472,11 +473,12 @@ dialog.log :focus-visible { outline-color: var(--red); }
   .head .btn { padding: 4px 9px; font-size: 12px; white-space: nowrap; }
   .table { padding: 14px 12px 12px; border-radius: 18px; gap: 6px; min-height: calc(100dvh - 54px); grid-template-rows: auto 1fr auto; }
   .seat { gap: 4px; }
-  .seat-label { font-size: 13px; gap: 2px 8px; }
+  .seat-label { font-size: 13px; gap: 2px 6px; }
   .seat-label .name { font-size: 17px; }
-  .turn-pill { font-size: 11px; padding: 1px 8px; }
+  .turn-pill { font-size: 10px; padding: 1px 6px; letter-spacing: 0; }
   .wins { font-size: 11px; padding: 0 7px 0 5px; gap: 3px; } .wins svg { width: 11px; height: 11px; }
-  .gems { gap: 8px; } .gems > span { gap: 4px; }
+  .wins:not(.pts) span[aria-hidden] { display: none; } .wins, .wins.pts { padding: 0; border: 0; gap: 2px; }
+  .gems { gap: 6px; } .gems > span { gap: 3px; }
   .fan { height: calc(var(--bw) * 1.42 + 8px); padding-top: 2px; }
   .pile { height: calc(var(--ch) * 1.3); }
   .pile-count { font-size: 12px; line-height: 1.3; margin-top: 2px; }
@@ -536,6 +538,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
         <span class="count" id="count-claude"></span>
         <span class="turn-pill" id="pill-claude"></span>
         <span class="gems" id="gems-claude"></span>
+        <span class="wins pts" id="pts-claude"></span>
         <span class="wins" id="wins-claude"></span>
       </div>
       <div class="fan" id="fan" aria-hidden="true"></div>
@@ -600,6 +603,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
         <span class="count" id="count-you"></span>
         <span class="turn-pill" id="pill-you"></span>
         <span class="gems" id="gems-you"></span>
+        <span class="wins pts" id="pts-you"></span>
         <span class="wins" id="wins-you"></span>
       </div>
       <div class="courts" id="courts-you" role="list" aria-label="Flushes that you set aside" hidden></div>
@@ -618,7 +622,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
     <h3>Rules</h3>
     <ol>
-      <li><b>§1</b><span>To win, discard all your cards.</span></li>
+      <li><b>§1</b><span>The game ends when a player discards all their cards. The player with more points then wins (§24).</span></li>
       <li><b>§2</b><span>To begin, set 6 cards aside face down. They form the blind draw deck and no player sees them. Divide the other 46 cards evenly, 23 to each player.</span></li>
       <li><b>§3</b><span>The winner may make one change: a new rule, a technical or design input, or a change to or removal of an existing rule.</span></li>
       <li><b>§4</b><span>The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands.</span></li>
@@ -641,6 +645,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§21</b><span>When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 5 green gems. Three results are neutral: the pile reverses, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck.</span></li>
       <li><b>§22</b><span>On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn.</span></li>
       <li><b>§23</b><span>If a player loses 3 games in a row, a wall stands in front of their hand in the next game. Each card that would enter that hand has 1 chance in 2 to be rejected. A rejected card goes to the blind draw deck, and the deck is shuffled. The wall lasts for one game.</span></li>
+      <li><b>§24</b><span>Points decide the winner of a game. At this time the game has one award: the first player to discard all their cards receives 1 point. Later amendments will add awards and balance them.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -663,6 +668,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
       <li><b>D19</b><span>The loser starts with 20 cards, the winner with 23, and 9 cards are set aside. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
+      <li><b>D24</b><span>Each game starts with 0 points for each player. If the points are equal when the game ends, the player who discarded all their cards wins. A game that reaches 400 discards is a draw and gives no points.</span></li>
       <li><b>D23</b><span>The wall acts on each card that would enter the hand after the deal, from any source. This includes a draw that the player selects. It does not act on a swap of hands. After the game with the wall, the count of losses starts again at 0. A game that ends as a draw does not change the count.</span></li>
       <li><b>D22</b><span>A player can make the payment of §22 only when the deck holds a card. If the deck holds 1 card, the opponent draws that card. A player can make the payment more than one time in a turn. The page asks you to confirm, because you cannot undo the payment.</span></li>
       <li><b>D21</b><span>One joker is in the deck at the start of each game, in addition to the cards set aside. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. After a swap, Claude knows your hand, because it held those cards.</span></li>
@@ -702,11 +708,12 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.25.0';
-const RULESET = 24;
+const VERSION = '0.26.0';
+const RULESET = 25;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const WALL_LOSSES = 3; // \u00a723
+const OUT_POINTS = 1; // \u00a724: the only award at this time
 const FORCE_COST = 10, FORCE_N = 2; // \u00a722
 const ASIDE = 6;
 const HANDICAP = 3;
@@ -919,6 +926,7 @@ function newGame() {
     draws: 0,
     jokerIn: true,
     wall, walled: 0,
+    points: { you: 0, claude: 0 },
     jokerPlayed: false,
     give: false,
     memSeed: Math.floor(Math.random() * 1e9),
@@ -1165,10 +1173,16 @@ function drawDeck(player) {
   render();
 }
 
-function finish(player, lead) {
+function finish(out, lead) {
+  // \u00a724: points decide the winner. The only award now is for the first player with no cards.
+  if (!state.points) state.points = { you: 0, claude: 0 };
+  if (!state.counted) state.points[out] += OUT_POINTS;
+  const pts = state.points;
+  const player = pts.you === pts.claude ? out : pts.you > pts.claude ? 'you' : 'claude';
   state.over = player;
   if (player === 'you') sfx.win(); else sfx.lose();
-  state.status = `${lead} ${player === 'you' ? 'You win and receive a blue gem.' : 'Claude wins and receives a blue gem.'}`;
+  const score = `Points: You ${pts.you}, Claude ${pts.claude}.`;
+  state.status = `${lead} ${out === 'you' ? 'You have no cards and receive' : 'Claude has no cards and receives'} ${OUT_POINTS} point. ${score} ${player === 'you' ? 'You win and receive a blue gem.' : 'Claude wins and receives a blue gem.'}`;
   if (!state.counted) {
     state.counted = true;
     const rec = store('amendment.record') || { you: 0, claude: 0 };
@@ -1731,6 +1745,9 @@ function renderRecord() {
     ? `Games won: You ${rec.you}, Claude ${rec.claude}`
     : 'No games completed';
   for (const p of ['you', 'claude']) {
+    const pt = (state && state.points && state.points[p]) || 0;
+    $('pts-' + p).innerHTML = `<b>${pt}</b> ${pt === 1 ? 'pt' : 'pts'}`;
+    $('pts-' + p).setAttribute('aria-label', `${pt} ${pt === 1 ? 'point' : 'points'} in this game`);
     const n = (rec && rec[p]) || 0;
     $('wins-' + p).innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1h8v2h3v2a3 3 0 0 1-3 3h-.4A4 4 0 0 1 9 9.9V12h2.5v2h-7v-2H7V9.9A4 4 0 0 1 4.400 8H4a3 3 0 0 1-3-3V3h3zm0 3.500H2.500V5A1.500 1.500 0 0 0 4 6.500zm8 0v2A1.500 1.500 0 0 0 13.500 5v-.500z"/></svg><b>${n}</b><span class="sr"> ${n === 1 ? 'game' : 'games'} won, all time</span><span aria-hidden="true">${n === 1 ? 'win' : 'wins'}</span>`;
   }
@@ -1759,7 +1776,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Forced draws: ${state.forces || 0}. Wall: ${state.wall ? PLAYER_NAME[state.wall] : 'none'}. Cards rejected: ${state.walled || 0}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. Points: You ${(state.points || {}).you || 0}, Claude ${(state.points || {}).claude || 0}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Forced draws: ${state.forces || 0}. Wall: ${state.wall ? PLAYER_NAME[state.wall] : 'none'}. Cards rejected: ${state.walled || 0}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
