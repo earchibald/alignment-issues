@@ -617,7 +617,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.17.0';
+const VERSION = '0.17.1';
 const RULESET = 16;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
@@ -833,6 +833,7 @@ function pickUp(player) {
   state.hands[player].sort((x, y) => x - y);
   state.pickups++;
   sfx.pickup(taken.length);
+  holdUntil = Math.max(holdUntil, Date.now() + flyCards(taken, player, boxOf('pile'), 0, true));
   if (gone) sfx.sweep();
   state.turn = player === 'you' ? 'claude' : 'you';
   const who = player === 'you' ? 'You pick up' : 'Claude has no match. Claude picks up';
@@ -881,13 +882,14 @@ function flipCoin(player) {
   render();
 }
 
-// The cards of a coin flip move from the pile to the player who takes them. Returns the time in ms.
-function flyCards(ids, target, fromBox) {
+// Cards move from one place to the player who takes them: coin flip, pick-up, 2 and jack. Returns the time in ms.
+const boxOf = who => $(who === 'you' ? 'hand' : who === 'claude' ? 'fan' : 'pile').getBoundingClientRect();
+function flyCards(ids, target, fromBox, start = 550, quiet = false) {
   if (reduced.matches || !fromBox.width || !document.body.animate) return 0;
   const toBox = $(target === 'you' ? 'hand' : 'fan').getBoundingClientRect();
   const sx = fromBox.left + fromBox.width / 2, sy = fromBox.top + fromBox.height / 2;
   const ty = toBox.top + toBox.height / 2 - sy;
-  const START = 550, STEP = 130, RUN = 700;
+  const START = start, STEP = 130, RUN = 700;
   ids.slice().reverse().forEach((id, i) => {
     const el = cardEl(id, 'div');
     el.className += ' fly';
@@ -904,7 +906,7 @@ function flyCards(ids, target, fromBox) {
       { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) rotate(0deg) scale(${target === 'you' ? 1 : 0.55})`, opacity: 0.15 },
     ], { duration: RUN, delay: START + i * STEP, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' });
     a.onfinish = a.oncancel = () => el.remove();
-    setTimeout(() => sfx.pickup(1), START + i * STEP);
+    if (!quiet) setTimeout(() => sfx.pickup(1), START + i * STEP);
   });
   return START + (ids.length - 1) * STEP + RUN;
 }
@@ -972,6 +974,7 @@ function claudeGift() {
 }
 function giveCard(id) {
   if (!state.give || state.over || !state.hands.you.includes(id)) return;
+  holdUntil = Math.max(holdUntil, Date.now() + flyCards([id], 'claude', boxOf('you'), 0, true));
   moveCard('you', 'claude', id);
   state.give = false;
   state.jacks++;
@@ -1016,6 +1019,7 @@ function discard(player, id) {
     if (other === 'you') state.youKnown.push(given);
     state.gifts++;
     sfx.pickup(1);
+    holdUntil = Math.max(holdUntil, Date.now() + flyCards([given], other, boxOf('pile'), 300, true));
     reversed = ` ${other === 'you' ? 'You take' : 'Claude takes'} the bottom card, the ${cardName(given)}.`;
   }
   if (id % 13 === 10 && hand.length) {
@@ -1027,6 +1031,7 @@ function discard(player, id) {
       moveCard('claude', 'you', g);
       state.jacks++;
       sfx.pickup(1);
+      holdUntil = Math.max(holdUntil, Date.now() + flyCards([g], 'you', boxOf('claude'), 300, true));
       reversed = ` Claude holds more cards and gives you the ${cardName(g)}.`;
     } else state.give = true;
   }
