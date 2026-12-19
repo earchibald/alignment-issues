@@ -626,7 +626,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
     <h3>Rules</h3>
     <ol>
       <li><b>§1</b><span>The game ends when a player discards all their cards. The player with more points then wins (§24).</span></li>
-      <li><b>§2</b><span>To begin, deal 15 cards to each player. The other 22 cards, two jokers and two thieves (§25) form the blind draw deck, face down, and no player sees them.</span></li>
+      <li><b>§2</b><span>To begin, shuffle the two jokers and the two thieves (§25) into the 52 cards. Deal 15 cards to each player. The other 26 cards form the blind draw deck, face down, and no player sees them.</span></li>
       <li><b>§3</b><span>The winner may make one change: a new rule, a technical or design input, or a change to or removal of an existing rule.</span></li>
       <li><b>§4</b><span>The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands.</span></li>
       <li><b>§5</b><span>A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck.</span></li>
@@ -644,12 +644,12 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§17</b><span>When a player discards a jack, the player with more cards gives one card of their choice to the other player.</span></li>
       <li><b>§18</b><span>The loser of a game starts the next game with 3 cards fewer. Those 3 cards go to the blind draw deck.</span></li>
       <li><b>§19</b><span>The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up.</span></li>
-      <li><b>§20</b><span>Two jokers are shuffled into the blind draw deck at the start of each game (§2). The winner of the first game in which a joker is played determines what the joker does. Claude won that game, game 24, and adopted the wheel that the user designed.</span></li>
+      <li><b>§20</b><span>Two jokers are in the game. They are shuffled in before the deal (§2). The winner of the first game in which a joker is played determines what the joker does. Claude won that game, game 24, and adopted the wheel that the user designed.</span></li>
       <li><b>§21</b><span>When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 3 points. Three results are neutral: each player receives 1 point, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck.</span></li>
       <li><b>§22</b><span>On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn.</span></li>
       <li><b>§23</b><span>If a player loses 3 games in a row, a wall stands in front of their hand in the next game. Each card that would enter that hand has 1 chance in 2 to be rejected. A rejected card goes to the blind draw deck, and the deck is shuffled. The wall lasts for one game.</span></li>
       <li><b>§24</b><span>Points decide the winner of a game. The first player to discard all their cards receives 10 points. A Jack-Queen-King flush gives 3 points. A coin flip gives 2 points to the player who flips on heads, and 1 point to the opponent on tails. A queen that reverses the pile, a 2 that moves the bottom card and a king that makes the opponent miss a turn each give 1 point. The wheel can also give points (§21).</span></li>
-      <li><b>§25</b><span>The blind draw deck holds one thief for each player, so two thieves. A thief matches any card, and any card can follow it. When a player discards a thief, that player takes up to 3 points from the opponent.</span></li>
+      <li><b>§25</b><span>The game has one thief for each player, so two thieves. They are shuffled in before the deal (§2). A thief matches any card, and any card can follow it. When a player discards a thief, that player takes up to 3 points from the opponent.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -670,7 +670,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D16</b><span>A 2 must match the top card first. The opponent takes the bottom card and the rest of the pile stays. If the pile holds only the 2, the opponent takes no card. A 2 that is the last card of a player wins.</span></li>
       <li><b>D17</b><span>A king must match the top card first. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match and gives one more turn, not two. A king gives no green gem.</span></li>
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
-      <li><b>D19</b><span>The loser starts with 12 cards and the winner with 15. The deck then holds 29 cards with the two jokers and the two thieves. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
+      <li><b>D19</b><span>The loser starts with 12 cards and the winner with 15. The deck then holds 29 cards. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
       <li><b>D27</b><span>If the opponent holds fewer than 3 points, the thief takes all of them. A thief that is the last card of a player takes its points first, and the player then receives the 10 points of the last card. A thief gives no extra turn.</span></li>
       <li><b>D24</b><span>Each game starts with 0 points for each player. The player with no cards can lose the game, if the opponent has more points. If the points are equal when the game ends, the player who discarded all their cards wins. A card gives its points only when its effect occurs. The values are a first balance and can change. A game that reaches 400 discards is a draw and gives no points.</span></li>
@@ -714,8 +714,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.29.0';
-const RULESET = 28;
+const VERSION = '0.30.0';
+const RULESET = 29;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const WALL_LOSSES = 3; // \u00a723
@@ -900,7 +900,7 @@ function renderGems() {
 
 /* ---------- Game logic ---------- */
 function newGame() {
-  const deck = Array.from({ length: 52 }, (_, i) => i);
+  const deck = Array.from({ length: THIEF + PLAYERS }, (_, i) => i); // \u00a72: 52 cards, two jokers and one thief for each player
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -911,7 +911,7 @@ function newGame() {
   const stored = store('amendment.loser');
   const short = stored === 'none' ? null : stored === 'claude' ? 'claude' : 'you';
   const size = { you: short === 'you' ? DEAL - HANDICAP : DEAL, claude: short === 'claude' ? DEAL - HANDICAP : DEAL };
-  const cut = 52 - size.you - size.claude;
+  const cut = deck.length - size.you - size.claude;
   const streak = store('amendment.streak');
   const wall = streak && streak.n >= WALL_LOSSES ? streak.who : null;
   const wallNote = wall === 'you' ? `You lost ${WALL_LOSSES} games in a row, so a wall stands in front of your hand in this game. ` : wall === 'claude' ? `Claude lost ${WALL_LOSSES} games in a row, so a wall stands in front of its hand in this game. ` : '';
@@ -919,7 +919,7 @@ function newGame() {
   state = {
     v: 2,
     rs: RULESET,
-    aside: (() => { const a = deck.slice(0, cut); for (const j of [JOKER, JOKER2, ...Array.from({ length: PLAYERS }, (_, i) => THIEF + i)]) a.splice(Math.floor(Math.random() * (a.length + 1)), 0, j); return a; })(), // \u00a720: two jokers start in the draw deck
+    aside: deck.slice(0, cut),
     hands: { you: sort(deck.slice(cut, cut + size.you)), claude: sort(deck.slice(cut + size.you)) },
     short: short,
     easy: short === 'you', // T34: after a Claude win, Claude plays with less skill

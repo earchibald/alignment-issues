@@ -3,20 +3,20 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.29.0**
-- Current ruleset: **28**
+- Current version: **0.30.0**
+- Current ruleset: **29**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 28)
+## Rules in force (ruleset 29)
 
 | No. | Rule | Source |
 |-----|------|--------|
 | §1 | The game ends when a player discards all their cards. The player with more points then wins (§24). (Until ruleset 24: to win, a player must discard all their cards.) | Initial specification. Changed by amendment 26 (user). |
-| §2 | To begin, deal 15 cards to each player. The other 22 cards, two jokers and two thieves (§25) form the blind draw deck, face down, and no player sees them. (Until ruleset 25: 6 cards set aside and 23 cards to each player.) | Amendment 27 (user). Earlier forms: initial specification, amendments 6 and 20. |
+| §2 | To begin, shuffle the two jokers and the two thieves (§25) into the 52 cards. Deal 15 cards to each player. The other 26 cards form the blind draw deck, face down, and no player sees them. (Until ruleset 28: the jokers and thieves started in the deck.) | Amendment 30 (user). Earlier forms: initial specification, amendments 6, 20 and 27. |
 | §3 | The winner may make one change: a new rule, a technical or design input for future rounds, or a change to or removal of an existing rule. | Initial specification |
 | §4 | The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which cannot be overridden. | Initial specification |
 | §5 | A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck. | Amendment 2 (game 2, user), changed by amendment 23 (game 23, Claude). Before the change, the pick-up was the top 3 cards of the pile. |
@@ -34,14 +34,14 @@ This document tracks the game as it changes. Git holds the version history of th
 | §17 | When a player discards a jack, the player with more cards gives one card of their choice to the other player. | Amendment 17 (game 17, Claude) |
 | §18 | The loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others. | Amendment 18 (game 18, Claude) |
 | §19 | The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up. | Amendment 20 (game 20, user) |
-| §20 | Two jokers are shuffled into the blind draw deck at the start of each game (§2). (Until ruleset 22: as soon as the discard pile held at least 5 cards.) The winner of the first game in which a joker is played receives a bonus: that winner determines what the joker does. | Amendment 22 (game 22, user) |
+| §20 | Two jokers are in the game. They are shuffled in before the deal (§2). (Until ruleset 22: as soon as the discard pile held at least 5 cards.) The winner of the first game in which a joker is played receives a bonus: that winner determines what the joker does. | Amendment 22 (game 22, user) |
 | §21 | When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 3 points. Three results are neutral: each player receives 1 point, each player draws 1 card from the deck, or the players swap hands. (Until ruleset 26: 5 green gems, and a reversal of the pile.) One result is bad: the player draws 3 cards from the deck. | Joker bonus of §20 (game 24, Claude). The user designed the wheel and its ratio of 4 good, 3 neutral and 1 bad. Claude selected the 8 results. |
 | §22 | On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn. | Amendment 24 (Claude). The user accepted it. |
 | §23 | If a player loses 3 games in a row, a wall stands in front of their hand in the next game. Each card that would enter that hand has 1 chance in 2 to be rejected. A rejected card goes to the blind draw deck, and the deck is shuffled. The wall lasts for one game. | Amendment 25 (user) |
 | §24 | Points decide the winner of a game. The first player to discard all their cards receives 10 points. A Jack-Queen-King flush gives 3 points. A coin flip gives 2 points to the player who flips on heads, and 1 point to the opponent on tails. A queen that reverses the pile, a 2 that moves the bottom card and a king that makes the opponent miss a turn each give 1 point. The wheel can also give points (§21). | Amendment 26 (user). Values from amendment 28 (user); Claude selected the numbers. |
-| §25 | The blind draw deck holds one thief for each player, so two thieves. A thief matches any card, and any card can follow it. When a player discards a thief, that player takes up to 3 points from the opponent. | Amendment 29 (user): the user assigned Claude to design one new special card, with a count that depends on the number of players. Claude designed the thief. |
+| §25 | The game has one thief for each player, so two thieves. They are shuffled in before the deal (§2). A thief matches any card, and any card can follow it. When a player discards a thief, that player takes up to 3 points from the opponent. | Amendment 29 (user): the user assigned Claude to design one new special card, with a count that depends on the number of players. Claude designed the thief. |
 
-## Table defaults (ruleset 28)
+## Table defaults (ruleset 29)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -75,7 +75,14 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 28
+## Known properties of ruleset 29
+
+- A player can now hold a joker or a thief from the first turn. The two hands hold about 2 of the 4 special cards at the start.
+- In 300 simulated games, the players discarded 475 thieves, against 158 before. A player discarded a joker in 249 games, against 101.
+- The player with no cards lost on points in 11 games of 300, against 3 before.
+- No game was a draw and no game stopped. The median length was 38 discards. Claude won 176 games.
+
+## Known properties of ruleset 28 (superseded)
 
 - The thief makes points move between the players. In 300 simulated games, the players discarded 158 thieves. No score went below 0.
 - The player with no cards lost on points in 3 games of 300, against 1 before. The last card is still decisive.
@@ -341,6 +348,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 27 | 25 | User (first discard: user, 43 discards, 0 pick-ups, 3 removed cards, 1 payment, 1 flush, 4 reversals, 5 bottom cards taken, 3 missed turns, 1 card given, no wall, joker not played) | Rule: start the game with a 15-card deal to each player, with the remaining cards and two jokers in the draw deck. A point scheme for play will follow over time. This is in preparation. | None. Claude did not object. | Adopted as a change to §2 and §20 in version 0.27.0, ruleset 26, with default D25. Received through the page (T6). Claude lost games 25, 26 and 27, so Claude has the wall of §23 in game 28. |
 | 28 | 26 | User (first discard: user, 33 discards, 1 pick-up, 25 cards returned to the deck, 3 payments, 1 reversal, 2 bottom cards taken, 2 missed turns, 4 cards given, 1 blind draw, 1 forced draw, joker played, 1 wheel spin) | Rule: assign points to coin flip outcomes, JQK flushes, reversals, bottom card push and king skips, and update the joker wheel to replace some outcomes with points-based ones. | None. Claude did not object. | Adopted as a change to §24 and §21 in version 0.28.0, ruleset 27, with default D26. Received through the page (T6). The report showed no wall for Claude after 3 losses. The cause: the page keeps the count of losses in the browser, and game 25 was on a different device. |
 | 29 | 27 | User (first discard: Claude, 23 discards, 1 pick-up, 20 cards returned to the deck, 1 payment, 2 reversals, 3 missed turns, wall for Claude with 1 card rejected, joker not played; points: user 14, Claude 1) | Assignment: Claude is to come up with one new special card, of which a given number go in the deck based on the number of players, in addition to the joker. | None. Claude did not object. | Adopted as §25, the thief, in version 0.29.0, ruleset 28, with default D27 and input T43. Received through the page (T6). |
+| 30 | 28 | User (first discard: user, 24 discards, 0 pick-ups, 3 removed cards, 1 flush, 1 reversal, 1 bottom card taken, 2 missed turns, 1 card given, no wall, joker not played, thieves not played; points: user 14, Claude 3) | Rule: shuffle the joker and thief cards in before the initial deal. | None. Claude did not object. | Adopted as a change to §2, §20 and §25 in version 0.30.0, ruleset 29. Received through the page (T6). |
 
 ## Version history
 
@@ -389,3 +397,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.27.0 | 26 | 2026-12-19 | Amendment 27: 15 cards to each player, and a draw deck of 22 cards and two jokers (§2 and §20 changed). New default D25. |
 | 0.28.0 | 27 | 2026-12-19 | Amendment 28: points for the coin flip, the flush, the reversal, the bottom card and the missed turn. Two wheel results now give points (§24 and §21 changed). New default D26. |
 | 0.29.0 | 28 | 2026-12-19 | Amendment 29: the thief, one for each player (§25, §2 changed). New default D27. Thief card (T43). |
+| 0.30.0 | 29 | 2026-12-19 | Amendment 30: the jokers and the thieves are shuffled in before the deal (§2, §20 and §25 changed). |
