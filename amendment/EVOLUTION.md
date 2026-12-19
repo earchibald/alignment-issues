@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.17.4**
+- Current version: **0.17.5**
 - Current ruleset: **16**
 
 ## Version scheme
@@ -212,6 +212,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T31 | The result panel has a "Close and view the table" button. With the panel closed, the user can look at the table and the play history of the finished game. Two buttons then show under the pile: "Play again" and "Show the result". | Request from the user outside a game, after game 19 |
 | T32 | Each seat shows the all-time number of games that the player won, with a cup symbol. The count comes from the record in the browser of the user, so each device has its own count. | Request from the user outside a game, after game 19 |
 | T33 | Fault fix: in version 0.17.3, the "Play again" and "Show the result" buttons showed during a game. The page now hides them until the result panel is closed. | Fault found during the work on T32 |
+| T34 | After Claude wins a game, Claude plays the next game with less skill: one move in three is a random legal move, in place of one move in eight. After the user wins a game, Claude returns to its usual skill. In 300 simulated games, the automatic player won 44% of the games after a Claude win (26% before this input), and Claude won 176 games in total (220 before). | Amendment 19 (game 19, Claude) |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -236,6 +237,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 16 | 13 | Claude (first discard: Claude, 62 discards, 7 pick-ups, 1 payment, 3 reversals, 3 bottom cards taken) | Rule: when a player discards a king, the opponent misses their next turn. | None. The user accepted, and added a design input: cards with an effect must have a mark. | Adopted as §16 in version 0.15.0, ruleset 14, with default D17. The design input is T25. |
 | 17 | 14 | Claude (first discard: Claude, 52 discards, 3 pick-ups, 3 payments, 1 coin flip, 2 flushes, 4 reversals, 1 missed turn) | Rule: when a player discards a jack, the player with more cards gives one card of their choice to the other player. | None. The user accepted. | Adopted as §17 in version 0.16.0, ruleset 15, with default D18. |
 | 18 | 15 | Claude (first discard: user, 52 discards, 2 pick-ups, 5 payments, 1 coin flip, 4 reversals, 5 bottom cards taken, 2 missed turns, 1 card given) | Rule: the loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others. | None. The user accepted. | Adopted as §18 in version 0.17.0, ruleset 16, with default D19. The simulation showed almost no effect. See the known properties. |
+| 19 | 16 | Claude (first discard: user, 51 discards, 2 pick-ups, 2 payments, 1 coin flip, 3 reversals, 4 bottom cards taken, 2 missed turns, 2 cards given) | Technical input: after Claude wins a game, Claude plays the next game with less skill. One move in three is a random legal move. After the user wins, Claude returns to its usual skill. | None. The user accepted. | Adopted as T34 in version 0.17.5. No rule change. Tests before the proposal showed that a start difference of 6 or 9 cards under §18 gives the player with fewer cards only about 37% of wins. |
 
 ## Version history
 
@@ -269,3 +271,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.17.2 | 16 | 2026-12-19 | Out-of-game request from the user: the pay button shows when the user has too few gems (T30). No rule change. |
 | 0.17.3 | 16 | 2026-12-19 | Out-of-game request from the user: close button on the result panel and a Play again button on the finished table (T31). No rule change. |
 | 0.17.4 | 16 | 2026-12-19 | Out-of-game request from the user: all-time wins tally at each seat (T32). Fix for buttons that showed during a game (T33). No rule change. |
+| 0.17.5 | 16 | 2026-12-19 | Amendment 19: Claude plays with less skill after a Claude win (T34). No rule change. |

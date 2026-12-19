@@ -597,7 +597,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
     </ol>
-    <p class="note">The defaults fill gaps in the rules. They are not rules, and a winner can replace them. Claude plays from public information only, and it does not count cards. It has a rough memory of the cards that were shown.</p>
+    <p class="note">The defaults fill gaps in the rules. They are not rules, and a winner can replace them. Claude plays from public information only, and it does not count cards. It has a rough memory of the cards that were shown. After Claude wins a game, it plays the next game with less skill: one move in three is a random legal move.</p>
 
     <h3>Card marks and controls</h3>
     <dl>
@@ -628,7 +628,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.17.4';
+const VERSION = '0.17.5';
 const RULESET = 16;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
@@ -786,6 +786,7 @@ function newGame() {
     aside: deck.slice(0, cut),
     hands: { you: sort(deck.slice(cut, cut + size.you)), claude: sort(deck.slice(cut + size.you)) },
     short: short,
+    easy: short === 'you', // T34: after a Claude win, Claude plays with less skill
     gone: [],
     youKnown: [],
     pile: [],
@@ -1111,7 +1112,7 @@ function scheduleClaude() {
     // Claude plays like a person who does not count cards. It knows its own hand, the top
     // and bottom cards and the last few discards. It remembers only some of the older cards
     // and some of the cards you picked up. One move in eight is a plain guess.
-    if (Math.random() < 0.125) { discard('claude', legal[Math.floor(Math.random() * legal.length)]); return; }
+    if (Math.random() < (state.easy ? 1 / 3 : 0.125)) { discard('claude', legal[Math.floor(Math.random() * legal.length)]); return; }
     const recalls = (c, p) => (Math.imul(c + 1, 2654435761) + state.memSeed >>> 0) % 1000 < p * 1000;
     const pileIds = state.pile.map(c => c.id);
     const recent = pileIds.slice(-5).concat(pileIds.slice(0, 1));
@@ -1675,7 +1676,7 @@ function start(saved) {
   setFour(store('amendment.four') === true);
   loadGems();
   const ok = saved && saved.v === 2 && saved.rs === RULESET && saved.hands && Array.isArray(saved.hands.you) && Array.isArray(saved.pile);
-  if (ok) { state = saved; if (!state.flushLog) state.flushLog = []; } else newGame();
+  if (ok) { state = saved; if (!state.flushLog) state.flushLog = []; if (state.easy === undefined) state.easy = state.short === 'you'; } else newGame();
   render();
 }
 if (window.claude && window.claude.use) {
