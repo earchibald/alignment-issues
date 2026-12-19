@@ -290,6 +290,9 @@ button { font: inherit; color: inherit; }
 .fx .f-wild { background: var(--brass); color: var(--ink); }
 .fx .f-reverse { background: #1b5aa3; }
 .fx .f-give { background: #1c7439; }
+.fx .f-thief { background: #1f2a44; border-radius: 3px; }
+.card.s-t { color: #1f2a44; background: linear-gradient(155deg, #fffdf6, #e6eaf3 55%, #c9d2e6); }
+.card.s-t .idx b { font-size: .62em; letter-spacing: .02em; }
 .fx .f-joker { background: #6a3d9a; border-radius: 3px; transform: rotate(45deg); }
 .fx .f-pass { background: #6a3d9a; border-radius: 50% 50% 3px 3px; }
 .fx .f-skip { background: #8a1620; border-radius: 3px; }
@@ -623,7 +626,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
     <h3>Rules</h3>
     <ol>
       <li><b>§1</b><span>The game ends when a player discards all their cards. The player with more points then wins (§24).</span></li>
-      <li><b>§2</b><span>To begin, deal 15 cards to each player. The other 22 cards and two jokers form the blind draw deck, face down, and no player sees them.</span></li>
+      <li><b>§2</b><span>To begin, deal 15 cards to each player. The other 22 cards, two jokers and two thieves (§25) form the blind draw deck, face down, and no player sees them.</span></li>
       <li><b>§3</b><span>The winner may make one change: a new rule, a technical or design input, or a change to or removal of an existing rule.</span></li>
       <li><b>§4</b><span>The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands.</span></li>
       <li><b>§5</b><span>A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck.</span></li>
@@ -646,6 +649,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§22</b><span>On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn.</span></li>
       <li><b>§23</b><span>If a player loses 3 games in a row, a wall stands in front of their hand in the next game. Each card that would enter that hand has 1 chance in 2 to be rejected. A rejected card goes to the blind draw deck, and the deck is shuffled. The wall lasts for one game.</span></li>
       <li><b>§24</b><span>Points decide the winner of a game. The first player to discard all their cards receives 10 points. A Jack-Queen-King flush gives 3 points. A coin flip gives 2 points to the player who flips on heads, and 1 point to the opponent on tails. A queen that reverses the pile, a 2 that moves the bottom card and a king that makes the opponent miss a turn each give 1 point. The wheel can also give points (§21).</span></li>
+      <li><b>§25</b><span>The blind draw deck holds one thief for each player, so two thieves. A thief matches any card, and any card can follow it. When a player discards a thief, that player takes up to 3 points from the opponent.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -666,8 +670,9 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D16</b><span>A 2 must match the top card first. The opponent takes the bottom card and the rest of the pile stays. If the pile holds only the 2, the opponent takes no card. A 2 that is the last card of a player wins.</span></li>
       <li><b>D17</b><span>A king must match the top card first. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match and gives one more turn, not two. A king gives no green gem.</span></li>
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
-      <li><b>D19</b><span>The loser starts with 12 cards and the winner with 15. The deck then holds 27 cards with the two jokers. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
+      <li><b>D19</b><span>The loser starts with 12 cards and the winner with 15. The deck then holds 29 cards with the two jokers and the two thieves. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
+      <li><b>D27</b><span>If the opponent holds fewer than 3 points, the thief takes all of them. A thief that is the last card of a player takes its points first, and the player then receives the 10 points of the last card. A thief gives no extra turn.</span></li>
       <li><b>D24</b><span>Each game starts with 0 points for each player. The player with no cards can lose the game, if the opponent has more points. If the points are equal when the game ends, the player who discarded all their cards wins. A card gives its points only when its effect occurs. The values are a first balance and can change. A game that reaches 400 discards is a draw and gives no points.</span></li>
       <li><b>D23</b><span>The wall acts on each card that would enter the hand after the deal, from any source. This includes a draw that the player selects. It does not act on a swap of hands. After the game with the wall, the count of losses starts again at 0. A game that ends as a draw does not change the count.</span></li>
       <li><b>D22</b><span>A player can make the payment of §22 only when the deck holds a card. If the deck holds 1 card, the opponent draws that card. A player can make the payment more than one time in a turn. The page asks you to confirm, because you cannot undo the payment.</span></li>
@@ -685,6 +690,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <dt><span class="fx" aria-hidden="true"><i class="f-wild">★</i></span> Wild</dt><dd>An ace, or a number that a flush made wild. It matches any card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-reverse">⇅</i></span> Queen</dt><dd>A queen reverses the pile. The small card at the left of the pile shows the bottom card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-give">↓</i></span> 2</dt><dd>A 2 gives the bottom card of the pile to the opponent.</dd>
+      <dt><span class="fx" aria-hidden="true"><i class="f-thief">☾︎</i></span> Thief</dt><dd>The thief matches any card and takes up to 3 points from the opponent (§25).</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-joker">↻</i></span> Joker</dt><dd>The joker matches any card and spins the wheel of §21. Green results are good for the player of the joker, blue results are neutral, and the red result is bad.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-pass">⇄</i></span> Jack</dt><dd>The player with more cards gives one card to the other player. When you give, a dashed line shows around your hand. Select the card to give.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-skip">×</i></span> King</dt><dd>A king makes the opponent miss a turn.</dd>
@@ -708,8 +714,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.28.0';
-const RULESET = 27;
+const VERSION = '0.29.0';
+const RULESET = 28;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const WALL_LOSSES = 3; // \u00a723
@@ -732,14 +738,18 @@ const SUITS = [
   { key: 'c', name: 'clubs', glyph: '\u2663\uFE0E' },
   { key: 'd', name: 'diamonds', glyph: '\u2666\uFE0E' },
   { key: 'j', name: 'joker', glyph: '\u2726' },
+  { key: 't', name: 'thief', glyph: '\u263E\uFE0E' },
 ];
 const JOKER = 52, JOKER2 = 53, DEAL = 15; // \u00a720, \u00a72
-const isJoker = id => id >= JOKER;
+const THIEF = 54, PLAYERS = 2, THIEF_PTS = 3; // \u00a725: one thief for each player
+const isJoker = id => id === JOKER || id === JOKER2;
+const isThief = id => id >= THIEF;
+const isSpecial = id => id >= JOKER;
 const JOKER_OPEN = false; // \u00a721: the joker spins a wheel (bonus of game 24)
-const rk = id => (isJoker(id) ? 13 : id % 13);
-const st = id => (isJoker(id) ? 4 : Math.floor(id / 13));
-const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'JK'];
-const RANK_NAMES = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King', 'Joker'];
+const rk = id => (isThief(id) ? 14 : isJoker(id) ? 13 : id % 13);
+const st = id => (isThief(id) ? 5 : isJoker(id) ? 4 : Math.floor(id / 13));
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'JK', 'TH'];
+const RANK_NAMES = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King', 'Joker', 'Thief'];
 const PLAYER_NAME = { you: 'You', claude: 'Claude' };
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -768,7 +778,7 @@ let flushAsk = null;
 let flushRank = null;
 
 const suitOf = id => SUITS[st(id)];
-const cardName = id => (isJoker(id) ? 'Joker' : `${RANK_NAMES[rk(id)]} of ${suitOf(id).name}`);
+const cardName = id => (isThief(id) ? 'Thief' : isJoker(id) ? 'Joker' : `${RANK_NAMES[rk(id)]} of ${suitOf(id).name}`);
 
 function store(key, value) {
   try {
@@ -909,7 +919,7 @@ function newGame() {
   state = {
     v: 2,
     rs: RULESET,
-    aside: (() => { const a = deck.slice(0, cut); for (const j of [JOKER, JOKER2]) a.splice(Math.floor(Math.random() * (a.length + 1)), 0, j); return a; })(), // \u00a720: two jokers start in the draw deck
+    aside: (() => { const a = deck.slice(0, cut); for (const j of [JOKER, JOKER2, ...Array.from({ length: PLAYERS }, (_, i) => THIEF + i)]) a.splice(Math.floor(Math.random() * (a.length + 1)), 0, j); return a; })(), // \u00a720: two jokers start in the draw deck
     hands: { you: sort(deck.slice(cut, cut + size.you)), claude: sort(deck.slice(cut + size.you)) },
     short: short,
     easy: short === 'you', // T34: after a Claude win, Claude plays with less skill
@@ -956,10 +966,10 @@ function newGame() {
 }
 
 const topCard = () => state.pile.length ? state.pile[state.pile.length - 1].id : null;
-const matches = (a, b) => !isJoker(a) && !isJoker(b) && (st(a) === st(b) || rk(a) === rk(b));
+const matches = (a, b) => !isSpecial(a) && !isSpecial(b) && (st(a) === st(b) || rk(a) === rk(b));
 const isWild = id => rk(id) === 0 || state.wild.includes(rk(id)); // aces (\u00a78) and chosen numbers (\u00a713)
 const flushSuits = player => [0, 1, 2, 3].filter(su => [10, 11, 12].every(r => state.hands[player].includes(su * 13 + r)));
-const isLegal = id => { const t = topCard(); return t === null || isJoker(id) || isJoker(t) || isWild(id) || matches(id, t); };
+const isLegal = id => { const t = topCard(); return t === null || isSpecial(id) || isSpecial(t) || isWild(id) || matches(id, t); };
 const legalMoves = player => state.hands[player].filter(isLegal);
 function turnLine() {
   if (state.turn === 'claude') return 'It is Claude\u2019s turn.';
@@ -1322,6 +1332,16 @@ function discard(player, id) {
   }
   let jokerNote = '';
   let wheelSkip = false;
+  if (isThief(id)) {
+    // \u00a725: the thief takes up to 3 points from the opponent.
+    const other = player === 'you' ? 'claude' : 'you';
+    const n = Math.min(THIEF_PTS, state.points[other]);
+    state.points[other] -= n; state.points[player] += n;
+    state.thefts = (state.thefts || 0) + 1;
+    sfx.pay();
+    jokerNote = n ? ` The thief takes ${n} ${n === 1 ? 'point' : 'points'} from ${other === 'you' ? 'you' : 'Claude'}.` : ` ${other === 'you' ? 'You have' : 'Claude has'} no points, so the thief takes nothing.`;
+    if (hand.length) jokerNote += ' Any card can follow the thief.';
+  }
   if (isJoker(id)) {
     state.jokerPlayed = true;
     if (hand.length) {
@@ -1340,7 +1360,7 @@ function discard(player, id) {
     state.give = false;
     state.status = `${who} the ${cardName(id)}. The game reaches ${DRAW_AT} discards and ends as a draw.`;
   } else {
-    const extra = prev !== null && rk(prev) === rk(id);
+    const extra = prev !== null && rk(prev) === rk(id) && !isThief(id);
     const skip = !extra && (rk(id) === 12 || wheelSkip); // \u00a716 and the wheel: the opponent misses a turn
     if (!extra && !skip) state.turn = player === 'you' ? 'claude' : 'you';
     let next = turnLine();
@@ -1420,6 +1440,7 @@ function scheduleClaude() {
       let score;
       if (state.hands.claude.length === 1) score = -1000;
       else if (top !== null && rk(top) === rk(id)) score = own ? -100 - own : 100; // rank match: extra turn, or a forced pick-up
+      else if (isThief(id)) score = state.points.you > 0 || state.hands.claude.length <= 2 ? -75 : 40; // Claude keeps the thief until you have points
       else if (isJoker(id)) score = -70; // the wheel is good for the player in 4 cases of 8, bad in 1
       else if (rk(id) === 10 && state.hands.claude.length - 1 !== state.hands.you.length) score = state.hands.claude.length - 1 > state.hands.you.length ? -40 - own : 40; // jack: Claude gives a card, or takes one
       else if (rk(id) === 12) score = own ? -60 - own : 60; // king: Claude plays again, or must pick up
@@ -1447,6 +1468,7 @@ const FX = {
   wild: { key: 'wild', glyph: '\u2605', word: 'wild', say: 'wild' },
   reverse: { key: 'reverse', glyph: '\u21C5', word: 'reverse', say: 'reverses the pile' },
   give: { key: 'give', glyph: '\u2193', word: 'give', say: 'gives the bottom card to the opponent' },
+  thief: { key: 'thief', glyph: '\u263E\uFE0E', word: 'steal', say: 'matches any card and takes up to 3 points from the opponent' },
   joker: { key: 'joker', glyph: '\u21BB', word: 'wheel', say: 'matches any card and spins the wheel' },
   pass: { key: 'pass', glyph: '\u21C4', word: 'pass', say: 'the player with more cards gives one card' },
   skip: { key: 'skip', glyph: '\u00D7', word: 'skip', say: 'the opponent misses a turn' },
@@ -1457,6 +1479,7 @@ function effectsOf(id) {
   if (r === 11) out.push(FX.reverse);
   if (r === 1) out.push(FX.give);
   if (isJoker(id)) out.push(FX.joker);
+  if (isThief(id)) out.push(FX.thief);
   if (r === 10) out.push(FX.pass);
   if (r === 12) out.push(FX.skip);
   return out;
@@ -1789,7 +1812,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. Points: You ${(state.points || {}).you || 0}, Claude ${(state.points || {}).claude || 0}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Forced draws: ${state.forces || 0}. Wall: ${state.wall ? PLAYER_NAME[state.wall] : 'none'}. Cards rejected: ${state.walled || 0}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. Points: You ${(state.points || {}).you || 0}, Claude ${(state.points || {}).claude || 0}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Forced draws: ${state.forces || 0}. Wall: ${state.wall ? PLAYER_NAME[state.wall] : 'none'}. Cards rejected: ${state.walled || 0}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Thieves played: ${state.thefts || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
