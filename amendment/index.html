@@ -247,6 +247,14 @@ button { font: inherit; color: inherit; }
 @keyframes crown { 0%, 24% { transform: translateY(-80px) scale(.3); opacity: 0; } 40%, 100% { transform: none; opacity: 1; } }
 @keyframes words { 0%, 30% { opacity: 0; transform: translateY(12px); } 44%, 100% { opacity: 1; transform: none; } }
 @keyframes spark { from { transform: rotate(var(--a)) translateX(0) rotate(45deg); opacity: 1; } to { transform: rotate(var(--a)) translateX(var(--d)) rotate(45deg) scale(.2); opacity: 0; } }
+.pile-wrap { position: relative; width: max-content; max-width: 100%; margin-inline: auto; }
+.bottom-card { --cw: 34px; --ch: 48px; position: absolute; left: calc(var(--cw) * -1 - 4px); bottom: 6px; display: grid; justify-items: center; gap: 3px; font-size: 11px; color: var(--muted); line-height: 1.1; text-align: center; z-index: 1; }
+.bottom-card .card { transform: rotate(-6deg); box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.45); }
+.bottom-card .card .idx.br, .bottom-card .card .pip { display: none; }
+.bottom-card .card .idx { left: 14%; top: 8%; font-size: 14px; }
+.bottom-card .card.wild::after { display: none; }
+.pile.flip { animation: pileFlip .7s ease; }
+@keyframes pileFlip { 0% { transform: none; } 50% { transform: rotateX(90deg) scale(1.1); } 100% { transform: none; } }
 .pickup-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0 0; text-align: center; min-height: 40px; }
 .status {
   margin: 10px auto 0; max-width: 46ch; text-align: center; min-height: 2.9em;
@@ -370,6 +378,7 @@ kbd {
   .hand .card { transition: none; }
   .gems b.bump { animation: none; }
   .coin.spin { animation: none; }
+  .pile.flip { animation: none; }
   .court.new { animation: none; }
   .flush-show .big .card, .flush-show .crown, .flush-show .words, .flush-show .big .card::before { animation: none; }
   .flush-show .big .card:nth-child(1) { transform: rotate(-12deg) translateY(8%); }
@@ -383,7 +392,7 @@ kbd {
 <div class="page" id="page">
   <header class="head">
     <h1>Amend<em>ment</em></h1>
-    <span class="meta">Version 0.12.0 · Ruleset 11 · <span id="record">No games completed</span></span>
+    <span class="meta">Version 0.13.0 · Ruleset 12 · <span id="record">No games completed</span></span>
     <div class="actions">
       <button class="btn" id="btn-sound" type="button" aria-pressed="true">Sound</button>
       <button class="btn" id="btn-four" type="button" aria-pressed="false">Four-colour suits</button>
@@ -410,7 +419,7 @@ kbd {
         <button class="btn small" id="btn-flip" type="button" aria-expanded="false" aria-controls="flip-confirm" hidden>Coin flip<span>costs 1 blue gem</span></button>
       </div>
       <div>
-        <div class="pile" id="pile"></div>
+        <div class="pile-wrap"><div class="bottom-card" id="bottom-card" aria-hidden="true" hidden></div><div class="pile" id="pile"></div></div>
                 <div class="pile-count" id="pile-count"></div>
         <p class="status" id="status" aria-hidden="true"></p>
         <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button></p>
@@ -456,7 +465,7 @@ kbd {
 
   <aside class="statute" id="statute" aria-label="Rules in force">
     <h2>Rules in force</h2>
-    <p class="sub">Ruleset 11. The winner of each game may amend this page.</p>
+    <p class="sub">Ruleset 12. The winner of each game may amend this page.</p>
 
     <h3>Rules</h3>
     <ol>
@@ -473,6 +482,7 @@ kbd {
       <li><b>§11</b><span>A player can spend one blue gem to flip a coin. On heads, the opponent takes the top 5 cards of the pile. On tails, the player who spent the gem takes the top 2 cards. If the pile holds fewer cards, the player takes all of them.</span></li>
       <li><b>§12</b><span>The loser of a game receives 3 green gems.</span></li>
       <li><b>§13</b><span>A Jack-Queen-King flush is three cards: the jack, the queen and the king of one suit, all in one hand. On their turn, the player can set the three cards aside in place of a discard. The player then chooses one number from 2 to 10, and the cards of that number are also wild.</span></li>
+      <li><b>§14</b><span>When a player discards a queen, the discard pile reverses. The bottom card becomes the top card, and the next discard must match it.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -489,16 +499,18 @@ kbd {
       <li><b>D10</b><span>A game that reaches 400 discards ends as a draw. A draw gives no amendment.</span></li>
       <li><b>D11</b><span>The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match.</span></li>
       <li><b>D12</b><span>The gem count started at zero with ruleset 7. This browser stores the gems.</span></li>
+      <li><b>D15</b><span>A queen must match the top card before the pile reverses. A queen on a queen is a rank match first, and the pile then reverses. A pile of one card does not change. The page shows the bottom card of the pile.</span></li>
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
     </ol>
-    <p class="note">The defaults fill gaps in the rules. They are not rules, and a winner can replace them. Claude plays from public information only: its own hand and the cards that were shown.</p>
+    <p class="note">The defaults fill gaps in the rules. They are not rules, and a winner can replace them. Claude plays from public information only, and it does not count cards. It has a rough memory of the cards that were shown.</p>
 
     <h3>Controls</h3>
     <dl>
       <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move along your hand</dd>
       <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Go to the first or last card</dd>
       <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd>Discard the selected card, or press the pick-up button</dd>
+      <dt>Queen</dt><dd>A queen reverses the pile. The small card at the left of the pile shows the bottom card.</dd>
       <dt>Flush</dt><dd>With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>Coin flip</dt><dd>The Coin flip button shows the two results first. The gem is spent only when you confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>Sound</dt><dd>The Sound button turns the effects on or off</dd>
@@ -511,8 +523,8 @@ kbd {
 
 <script>
 'use strict';
-const VERSION = '0.12.0';
-const RULESET = 11;
+const VERSION = '0.13.0';
+const RULESET = 12;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const ASIDE = 6;
@@ -541,6 +553,7 @@ let seen = new Set();
 let gems = null;
 let bumped = '';
 let spinCoin = false;
+let pileFlip = false;
 let flipAsk = false;
 let showFlush = null;
 let holdUntil = 0;
@@ -599,6 +612,7 @@ const sfx = {
   sweep() { for (let i = 0; i < 5; i++) flick(0.34 + i * 0.04, 500 - i * 60, 0.5); },
   deal() { for (let i = 0; i < 6; i++) flick(i * 0.055, 1800 + (i % 2) * 500, 0.3); },
   deny() { tone(150, 0, 0.16, 'square', 0.05); },
+  reverse() { [330, 440, 587, 440, 330].forEach((f, i) => tone(f, 0.12 + i * 0.07, 0.12, 'triangle', 0.08)); },
   flush() { [392, 494, 587, 784].forEach((f, i) => tone(f, i * 0.07, 0.35, 'triangle', 0.08)); },
   coin() { [0, 0.07, 0.14, 0.21].forEach((t, i) => tone(2093 + (i % 2) * 400, t, 0.06, 'triangle', 0.06)); tone(1568, 0.34, 0.3, 'sine', 0.07); },
   pay() { [1319, 1047, 784].forEach((f, i) => tone(f, i * 0.08, 0.16, 'sine', 0.07)); },
@@ -672,6 +686,8 @@ function newGame() {
     flushes: 0,
     wild: [],
     flushLog: [],
+    reversals: 0,
+    memSeed: Math.floor(Math.random() * 1e9),
     lastFlip: null,
     removed: 0,
     counted: false,
@@ -816,6 +832,15 @@ function discard(player, id) {
   state.moves++;
   justPlayed = true;
   sfx.discard(player);
+  let reversed = '';
+  if (id % 13 === 11 && state.pile.length >= 2 && hand.length) {
+    state.pile.reverse();
+    state.reversals++;
+    justPlayed = false;
+    pileFlip = true;
+    sfx.reverse();
+    reversed = ` The pile reverses. The top card is now the ${cardName(topCard())}.`;
+  }
   const left = hand.length;
   const who = player === 'you' ? 'You discard' : 'Claude discards';
   if (left === 0) {
@@ -834,7 +859,7 @@ function discard(player, id) {
       else if (legalMoves('you').length) next = 'Rank match. You receive a green gem. Take another turn.';
       else next = `Rank match. You receive a green gem and another turn, but you have no match. Pick up the top ${Math.min(3, state.pile.length)} cards.`;
     }
-    state.status = `${who} the ${cardName(id)}. ${next}`;
+    state.status = `${who} the ${cardName(id)}.${reversed} ${next}`;
     if (state.turn === 'you' && !legalMoves('you').length) sfx.mustPick();
   }
   say(state.status);
@@ -868,25 +893,33 @@ function scheduleClaude() {
     const key = state.hands.claude.join() + '|' + topCard() + '|' + state.hands.you.length + '|' + state.pile.length;
     if (seen.has(key)) { discard('claude', legal[Math.floor(Math.random() * legal.length)]); return; }
     seen.add(key);
-    // Claude uses public information only. It knows its own hand, the pile, the removed
-    // cards, and the cards you picked up. All other cards are in your hand or set aside.
-    const known = state.youKnown;
-    const located = new Set([...state.hands.claude, ...state.pile.map(c => c.id), ...state.gone, ...known]);
+    // Claude plays like a person who does not count cards. It knows its own hand, the top
+    // and bottom cards and the last few discards. It remembers only some of the older cards
+    // and some of the cards you picked up. One move in eight is a plain guess.
+    if (Math.random() < 0.125) { discard('claude', legal[Math.floor(Math.random() * legal.length)]); return; }
+    const recalls = (c, p) => (Math.imul(c + 1, 2654435761) + state.memSeed >>> 0) % 1000 < p * 1000;
+    const pileIds = state.pile.map(c => c.id);
+    const recent = pileIds.slice(-5).concat(pileIds.slice(0, 1));
+    const older = pileIds.concat(state.gone).filter(c => !recent.includes(c) && recalls(c, 0.4));
+    const known = state.youKnown.filter(c => recalls(c, 0.6));
+    const located = new Set([...state.hands.claude, ...recent, ...older, ...known]);
     const pool = [];
     for (let c = 0; c < 52; c++) if (!located.has(c)) pool.push(c);
-    const chance = pool.length ? (state.hands.you.length - known.length) / pool.length : 0;
+    const chance = pool.length ? Math.min(1, (state.hands.you.length - known.length) / pool.length) : 0;
     let best = [], bestScore = Infinity;
     for (const id of legal) {
       const top = topCard();
-      const own = state.hands.claude.filter(c => c !== id && matches(c, id)).length;
+      // A queen reverses the pile, so the card to match is then the bottom card.
+      const face = id % 13 === 11 && state.pile.length ? state.pile[0].id : id;
+      const own = state.hands.claude.filter(c => c !== id && (isWild(c) || matches(c, face))).length;
       let score;
       if (state.hands.claude.length === 1) score = -1000;
       else if (top !== null && top % 13 === id % 13) score = own ? -100 - own : 100; // rank match: extra turn, or a forced pick-up
       else {
         // A rank match in your hand gives you an extra turn, so it counts double.
-        const weight = c => (c % 13 === id % 13 ? 2 : matches(c, id) ? 1 : 0);
+        const weight = c => (c % 13 === face % 13 ? 2 : matches(c, face) ? 1 : 0);
         const yours = known.reduce((n, c) => n + weight(c), 0) + chance * pool.reduce((n, c) => n + weight(c), 0);
-        score = yours * 10 - own;
+        score = yours * 10 - own + (Math.random() - 0.5) * 12; // rough judgement, not exact
       }
       if (score < bestScore) { bestScore = score; best = [id]; } else if (score === bestScore) best.push(id);
     }
@@ -954,9 +987,15 @@ function render() {
     pileEl.appendChild(el);
   });
   justPlayed = false;
+  pileEl.classList.remove('flip');
+  if (pileFlip) { void pileEl.offsetWidth; pileEl.classList.add('flip'); pileFlip = false; }
+  const bc = $('bottom-card');
+  bc.hidden = pile.length < 2;
+  bc.textContent = '';
+  if (pile.length >= 2) { bc.appendChild(cardEl(pile[0].id, 'div')); bc.appendChild(document.createTextNode('bottom')); }
   const top = pile[pile.length - 1];
   $('pile-count').textContent = pile.length
-    ? `Discard pile: ${pile.length} cards. Top card: ${cardName(top.id)}${isWild(top.id) ? ' (wild)' : ''}.`
+    ? `Discard pile: ${pile.length} cards. Top card: ${cardName(top.id)}${isWild(top.id) ? ' (wild)' : ''}.${pile.length >= 2 ? ` Bottom card: ${cardName(pile[0].id)}.` : ''}`
     : 'Discard pile: 0 cards.';
   $('pile-count').textContent += ` Set aside: ${ASIDE} cards. Wild: aces${state.wild.map(r => ', ' + RANKS[r] + 's').join('')}.`;
   if (state.removed) $('pile-count').textContent += ` Out of the game: ${state.removed} cards.`;
@@ -1146,7 +1185,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');

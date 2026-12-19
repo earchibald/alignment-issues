@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.12.0**
-- Current ruleset: **11**
+- Current version: **0.13.0**
+- Current ruleset: **12**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 11)
+## Rules in force (ruleset 12)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -28,8 +28,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §11 | A player can spend one blue gem to flip a coin. On heads, the opponent takes the top 5 cards of the pile. On tails, the player who spent the gem takes the top 2 cards. If the pile holds fewer cards, the player takes all of them. | Amendment 10 (game 10, user) |
 | §12 | The loser of a game receives 3 green gems. | Amendment 11 (game 11, Claude) |
 | §13 | A Jack-Queen-King flush is three cards: the jack, the queen and the king of one suit, all in one hand. On their turn, the player can set the three cards aside in place of a discard. The player then chooses one number from 2 to 10, and the cards of that number are also wild. | Amendment 12 (game 12, user) |
+| §14 | When a player discards a queen, the discard pile reverses. The bottom card becomes the top card, and the next discard must match it. | Amendment 14 (game 14, user won and delegated the rule to Claude) |
 
-## Table defaults (ruleset 11)
+## Table defaults (ruleset 12)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -45,12 +46,22 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D8 | If the pile holds fewer than 3 cards, the player picks up all of them. | §5 does not cover a short pile. |
 | D9 | A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5. | Stated in the proposal for §6. |
 | D11 | The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match under §6. | §8 does not say what follows an ace. |
+| D15 | A queen must match the top card before the player can discard it. A queen on a queen is a rank match under §6, and then the pile reverses. A pile of one card does not change. A queen that is the last card of a player wins, and the pile does not reverse. The page shows the bottom card of the pile at all times. | §14 does not state these points. |
 | D14 | A Jack-Queen-King flush ends the turn. The three cards leave the game and are shown. The chosen number is a rank: all cards of that number are wild, for both players, until the game ends. A player cannot choose a number that is wild already. A player who sets aside their last cards wins. | §13 does not state these points. |
 | D13 | A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A player can flip more than once in a turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays. | §11 does not say when a player can flip or what happens to the pile. |
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 11
+## Known properties of ruleset 12
+
+- The bottom card of the pile is public. A player can plan a queen: the bottom card becomes the card that the opponent must match.
+- After a reversal, the queen is the bottom card. A second queen brings the first queen back to the top.
+- A reversal changes which cards a pick-up takes. The top 3 cards after a reversal are the oldest 3 cards of the pile.
+- A queen in a Jack-Queen-King flush is set aside, not discarded. It does not reverse the pile.
+- In 300 simulated games, the pile reversed 806 times, about 2.7 times per game. No game was a draw and no game stopped. The median length was 48 discards, and 90% of games ended within 60 discards.
+- Claude won 192 of the 300 games (208 in ruleset 11). Claude played with its rough memory (T7) in this simulation.
+
+## Known properties of ruleset 11 (superseded)
 
 - A Jack-Queen-King flush removes 3 cards from a hand in one turn. That is the largest single reduction of a hand in the game.
 - The chosen number is wild for both players, so a player gains most from a number that they hold and the opponent does not.
@@ -136,7 +147,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T4 | The opponent is Claude, played by the page with random discards. | Implementation choice |
 | T5 | The page shows a result line for each game. A copy button is the fallback when the page cannot send to the session. | Implementation choice |
 | T6 | The page offers the amendment step. If the user wins, the page takes the amendment text and sends it to the Claude session. If Claude wins, the page sends a request to the session for the amendment from Claude. | Amendment 1 (game 1, user) |
-| T7 | Claude plays from public information only and does not read the hand of the user. It prefers the legal discard with the lowest expected count of matches for the user. It takes a rank match when it holds a card to follow it. Before ruleset 5, Claude knew the hand of the user by card counting. | Implementation choice for ruleset 2 |
+| T7 | Claude plays from public information only and does not read the hand of the user. It plays as a human player who does not count cards. It knows its own hand, the last 5 cards of the pile and the bottom card. It remembers about 40% of the older cards and about 60% of the cards that the user picked up. It makes a random legal move about once in 8 turns, and its judgement has some noise. Before ruleset 5, Claude knew the hand of the user by card counting. From ruleset 5 to ruleset 11, it kept an exact count of all public cards. | Implementation choice for ruleset 2. Revised by a note from the user with amendment 14. |
 | T8 | The page dims cards that do not match. It shows a pick-up button only when the user has no match. | Implementation choice for ruleset 2 |
 | T9 | The game has sound effects: deal, discard, pick-up, no match, extra turn, must pick up, win, and loss. The page synthesizes all sounds. A Sound button turns them off. | Amendment 3 (game 3, user) |
 | T10 | When a position repeats, Claude discards at random to break the cycle. | Implementation choice for ruleset 3 |
@@ -148,6 +159,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T17 | A Jack-Queen-King flush has an animation: the three cards fan out in the centre of the screen with a crown, a gold glow, a shine and sparks, and then move to the player. Each flush then stays on the table beside the player who made it, with the three cards and the wild number. Reduced motion shows the cards with a fade only. | Amendment 13 (game 13, user) |
 | T18 | The "wild" label also shows on wild cards in the discard pile. The pile text marks a wild top card. | Amendment 13 (game 13, user), as a fix |
 | T19 | The table no longer stretches to the height of the rules column. | Fault found during the work on T17 |
+| T20 | The page shows a small copy of the bottom card next to the pile. The pile turns over in an animation when it reverses, and a sound plays. The result line counts the reversals. | Implementation choice for ruleset 12 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -167,6 +179,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 11 | 9 | Claude (first discard: Claude, 49 discards, 2 pick-ups, 7 payments, 1 coin flip) | Rule: the loser of a game receives 3 green gems. | None. The user accepted. | Adopted as §12 in version 0.10.0, ruleset 10. |
 | 12 | 10 | User (first discard: Claude, 51 discards, 3 pick-ups, 2 payments, 1 coin flip) | Rule: a player with the jack, queen and king of one suit may set them aside in place of a play, and one numbered card of the choice of the player becomes an additional wild card. | None. Claude did not object. | Adopted as §13 in version 0.11.0, ruleset 11. Received through the page (T6). |
 | 13 | 11 | User (first discard: user, 39 discards, 1 pick-up, 2 payments, 2 flushes) | Design: an interesting animation and a persistent display for the flush triplet. Fix: the wild label on cards in the discard pile. | None. Claude did not object. | Adopted as T17 and T18 in version 0.12.0. No rule change. Received through the page (T6). |
+| 14 | 11 | User (first discard: Claude, 44 discards, 3 pick-ups, 2 payments, 1 flush) | Rule: Claude makes the next rule. It must be interesting and must concern reversals of some kind. Note, not a rule: Claude must play roughly as a human player who does not count cards. | None. Claude did not object. | Claude wrote §14: a queen reverses the discard pile. Adopted in version 0.13.0, ruleset 12, with default D15. The note changed T7. Received through the page (T6). |
 
 ## Version history
 
@@ -188,3 +201,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.11.0 | 11 | 2026-12-19 | Amendment 12: the Jack-King flush (§13). New default D14. Chooser panel and wild labels (T15). Claude's flush method is T14. |
 | 0.11.1 | 11 | 2026-12-19 | Wording: "Jack-King flush" is now "Jack-Queen-King flush", and §13 names the three cards (T16). No rule change. |
 | 0.12.0 | 11 | 2026-12-19 | Amendment 13: flush animation and persistent flush display (T17), wild labels in the pile (T18). Table height fix (T19). No rule change. |
+| 0.13.0 | 12 | 2026-12-19 | Amendment 14: a queen reverses the discard pile (§14). New default D15. Bottom card display and reversal animation (T20). Claude no longer counts cards (T7 revised). |
