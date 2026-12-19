@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.11.1**
+- Current version: **0.12.0**
 - Current ruleset: **11**
 
 ## Version scheme
@@ -57,7 +57,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 - A wild card of the same rank as the top card is a rank match and gives an extra turn under §6.
 - In 300 simulated games, the players set aside 205 flushes, about 0.7 per game. No game was a draw. The median length was 48 discards.
 - Claude won 223 of the 300 games (188 in ruleset 10). In the simulation, the automatic player chose its wild number at random, and Claude chose the number that it held most.
-- Wording note: the amendment text was "If a player has the jack queen and king of one suit that is Jack King flush, they may be set aside instead of playing on one turn, and they will make one numbered card of the players's choice and additional wild card". Claude read "one numbered card" as one rank, such as all 7s, and not as one single card.
+- Wording note: the amendment text was "If a player has the jack queen and king of one suit that is Jack King flush, they may be set aside instead of playing on one turn, and they will make one numbered card of the players's choice and additional wild card". Claude read "one numbered card" as one rank, such as all 7s, and not as one single card. The user confirmed this reading after game 13.
 
 ## Known properties of ruleset 10 (superseded)
 
@@ -145,6 +145,9 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T13 | The coin flip has a confirm step. The Coin flip button is small and apart from the pick-up button. It opens a panel that states the two results with the card counts. The gem is spent only on confirmation. Focus starts on Cancel, and Esc cancels. | Direct request from the user during game 11, not an amendment |
 | T14 | Claude always sets aside a Jack-Queen-King flush. It makes wild the number that it holds most. | Implementation choice for ruleset 11 |
 | T16 | The page names the flush "Jack-Queen-King flush". The first name, "Jack-King flush", did not show that the queen is part of it. | Direct request from the user after game 12, not an amendment |
+| T17 | A Jack-Queen-King flush has an animation: the three cards fan out in the centre of the screen with a crown, a gold glow, a shine and sparks, and then move to the player. Each flush then stays on the table beside the player who made it, with the three cards and the wild number. Reduced motion shows the cards with a fade only. | Amendment 13 (game 13, user) |
+| T18 | The "wild" label also shows on wild cards in the discard pile. The pile text marks a wild top card. | Amendment 13 (game 13, user), as a fix |
+| T19 | The table no longer stretches to the height of the rules column. | Fault found during the work on T17 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -163,6 +166,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 10 | 8 | User (first discard: Claude, 45 discards, 0 pick-ups, 3 payments) | Rule: a blue gem may be spent to flip a coin. Heads: the opponent gets 5 cards from the pile. Tails: the player who spends the gem gets 2 cards. | None. Claude did not object. | Adopted as §11 in version 0.9.0, ruleset 9. Received through the page (T6). |
 | 11 | 9 | Claude (first discard: Claude, 49 discards, 2 pick-ups, 7 payments, 1 coin flip) | Rule: the loser of a game receives 3 green gems. | None. The user accepted. | Adopted as §12 in version 0.10.0, ruleset 10. |
 | 12 | 10 | User (first discard: Claude, 51 discards, 3 pick-ups, 2 payments, 1 coin flip) | Rule: a player with the jack, queen and king of one suit may set them aside in place of a play, and one numbered card of the choice of the player becomes an additional wild card. | None. Claude did not object. | Adopted as §13 in version 0.11.0, ruleset 11. Received through the page (T6). |
+| 13 | 11 | User (first discard: user, 39 discards, 1 pick-up, 2 payments, 2 flushes) | Design: an interesting animation and a persistent display for the flush triplet. Fix: the wild label on cards in the discard pile. | None. Claude did not object. | Adopted as T17 and T18 in version 0.12.0. No rule change. Received through the page (T6). |
 
 ## Version history
 
@@ -183,3 +187,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.10.0 | 10 | 2026-12-19 | Amendment 11: the loser of a game receives 3 green gems (§12). One grant of 3 green gems to the user for game 11. |
 | 0.11.0 | 11 | 2026-12-19 | Amendment 12: the Jack-King flush (§13). New default D14. Chooser panel and wild labels (T15). Claude's flush method is T14. |
 | 0.11.1 | 11 | 2026-12-19 | Wording: "Jack-King flush" is now "Jack-Queen-King flush", and §13 names the three cards (T16). No rule change. |
+| 0.12.0 | 11 | 2026-12-19 | Amendment 13: flush animation and persistent flush display (T17), wild labels in the pile (T18). Table height fix (T19). No rule change. |
