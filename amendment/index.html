@@ -489,7 +489,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
     </section>
 
     <section class="centre" aria-label="Discard pile">
-      <div class="aside-stack" aria-hidden="true"><div class="cardback"></div><div class="cardback"></div><div class="cardback"></div><span>6 set aside</span></div>
+      <div class="aside-stack" aria-hidden="true"><div class="cardback"></div><div class="cardback"></div><div class="cardback"></div><span id="aside-n">6 set aside</span></div>
       <div class="coin-box">
         <div class="coin" id="coin" aria-hidden="true" hidden></div>
         <button class="btn small" id="btn-flip" type="button" aria-expanded="false" aria-controls="flip-confirm" hidden>Coin flip<span>costs 1 blue gem</span></button>
@@ -562,6 +562,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§15</b><span>When a player discards a 2, the opponent must take the bottom card of the discard pile.</span></li>
       <li><b>§16</b><span>When a player discards a king, the opponent misses their next turn.</span></li>
       <li><b>§17</b><span>When a player discards a jack, the player with more cards gives one card of their choice to the other player.</span></li>
+      <li><b>§18</b><span>The loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -582,6 +583,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D16</b><span>A 2 must match the top card first. The opponent takes the bottom card and the rest of the pile stays. If the pile holds only the 2, the opponent takes no card. A 2 that is the last card of a player wins.</span></li>
       <li><b>D17</b><span>A king must match the top card first. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match and gives one more turn, not two. A king gives no green gem.</span></li>
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
+      <li><b>D19</b><span>The loser starts with 20 cards, the winner with 23, and 9 cards are set aside. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
     </ol>
@@ -615,11 +617,12 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.16.1';
-const RULESET = 15;
+const VERSION = '0.17.0';
+const RULESET = 16;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const ASIDE = 6;
+const HANDICAP = 3;
 const DRAW_AT = 400;
 const SUITS = [
   { key: 's', name: 'spades', glyph: '\u2660\uFE0E' },
@@ -760,11 +763,18 @@ function newGame() {
   }
   const sort = a => a.sort((x, y) => x - y);
   const first = Math.random() < 0.5 ? 'you' : 'claude';
+  // \u00a718: the loser of the last game starts with 3 cards fewer. The user lost game 18, the game before this rule.
+  const stored = store('amendment.loser');
+  const short = stored === 'none' ? null : stored === 'claude' ? 'claude' : 'you';
+  const size = { you: short === 'you' ? 23 - HANDICAP : 23, claude: short === 'claude' ? 23 - HANDICAP : 23 };
+  const cut = 52 - size.you - size.claude;
+  const shortNote = short === 'you' ? `You lost the last game, so you start with ${size.you} cards. ` : short === 'claude' ? `Claude lost the last game, so it starts with ${size.claude} cards. ` : '';
   state = {
     v: 2,
     rs: RULESET,
-    aside: deck.slice(0, ASIDE),
-    hands: { you: sort(deck.slice(ASIDE, ASIDE + 23)), claude: sort(deck.slice(ASIDE + 23)) },
+    aside: deck.slice(0, cut),
+    hands: { you: sort(deck.slice(cut, cut + size.you)), claude: sort(deck.slice(cut + size.you)) },
+    short: short,
     gone: [],
     youKnown: [],
     pile: [],
@@ -790,8 +800,8 @@ function newGame() {
     draft: '',
     sent: false,
     status: first === 'you'
-      ? 'The coin flip selects you. Discard any card to start.'
-      : 'The coin flip selects Claude. Claude discards first.',
+      ? `${shortNote}The coin flip selects you. Discard any card to start.`
+      : `${shortNote}The coin flip selects Claude. Claude discards first.`,
   };
   focusIdx = 0;
   seen = new Set();
@@ -910,6 +920,7 @@ function finish(player, lead) {
     store('amendment.record', rec);
     award(player, 'blue');
     const loser = player === 'you' ? 'claude' : 'you';
+    store('amendment.loser', loser);
     gems[loser].green += LOSER_GEMS;
     store('amendment.gems', gems);
     state.status += loser === 'you' ? ` You receive ${LOSER_GEMS} green gems as the loser.` : ` Claude receives ${LOSER_GEMS} green gems as the loser.`;
@@ -1211,9 +1222,10 @@ function render() {
     : 'Discard pile: 0 cards.';
   const asideNote = document.createElement('span');
   asideNote.className = 'wide';
-  asideNote.textContent = ` Set aside: ${ASIDE} cards.`;
+  asideNote.textContent = ` Set aside: ${state.aside.length} cards.`;
   $('pile-count').append(asideNote, ` Wild: aces${state.wild.map(r => ', ' + RANKS[r] + 's').join('')}.`);
   if (state.removed) $('pile-count').append(` Out of the game: ${state.removed} cards.`);
+  $('aside-n').textContent = `${state.aside.length} set aside`;
   $('status').textContent = state.status;
   if (!state.log) state.log = [];
   if (state.status && state.status !== state.logged) {

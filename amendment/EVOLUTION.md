@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.16.1**
-- Current ruleset: **15**
+- Current version: **0.17.0**
+- Current ruleset: **16**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 15)
+## Rules in force (ruleset 16)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -32,8 +32,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §15 | When a player discards a 2, the opponent must take the bottom card of the discard pile. | Amendment 15 (game 15, Claude) |
 | §16 | When a player discards a king, the opponent misses their next turn. | Amendment 16 (game 16, Claude) |
 | §17 | When a player discards a jack, the player with more cards gives one card of their choice to the other player. | Amendment 17 (game 17, Claude) |
+| §18 | The loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others. | Amendment 18 (game 18, Claude) |
 
-## Table defaults (ruleset 15)
+## Table defaults (ruleset 16)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -49,6 +50,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D8 | If the pile holds fewer than 3 cards, the player picks up all of them. | §5 does not cover a short pile. |
 | D9 | A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5. | Stated in the proposal for §6. |
 | D11 | The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match under §6. | §8 does not say what follows an ace. |
+| D19 | Under §18, the loser starts with 20 cards, the winner with 23, and 9 cards are set aside. §18 overrides the even division of §2 for that game. A draw keeps the hand sizes of the game before it. The browser of the user stores the name of the last loser. The first game under §18 counts the user as the loser, because the user lost game 18. | §18 does not state these points. |
 | D18 | A jack must match the top card before the player can discard it. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack on a jack is a rank match under §6, and the card is still given. A jack that is the last card of a player wins. A jack in a Jack-Queen-King flush is set aside, so it has no effect. | §17 does not state these points. |
 | D17 | A king must match the top card before the player can discard it. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match under §6 and gives one more turn, not two. A king gives no green gem. A king in a Jack-Queen-King flush is set aside, so it has no effect. | §16 does not state these points. |
 | D16 | A 2 must match the top card before the player can discard it. The opponent takes the bottom card, and the rest of the pile stays, because this is not a pick-up under §7. If the pile holds only the 2, the opponent takes no card. A 2 on a 2 is a rank match under §6, and the opponent still takes the bottom card. A 2 that is the last card of a player wins. | §15 does not state these points. |
@@ -58,7 +60,15 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 15
+## Known properties of ruleset 16
+
+- The 3 cards of §18 changed the result very little in simulation. In 300 games, the automatic player started 220 games with 20 cards and won 58 of them, which is 26%. Claude started 80 games with 20 cards and won 58 of them, which is 72%.
+- Claude won 220 of the 300 games (209 in the last run of ruleset 15). The difference is within the usual variation of this test.
+- The probable cause: a pick-up moves 3 cards and a coin flip moves up to 5, so a start difference of 3 cards disappears quickly. §17 also works against the player with fewer cards.
+- The automatic player plays almost at random. The rule can help a human player more than these figures show.
+- No game was a draw and no game stopped. The median length was 49 discards.
+
+## Known properties of ruleset 15 (superseded)
 
 - A jack helps the player with more cards. The player who is ahead must hold a jack back or lose a turn of progress.
 - The giver selects the card. A giver gives a card with no use, so the gift is small help or a load for the other player.
@@ -220,6 +230,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 15 | 12 | Claude (first discard: user, 36 discards, 0 pick-ups, 1 coin flip, 1 flush, 3 reversals) | Rule: when a player discards a 2, the opponent must take the bottom card of the discard pile. | None. The user accepted. | Adopted as §15 in version 0.14.0, ruleset 13, with default D16. |
 | 16 | 13 | Claude (first discard: Claude, 62 discards, 7 pick-ups, 1 payment, 3 reversals, 3 bottom cards taken) | Rule: when a player discards a king, the opponent misses their next turn. | None. The user accepted, and added a design input: cards with an effect must have a mark. | Adopted as §16 in version 0.15.0, ruleset 14, with default D17. The design input is T25. |
 | 17 | 14 | Claude (first discard: Claude, 52 discards, 3 pick-ups, 3 payments, 1 coin flip, 2 flushes, 4 reversals, 1 missed turn) | Rule: when a player discards a jack, the player with more cards gives one card of their choice to the other player. | None. The user accepted. | Adopted as §17 in version 0.16.0, ruleset 15, with default D18. |
+| 18 | 15 | Claude (first discard: user, 52 discards, 2 pick-ups, 5 payments, 1 coin flip, 4 reversals, 5 bottom cards taken, 2 missed turns, 1 card given) | Rule: the loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others. | None. The user accepted. | Adopted as §18 in version 0.17.0, ruleset 16, with default D19. The simulation showed almost no effect. See the known properties. |
 
 ## Version history
 
@@ -248,3 +259,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.15.1 | 14 | 2026-12-19 | Out-of-game request from the user: highlight for the cards of a Jack-Queen-King flush in the hand (T26). No rule change. |
 | 0.16.0 | 15 | 2026-12-19 | Amendment 17: a jack makes the player with more cards give one card (§17). New default D18. Give step and jack mark (T27). |
 | 0.16.1 | 15 | 2026-12-19 | Out-of-game request from the user: card animation for the coin flip (T28). No rule change. |
+| 0.17.0 | 16 | 2026-12-19 | Amendment 18: the loser starts the next game with 3 cards fewer (§18). New default D19. |
