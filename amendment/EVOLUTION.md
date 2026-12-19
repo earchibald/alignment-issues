@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.32.2**
+- Current version: **0.32.3**
 - Current ruleset: **31**
 
 ## Version scheme
@@ -420,3 +420,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.32.0 | 31 | 2026-12-19 | Amendment 32: a loss of 2 points for each special card left in hand (§27). The tower is now a 3-D structure (T45). |
 | 0.32.1 | 31 | 2026-12-19 | New drawing of the tower: a round stone tower with battlements and a flag. User request in chat. No rule change. |
 | 0.32.2 | 31 | 2026-12-19 | The tower now stands on its builder card, which lies flat on the side of the owner. User request in chat. No rule change. |
+| 0.32.3 | 31 | 2026-12-19 | The status under the pile shows the newest play, then the three plays before it in smaller text, then the link to the play history. User request in chat. No rule change. |

@@ -462,6 +462,8 @@ kbd {
 button.status { display: block; width: 100%; background: none; border: 0; padding: 4px 6px; border-radius: 8px; cursor: pointer; color: inherit; font: inherit; font-size: 16px; line-height: 1.45; }
 button.status::after { content: "History \203A"; display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--brass); margin-top: 2px; }
 button.status:hover { background: rgba(255,255,255,.06); }
+.status-main { display: block; }
+.status-old { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; line-height: 1.3; color: var(--muted); margin-top: 3px; }
 .pile-count { cursor: pointer; }
 dialog.log { background: var(--ivory); color: var(--ink); border: 0; border-radius: 6px; padding: 0; width: min(540px, calc(100vw - 20px)); max-height: min(84dvh, 680px); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 24px 60px rgba(0,0,0,.6); }
 dialog.log::backdrop { background: rgba(8,22,27,.72); }
@@ -500,6 +502,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
   .pile-count { font-size: 12px; line-height: 1.3; margin-top: 2px; }
   button.status { font-size: 14px; line-height: 1.3; margin-top: 2px; min-height: 0; padding: 2px 4px; }
   button.status::after { font-size: 11px; margin-top: 0; }
+  .status-old { -webkit-line-clamp: 1; font-size: 11px; margin-top: 1px; }
   .pickup-row { margin-top: 4px; min-height: 0; gap: 6px; }
   .pickup-row .btn { padding: 5px 10px; font-size: 13px; }
   .coin-box { width: 78px; top: 0; gap: 4px; }
@@ -730,7 +733,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <dt>Flush</dt><dd>With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels. A gold edge marks the three cards in your hand.</dd>
       <dt>Draw deck</dt><dd>On your turn, press the draw deck at the left of the pile. Press it again to draw 4 cards and end your turn.</dd>
       <dt>Coin flip</dt><dd>The Coin flip button shows the two results first. The gem is spent only when you confirm. <kbd>Esc</kbd> cancels.</dd>
-      <dt>History</dt><dd>Press the status text under the pile to open the play history. <kbd>Esc</kbd> closes it.</dd>
+      <dt>History</dt><dd>The status under the pile shows the newest play and the three plays before it. Press it to open the full play history. <kbd>Esc</kbd> closes it.</dd>
       <dt>Game end</dt><dd>Close the result panel to look at the table and the history. Play again and Show the result buttons then appear under the pile.</dd>
       <dt>Sound</dt><dd>The Sound button turns the effects on or off</dd>
       <dt>Mouse</dt><dd>Click a card to discard it. Dimmed cards do not match. An ace or a card marked wild always matches.</dd>
@@ -747,7 +750,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.32.2';
+const VERSION = '0.32.3';
 const RULESET = 31;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
@@ -1538,6 +1541,25 @@ function scheduleClaude() {
 }
 
 /* ---------- Rendering ---------- */
+// The status shows the newest line, then the three lines before it in smaller text.
+function showStatus() {
+  const el = $('status'), log = state.log || [];
+  const end = log.length && log[log.length - 1].t === state.status ? log.length - 1 : log.length;
+  const prev = log.slice(Math.max(0, end - 3), end).reverse();
+  el.textContent = '';
+  const main = document.createElement('span');
+  main.className = 'status-main';
+  main.textContent = state.status;
+  el.appendChild(main);
+  prev.forEach((e, i) => {
+    const li = document.createElement('span');
+    li.className = 'status-old';
+    li.style.opacity = String(0.8 - i * 0.15);
+    li.textContent = e.t;
+    el.appendChild(li);
+  });
+  el.setAttribute('aria-label', `${state.status} Earlier: ${prev.map(e => e.t).join(' ') || 'none'} Show the play history.`);
+}
 function say(text) {
   const add = wallMsg + ptsMsg; wallMsg = ''; ptsMsg = '';
   if (add && text === state.status) { state.status += add; text = state.status; }
@@ -1644,13 +1666,13 @@ function render() {
   asideNote.textContent = ` Draw deck: ${state.aside.length} cards.`;
   $('pile-count').append(asideNote, ` Wild: aces${state.wild.map(r => ', ' + RANKS[r] + 's').join('')}.`);
   if (state.removed) $('pile-count').append(` Out of the game: ${state.removed} cards.`);
-  $('status').textContent = state.status;
   if (!state.log) state.log = [];
   if (state.status && state.status !== state.logged) {
     state.log.push({ t: state.status, top: top ? cardName(top.id) : '', n: pile.length, y: hands.you.length, c: hands.claude.length });
     if (state.log.length > 400) state.log.shift();
     state.logged = state.status;
   }
+  showStatus();
 
   // Hand
   const handEl = $('hand');
@@ -2019,7 +2041,7 @@ $('hand').addEventListener('click', e => {
     sfx.deny();
     state.status = 'Wait. It is Claude\u2019s turn.';
     state.logged = state.status;
-    $('status').textContent = state.status;
+    showStatus();
     say(state.status);
     return;
   }
@@ -2028,7 +2050,7 @@ $('hand').addEventListener('click', e => {
     const need = legalMoves('you').length ? 'Discard a card of the same suit or the same rank, or an ace.' : 'You have no match. Use the pick-up button.';
     state.status = `The ${cardName(+btn.dataset.id)} does not match the ${cardName(topCard())}. ${need}`;
     state.logged = state.status;
-    $('status').textContent = state.status;
+    showStatus();
     say(state.status);
     return;
   }
