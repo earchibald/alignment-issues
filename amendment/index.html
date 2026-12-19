@@ -331,7 +331,7 @@ kbd {
 <div class="page" id="page">
   <header class="head">
     <h1>Amend<em>ment</em></h1>
-    <span class="meta">Version 0.11.0 · Ruleset 11 · <span id="record">No games completed</span></span>
+    <span class="meta">Version 0.11.1 · Ruleset 11 · <span id="record">No games completed</span></span>
     <div class="actions">
       <button class="btn" id="btn-sound" type="button" aria-pressed="true">Sound</button>
       <button class="btn" id="btn-four" type="button" aria-pressed="false">Four-colour suits</button>
@@ -417,7 +417,7 @@ kbd {
       <li><b>§10</b><span>A player who must pick up can pay 5 green gems instead. The player then takes no cards, the pile stays, and the turn ends.</span></li>
       <li><b>§11</b><span>A player can spend one blue gem to flip a coin. On heads, the opponent takes the top 5 cards of the pile. On tails, the player who spent the gem takes the top 2 cards. If the pile holds fewer cards, the player takes all of them.</span></li>
       <li><b>§12</b><span>The loser of a game receives 3 green gems.</span></li>
-      <li><b>§13</b><span>The jack, queen and king of one suit in one hand are a Jack-King flush. On their turn, the player can set the three cards aside in place of a discard. The player then chooses one number from 2 to 10, and the cards of that number are also wild.</span></li>
+      <li><b>§13</b><span>A Jack-Queen-King flush is three cards: the jack, the queen and the king of one suit, all in one hand. On their turn, the player can set the three cards aside in place of a discard. The player then chooses one number from 2 to 10, and the cards of that number are also wild.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -434,7 +434,7 @@ kbd {
       <li><b>D10</b><span>A game that reaches 400 discards ends as a draw. A draw gives no amendment.</span></li>
       <li><b>D11</b><span>The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match.</span></li>
       <li><b>D12</b><span>The gem count started at zero with ruleset 7. This browser stores the gems.</span></li>
-      <li><b>D14</b><span>A Jack-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
+      <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
     </ol>
     <p class="note">The defaults fill gaps in the rules. They are not rules, and a winner can replace them. Claude plays from public information only: its own hand and the cards that were shown.</p>
@@ -444,7 +444,7 @@ kbd {
       <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move along your hand</dd>
       <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Go to the first or last card</dd>
       <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd>Discard the selected card, or press the pick-up button</dd>
-      <dt>Flush</dt><dd>With J, Q, K of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels.</dd>
+      <dt>Flush</dt><dd>With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>Coin flip</dt><dd>The Coin flip button shows the two results first. The gem is spent only when you confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>Sound</dt><dd>The Sound button turns the effects on or off</dd>
       <dt>Mouse</dt><dd>Click a card to discard it. Dimmed cards do not match. An ace or a card marked wild always matches.</dd>
@@ -456,7 +456,7 @@ kbd {
 
 <script>
 'use strict';
-const VERSION = '0.11.0';
+const VERSION = '0.11.1';
 const RULESET = 11;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
@@ -725,7 +725,7 @@ function kingFlush(player, suit, rank) {
   state.wild.push(rank);
   state.flushes++;
   sfx.flush();
-  const lead = `${player === 'you' ? 'You set' : 'Claude sets'} aside a Jack-King flush in ${SUITS[suit].name}. The ${RANKS[rank]}s are now wild.`;
+  const lead = `${player === 'you' ? 'You set' : 'Claude sets'} aside a Jack-Queen-King flush in ${SUITS[suit].name}. The ${RANKS[rank]}s are now wild.`;
   if (!state.hands[player].length) finish(player, lead);
   else {
     state.turn = player === 'you' ? 'claude' : 'you';
@@ -784,7 +784,7 @@ function scheduleClaude() {
   timer = setTimeout(() => {
     // Claude spends a blue gem when you are near the end and the pile can give you 5 cards.
     if (gems.claude.blue >= 1 && state.pile.length >= 5 && state.hands.you.length <= 5) { flipCoin('claude'); return; }
-    // Claude always sets aside a Jack-King flush. It makes wild the number it holds most.
+    // Claude always sets aside a Jack-Queen-King flush. It makes wild the number it holds most.
     const fs = flushSuits('claude');
     if (fs.length) {
       let best = 0, bestN = -1;
@@ -935,7 +935,7 @@ function render() {
   const pickHadFocus = document.activeElement === pickBtn;
   pickBtn.hidden = !mustPick;
   pickBtn.textContent = `Pick up the top ${Math.min(3, pile.length)} cards`;
-  // Jack-King flush (\u00a713)
+  // Jack-Queen-King flush (\u00a713)
   const fRow = $('flush-row'), fPanel = $('flush-panel');
   const fs = locked ? [] : flushSuits('you');
   if (flushAsk !== null && !fs.includes(flushAsk)) { flushAsk = null; flushRank = null; }
@@ -1029,7 +1029,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-King flushes: ${state.flushes}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
