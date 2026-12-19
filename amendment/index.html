@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amendment card game</title>
-<meta name="claude:search" content="Amendment is a two-player card game against Claude with a standard 52-card deck. Six cards are set aside face down, each player starts with 23 cards and discards one card per turn that matches the top card in suit or rank, or picks up three cards, a rank match gives another turn, and aces are wild; the first player with no cards wins and may then amend the rules. Players collect green gems for extra turns and blue gems for wins. The page shows a dark petrol card table with ivory cards, a discard pile, and a statute panel that lists the rules in force. It works with mouse or keyboard and has optional sound effects. Also known as a shedding game or a self-amending rules game.">
+<meta name="claude:search" content="Amendment is a two-player card game against Claude with a standard 52-card deck. Each player starts with 15 cards, the other cards and two jokers form a blind draw deck, and each player discards one card per turn that matches the top card in suit or rank, or picks up three cards, a rank match gives another turn, and aces are wild; the first player with no cards wins and may then amend the rules. Players collect green gems for extra turns and blue gems for wins. The page shows a dark petrol card table with ivory cards, a discard pile, and a statute panel that lists the rules in force. It works with mouse or keyboard and has optional sound effects. Also known as a shedding game or a self-amending rules game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -623,7 +623,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
     <h3>Rules</h3>
     <ol>
       <li><b>§1</b><span>The game ends when a player discards all their cards. The player with more points then wins (§24).</span></li>
-      <li><b>§2</b><span>To begin, set 6 cards aside face down. They form the blind draw deck and no player sees them. Divide the other 46 cards evenly, 23 to each player.</span></li>
+      <li><b>§2</b><span>To begin, deal 15 cards to each player. The other 22 cards and two jokers form the blind draw deck, face down, and no player sees them.</span></li>
       <li><b>§3</b><span>The winner may make one change: a new rule, a technical or design input, or a change to or removal of an existing rule.</span></li>
       <li><b>§4</b><span>The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands.</span></li>
       <li><b>§5</b><span>A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck.</span></li>
@@ -639,9 +639,9 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§15</b><span>When a player discards a 2, the opponent must take the bottom card of the discard pile.</span></li>
       <li><b>§16</b><span>When a player discards a king, the opponent misses their next turn.</span></li>
       <li><b>§17</b><span>When a player discards a jack, the player with more cards gives one card of their choice to the other player.</span></li>
-      <li><b>§18</b><span>The loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others.</span></li>
+      <li><b>§18</b><span>The loser of a game starts the next game with 3 cards fewer. Those 3 cards go to the blind draw deck.</span></li>
       <li><b>§19</b><span>The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up.</span></li>
-      <li><b>§20</b><span>A joker is shuffled into the blind draw deck at the start of each game. The winner of the first game in which a joker is played determines what the joker does. Claude won that game, game 24, and adopted the wheel that the user designed.</span></li>
+      <li><b>§20</b><span>Two jokers are shuffled into the blind draw deck at the start of each game (§2). The winner of the first game in which a joker is played determines what the joker does. Claude won that game, game 24, and adopted the wheel that the user designed.</span></li>
       <li><b>§21</b><span>When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 5 green gems. Three results are neutral: the pile reverses, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck.</span></li>
       <li><b>§22</b><span>On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn.</span></li>
       <li><b>§23</b><span>If a player loses 3 games in a row, a wall stands in front of their hand in the next game. Each card that would enter that hand has 1 chance in 2 to be rejected. A rejected card goes to the blind draw deck, and the deck is shuffled. The wall lasts for one game.</span></li>
@@ -666,12 +666,12 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D16</b><span>A 2 must match the top card first. The opponent takes the bottom card and the rest of the pile stays. If the pile holds only the 2, the opponent takes no card. A 2 that is the last card of a player wins.</span></li>
       <li><b>D17</b><span>A king must match the top card first. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match and gives one more turn, not two. A king gives no green gem.</span></li>
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
-      <li><b>D19</b><span>The loser starts with 20 cards, the winner with 23, and 9 cards are set aside. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
+      <li><b>D19</b><span>The loser starts with 12 cards and the winner with 15. The deck then holds 27 cards with the two jokers. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
       <li><b>D24</b><span>Each game starts with 0 points for each player. If the points are equal when the game ends, the player who discarded all their cards wins. A game that reaches 400 discards is a draw and gives no points.</span></li>
       <li><b>D23</b><span>The wall acts on each card that would enter the hand after the deal, from any source. This includes a draw that the player selects. It does not act on a swap of hands. After the game with the wall, the count of losses starts again at 0. A game that ends as a draw does not change the count.</span></li>
       <li><b>D22</b><span>A player can make the payment of §22 only when the deck holds a card. If the deck holds 1 card, the opponent draws that card. A player can make the payment more than one time in a turn. The page asks you to confirm, because you cannot undo the payment.</span></li>
-      <li><b>D21</b><span>One joker is in the deck at the start of each game, in addition to the cards set aside. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. After a swap, Claude knows your hand, because it held those cards.</span></li>
+      <li><b>D21</b><span>Each joker spins the wheel when a player discards it. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. After a swap, Claude knows your hand, because it held those cards.</span></li>
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
     </ol>
@@ -708,8 +708,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.26.0';
-const RULESET = 25;
+const VERSION = '0.27.0';
+const RULESET = 26;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const WALL_LOSSES = 3; // \u00a723
@@ -726,10 +726,11 @@ const SUITS = [
   { key: 'd', name: 'diamonds', glyph: '\u2666\uFE0E' },
   { key: 'j', name: 'joker', glyph: '\u2726' },
 ];
-const JOKER = 52; // \u00a720
+const JOKER = 52, JOKER2 = 53, DEAL = 15; // \u00a720, \u00a72
+const isJoker = id => id >= JOKER;
 const JOKER_OPEN = false; // \u00a721: the joker spins a wheel (bonus of game 24)
-const rk = id => (id === JOKER ? 13 : id % 13);
-const st = id => (id === JOKER ? 4 : Math.floor(id / 13));
+const rk = id => (isJoker(id) ? 13 : id % 13);
+const st = id => (isJoker(id) ? 4 : Math.floor(id / 13));
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'JK'];
 const RANK_NAMES = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King', 'Joker'];
 const PLAYER_NAME = { you: 'You', claude: 'Claude' };
@@ -760,7 +761,7 @@ let flushAsk = null;
 let flushRank = null;
 
 const suitOf = id => SUITS[st(id)];
-const cardName = id => (id === JOKER ? 'Joker' : `${RANK_NAMES[rk(id)]} of ${suitOf(id).name}`);
+const cardName = id => (isJoker(id) ? 'Joker' : `${RANK_NAMES[rk(id)]} of ${suitOf(id).name}`);
 
 function store(key, value) {
   try {
@@ -892,7 +893,7 @@ function newGame() {
   // \u00a718: the loser of the last game starts with 3 cards fewer. The user lost game 18, the game before this rule.
   const stored = store('amendment.loser');
   const short = stored === 'none' ? null : stored === 'claude' ? 'claude' : 'you';
-  const size = { you: short === 'you' ? 23 - HANDICAP : 23, claude: short === 'claude' ? 23 - HANDICAP : 23 };
+  const size = { you: short === 'you' ? DEAL - HANDICAP : DEAL, claude: short === 'claude' ? DEAL - HANDICAP : DEAL };
   const cut = 52 - size.you - size.claude;
   const streak = store('amendment.streak');
   const wall = streak && streak.n >= WALL_LOSSES ? streak.who : null;
@@ -901,7 +902,7 @@ function newGame() {
   state = {
     v: 2,
     rs: RULESET,
-    aside: (() => { const a = deck.slice(0, cut); a.splice(Math.floor(Math.random() * (a.length + 1)), 0, JOKER); return a; })(), // \u00a720: the joker starts in the draw deck
+    aside: (() => { const a = deck.slice(0, cut); for (const j of [JOKER, JOKER2]) a.splice(Math.floor(Math.random() * (a.length + 1)), 0, j); return a; })(), // \u00a720: two jokers start in the draw deck
     hands: { you: sort(deck.slice(cut, cut + size.you)), claude: sort(deck.slice(cut + size.you)) },
     short: short,
     easy: short === 'you', // T34: after a Claude win, Claude plays with less skill
@@ -948,10 +949,10 @@ function newGame() {
 }
 
 const topCard = () => state.pile.length ? state.pile[state.pile.length - 1].id : null;
-const matches = (a, b) => a !== JOKER && b !== JOKER && (st(a) === st(b) || rk(a) === rk(b));
+const matches = (a, b) => !isJoker(a) && !isJoker(b) && (st(a) === st(b) || rk(a) === rk(b));
 const isWild = id => rk(id) === 0 || state.wild.includes(rk(id)); // aces (\u00a78) and chosen numbers (\u00a713)
 const flushSuits = player => [0, 1, 2, 3].filter(su => [10, 11, 12].every(r => state.hands[player].includes(su * 13 + r)));
-const isLegal = id => { const t = topCard(); return t === null || id === JOKER || t === JOKER || isWild(id) || matches(id, t); };
+const isLegal = id => { const t = topCard(); return t === null || isJoker(id) || isJoker(t) || isWild(id) || matches(id, t); };
 const legalMoves = player => state.hands[player].filter(isLegal);
 function turnLine() {
   if (state.turn === 'claude') return 'It is Claude\u2019s turn.';
@@ -1311,13 +1312,13 @@ function discard(player, id) {
   }
   let jokerNote = '';
   let wheelSkip = false;
-  if (id === JOKER) {
+  if (isJoker(id)) {
     state.jokerPlayed = true;
     if (hand.length) {
       const k = Math.floor(Math.random() * WHEEL.length);
       const res = spinWheel(player, k);
       wheelSkip = res.skip;
-      jokerNote = ` The wheel stops on \u201c${WHEEL[k].name}\u201d.${res.text ? ' ' + res.text : ''}${topCard() === JOKER ? ' Any card can follow the joker.' : ''}`;
+      jokerNote = ` The wheel stops on \u201c${WHEEL[k].name}\u201d.${res.text ? ' ' + res.text : ''}${isJoker(topCard()) ? ' Any card can follow the joker.' : ''}`;
     } else jokerNote = '';
   }
   const left = state.hands[player].length;
@@ -1408,7 +1409,7 @@ function scheduleClaude() {
       let score;
       if (state.hands.claude.length === 1) score = -1000;
       else if (top !== null && rk(top) === rk(id)) score = own ? -100 - own : 100; // rank match: extra turn, or a forced pick-up
-      else if (id === JOKER) score = -70; // the wheel is good for the player in 4 cases of 8, bad in 1
+      else if (isJoker(id)) score = -70; // the wheel is good for the player in 4 cases of 8, bad in 1
       else if (rk(id) === 10 && state.hands.claude.length - 1 !== state.hands.you.length) score = state.hands.claude.length - 1 > state.hands.you.length ? -40 - own : 40; // jack: Claude gives a card, or takes one
       else if (rk(id) === 12) score = own ? -60 - own : 60; // king: Claude plays again, or must pick up
       else {
@@ -1443,7 +1444,7 @@ function effectsOf(id) {
   if (isWild(id)) out.push(FX.wild);
   if (r === 11) out.push(FX.reverse);
   if (r === 1) out.push(FX.give);
-  if (id === JOKER) out.push(FX.joker);
+  if (isJoker(id)) out.push(FX.joker);
   if (r === 10) out.push(FX.pass);
   if (r === 12) out.push(FX.skip);
   return out;
