@@ -285,7 +285,7 @@ kbd {
 <div class="page" id="page">
   <header class="head">
     <h1>Amend<em>ment</em></h1>
-    <span class="meta">Version 0.3.0 · Ruleset 3 · <span id="record">No games completed</span></span>
+    <span class="meta">Version 0.4.0 · Ruleset 4 · <span id="record">No games completed</span></span>
     <div class="actions">
       <button class="btn" id="btn-sound" type="button" aria-pressed="true">Sound</button>
       <button class="btn" id="btn-four" type="button" aria-pressed="false">Four-colour suits</button>
@@ -326,7 +326,7 @@ kbd {
 
   <aside class="statute" id="statute" aria-label="Rules in force">
     <h2>Rules in force</h2>
-    <p class="sub">Ruleset 3. The winner of each game may amend this page.</p>
+    <p class="sub">Ruleset 4. The winner of each game may amend this page.</p>
 
     <h3>Rules</h3>
     <ol>
@@ -336,6 +336,7 @@ kbd {
       <li><b>§4</b><span>The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands.</span></li>
       <li><b>§5</b><span>A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 3 cards of the discard pile.</span></li>
       <li><b>§6</b><span>A player who discards a card of the same rank as the top card takes another turn.</span></li>
+      <li><b>§7</b><span>After a pick-up, the rest of the discard pile leaves the game.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -368,8 +369,8 @@ kbd {
 
 <script>
 'use strict';
-const VERSION = '0.3.0';
-const RULESET = 3;
+const VERSION = '0.4.0';
+const RULESET = 4;
 const DRAW_AT = 400;
 const SUITS = [
   { key: 's', name: 'spades', glyph: '\u2660\uFE0E' },
@@ -440,6 +441,7 @@ function flick(at, pitch, vol) {
 const sfx = {
   discard(by) { flick(0, by === 'you' ? 2400 : 1500); tone(by === 'you' ? 196 : 147, 0.01, 0.09, 'sine', 0.12); },
   pickup(n) { for (let i = 0; i < n; i++) flick(i * 0.1, 800 + i * 150, 0.6); },
+  sweep() { for (let i = 0; i < 5; i++) flick(0.34 + i * 0.04, 500 - i * 60, 0.5); },
   deal() { for (let i = 0; i < 6; i++) flick(i * 0.055, 1800 + (i % 2) * 500, 0.3); },
   deny() { tone(150, 0, 0.16, 'square', 0.05); },
   extra() { tone(659, 0.08, 0.1, 'triangle', 0.09); tone(880, 0.17, 0.16, 'triangle', 0.09); },
@@ -468,6 +470,7 @@ function newGame() {
     over: null,
     moves: 0,
     pickups: 0,
+    removed: 0,
     counted: false,
     draft: '',
     sent: false,
@@ -494,13 +497,17 @@ function turnLine() {
 function pickUp(player) {
   if (state.over || state.turn !== player || legalMoves(player).length) return;
   const taken = state.pile.splice(-3).map(c => c.id);
+  const gone = state.pile.length;
+  state.removed += gone;
+  state.pile.length = 0;
   state.hands[player].push(...taken);
   state.hands[player].sort((x, y) => x - y);
   state.pickups++;
   sfx.pickup(taken.length);
+  if (gone) sfx.sweep();
   state.turn = player === 'you' ? 'claude' : 'you';
   const who = player === 'you' ? 'You pick up' : 'Claude has no match. Claude picks up';
-  state.status = `${who} ${taken.length} ${taken.length === 1 ? 'card' : 'cards'}: ${taken.map(cardName).join(', ')}. ${turnLine()}`;
+  state.status = `${who} ${taken.length} ${taken.length === 1 ? 'card' : 'cards'}: ${taken.map(cardName).join(', ')}. ${gone ? `The other ${gone} ${gone === 1 ? 'card leaves' : 'cards leave'} the game. ` : ''}${turnLine()}`;
   say(state.status);
   render();
 }
@@ -646,6 +653,7 @@ function render() {
   $('pile-count').textContent = pile.length
     ? `Discard pile: ${pile.length} cards. Top card: ${cardName(top.id)}.`
     : 'Discard pile: 0 cards.';
+  if (state.removed) $('pile-count').textContent += ` Out of the game: ${state.removed} cards.`;
   $('status').textContent = state.status;
 
   // Hand
@@ -717,7 +725,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');

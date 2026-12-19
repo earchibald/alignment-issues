@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.3.0**
-- Current ruleset: **3**
+- Current version: **0.4.0**
+- Current ruleset: **4**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 3)
+## Rules in force (ruleset 4)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -21,8 +21,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §4 | The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which cannot be overridden. | Initial specification |
 | §5 | A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 3 cards of the discard pile. | Amendment 2 (game 2, user) |
 | §6 | A player who discards a card of the same rank as the top card takes another turn. | Amendment 4 (game 4, Claude) |
+| §7 | After a pick-up, the rest of the discard pile leaves the game. | Amendment 5 (game 5, Claude) |
 
-## Table defaults (ruleset 3)
+## Table defaults (ruleset 4)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -39,7 +40,14 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D9 | A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5. | Stated in the proposal for §6. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 3
+## Known properties of ruleset 4
+
+- After a pick-up the pile is empty, so the next player can discard any card (D6).
+- Removed cards do not come back. The number of cards in the game therefore falls with each pick-up from a pile of more than 3 cards.
+- In 300 simulated games against simple automatic players, no game was a draw. The median length was 59 discards and the 90th percentile was 76.
+- Default D10 stays as a safeguard. No proof exists that a game always ends.
+
+## Known properties of ruleset 3 (superseded)
 
 - A rank match gives an extra turn. A player can chain rank matches and discard several cards in one turn.
 - A rank match with no card to follow it forces a pick-up, because the extra turn is a full turn.
@@ -78,6 +86,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 2 | 1 | User (first discard: user, 51 discards) | Rule: a play must be suit on same suit or number on same. If the player cannot play, they must pick up the top 3 cards. | None. Claude did not object. | Adopted as §5 in version 0.2.0, ruleset 2. Received through the page (T6). |
 | 3 | 2 | User (first discard: Claude, 51 discards, 1 pick-up) | Design: sound effects should be part of the game. | None. Claude did not object. | Adopted as T9 in version 0.2.1. No rule change. |
 | 4 | 2 | Claude (first discard: Claude, 75 discards, 8 pick-ups) | Rule: a player who discards a card of the same rank as the top card takes another turn. | None. The user accepted. | Adopted as §6 in version 0.3.0, ruleset 3. |
+| 5 | 3 | Claude (first discard: Claude, 71 discards, 7 pick-ups) | Rule: after a pick-up, the rest of the discard pile leaves the game. | None. The user accepted. | Adopted as §7 in version 0.4.0, ruleset 4. |
 
 ## Version history
 
@@ -88,3 +97,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.2.0 | 2 | 2026-12-19 | Amendment 2: matching rule and pick-up rule (§5). New defaults D6 to D8. D3 changed. Claude now counts cards (T7). |
 | 0.2.1 | 2 | 2026-12-19 | Amendment 3: sound effects (T9). No rule change. |
 | 0.3.0 | 3 | 2026-12-19 | Amendment 4: a rank match gives another turn (§6). New defaults D9 and D10 (draw at 400 discards). New extra-turn sound. Claude breaks cycles (T10). Correction: a game does not always end. |
+| 0.4.0 | 4 | 2026-12-19 | Amendment 5: after a pick-up, the rest of the pile leaves the game (§7). The page shows the count of removed cards. |
