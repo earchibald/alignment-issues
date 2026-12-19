@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.8.0**
-- Current ruleset: **8**
+- Current version: **0.9.0**
+- Current ruleset: **9**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 8)
+## Rules in force (ruleset 9)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -25,8 +25,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §8 | An ace is wild. A player can discard an ace on any card. | Amendment 7 (game 7, Claude, second proposal) |
 | §9 | A player receives one green gem for each extra turn and one blue gem for each game won. Gems persist over games. The game screen shows the tallies. | Amendment 8 (game 8, user) |
 | §10 | A player who must pick up can pay 5 green gems instead. The player then takes no cards, the pile stays, and the turn ends. | Amendment 9 (game 9, Claude) |
+| §11 | A player can spend one blue gem to flip a coin. On heads, the opponent takes the top 5 cards of the pile. On tails, the player who spent the gem takes the top 2 cards. If the pile holds fewer cards, the player takes all of them. | Amendment 10 (game 10, user) |
 
-## Table defaults (ruleset 8)
+## Table defaults (ruleset 9)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -42,10 +43,20 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D8 | If the pile holds fewer than 3 cards, the player picks up all of them. | §5 does not cover a short pile. |
 | D9 | A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5. | Stated in the proposal for §6. |
 | D11 | The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match under §6. | §8 does not say what follows an ace. |
-| D12 | Blue gems have no effect on play. Green gems have the use that §10 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
+| D13 | A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A player can flip more than once in a turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays. | §11 does not say when a player can flip or what happens to the pile. |
+| D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 8
+## Known properties of ruleset 9
+
+- A coin flip gives the opponent 2.5 cards on average and gives the player who flips 1 card on average. A flip is therefore good for the player who flips.
+- The winner of a game receives a blue gem, so a win gives one more flip in a later game.
+- The cards come from the top of the pile, so a flip also changes the card that the next discard must match.
+- In 300 simulated games, the players made 299 flips. No game was a draw. The median length was 49 discards and the 90th percentile was 63.
+- Claude won 229 of the 300 games (213 in ruleset 8). In the simulation, both players flipped when the opponent held at most 5 cards and the pile held at least 5 cards.
+- Wording note: the amendment text was "A blue gem may be spent to flip a coin if the coin is heads, the opponent gets five cards or however, many cards are in the pile, and if the coin is tails, then the player spending the blue coin gains two cards or a number of cards in the pile, whichever is smaller". Claude read "whichever is smaller" as valid for the two cases.
+
+## Known properties of ruleset 8 (superseded)
 
 - Green gems now have a use, so a result in one game changes the next game. A player with more green gems can avoid more pick-ups.
 - At adoption, Claude held 14 green gems and the user held 9.
@@ -112,6 +123,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T9 | The game has sound effects: deal, discard, pick-up, no match, extra turn, must pick up, win, and loss. The page synthesizes all sounds. A Sound button turns them off. | Amendment 3 (game 3, user) |
 | T10 | When a position repeats, Claude discards at random to break the cycle. | Implementation choice for ruleset 3 |
 | T11 | Claude pays 5 green gems in place of a pick-up only when it holds at most 8 cards. | Implementation choice for ruleset 8 |
+| T12 | Claude spends a blue gem when the user holds at most 5 cards and the pile holds at least 5 cards. | Implementation choice for ruleset 9 |
 
 ## Amendment log
 
@@ -126,6 +138,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 7 | 5 | Claude (first discard: Claude, 52 discards, 5 pick-ups, 36 removed cards) | Design: a card tracker grid of all 52 cards that marks each card as in the hand of the user, in the pile, removed, picked up by Claude, or not seen. | Yes. The user objected. | Second proposal, which stands under §4: an ace is wild. Adopted as §8 in version 0.6.0, ruleset 6. |
 | 8 | 6 | User (first discard: user, 50 discards, 2 pick-ups, 39 removed cards) | Rule: one green gem for each extra turn, persistent over games. One blue gem for each game won, in addition to the amendment. Tallies shown on the game screen. | None. Claude did not object. | Adopted as §9 in version 0.7.0, ruleset 7. Received through the page (T6). |
 | 9 | 7 | Claude (first discard: Claude, 53 discards, 3 pick-ups, 38 removed cards) | Rule: a player who must pick up can pay 5 green gems instead. The player takes no cards, the pile stays, and the turn ends. | None. The user accepted. | Adopted as §10 in version 0.8.0, ruleset 8. |
+| 10 | 8 | User (first discard: Claude, 45 discards, 0 pick-ups, 3 payments) | Rule: a blue gem may be spent to flip a coin. Heads: the opponent gets 5 cards from the pile. Tails: the player who spends the gem gets 2 cards. | None. Claude did not object. | Adopted as §11 in version 0.9.0, ruleset 9. Received through the page (T6). |
 
 ## Version history
 
@@ -141,3 +154,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.6.0 | 6 | 2026-12-19 | Amendment 7: an ace is wild (§8). New default D11. The first proposal, a card tracker, was rejected by objection. |
 | 0.7.0 | 7 | 2026-12-19 | Amendment 8: green gems for extra turns and blue gems for wins, with tallies on screen (§9). New default D12. |
 | 0.8.0 | 8 | 2026-12-19 | Amendment 9: a player can pay 5 green gems in place of a pick-up (§10). New pay button. Claude's payment method is T11. |
+| 0.9.0 | 9 | 2026-12-19 | Amendment 10: spend a blue gem to flip a coin (§11). New default D13. New flip button and coin. Claude's flip method is T12. |

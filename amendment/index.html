@@ -169,7 +169,16 @@ button { font: inherit; color: inherit; }
 .aside-stack .cardback + .cardback { margin-top: calc(var(--bw) * -1.42 + 3px); transform: translateX(3px); }
 .aside-stack .cardback + .cardback + .cardback { transform: translateX(6px); }
 .aside-stack span { display: block; margin-top: 8px; }
-.pickup-row { margin: 8px 0 0; text-align: center; min-height: 40px; }
+.coin {
+  position: absolute; right: 4%; top: 12px; width: 54px; height: 54px; border-radius: 50%;
+  display: grid; place-items: center; text-align: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 13px; line-height: 1; color: var(--ink);
+  background: radial-gradient(circle at 35% 30%, #fff3c4, var(--brass) 55%, #9a7420);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.35), inset 0 0 0 4px rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.5);
+}
+.coin.spin { animation: spin .7s ease-out; }
+@keyframes spin { from { transform: translateY(-40px) rotateX(1080deg); } }
+.pickup-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0 0; text-align: center; min-height: 40px; }
 .status {
   margin: 10px auto 0; max-width: 46ch; text-align: center; min-height: 2.9em;
   font-size: 16px;
@@ -291,6 +300,7 @@ kbd {
   .pile .card.enter { animation: none; }
   .hand .card { transition: none; }
   .gems b.bump { animation: none; }
+  .coin.spin { animation: none; }
 }
 </style>
 </head>
@@ -298,7 +308,7 @@ kbd {
 <div class="page" id="page">
   <header class="head">
     <h1>Amend<em>ment</em></h1>
-    <span class="meta">Version 0.8.0 · Ruleset 8 · <span id="record">No games completed</span></span>
+    <span class="meta">Version 0.9.0 · Ruleset 9 · <span id="record">No games completed</span></span>
     <div class="actions">
       <button class="btn" id="btn-sound" type="button" aria-pressed="true">Sound</button>
       <button class="btn" id="btn-four" type="button" aria-pressed="false">Four-colour suits</button>
@@ -321,9 +331,10 @@ kbd {
       <div class="aside-stack" aria-hidden="true"><div class="cardback"></div><div class="cardback"></div><div class="cardback"></div><span>6 set aside</span></div>
       <div>
         <div class="pile" id="pile"></div>
+        <div class="coin" id="coin" aria-hidden="true" hidden></div>
         <div class="pile-count" id="pile-count"></div>
         <p class="status" id="status" aria-hidden="true"></p>
-        <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button></p>
+        <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button> <button class="btn" id="btn-flip" type="button" hidden>Spend a blue gem: flip the coin</button></p>
       </div>
     </section>
 
@@ -342,7 +353,7 @@ kbd {
 
   <aside class="statute" id="statute" aria-label="Rules in force">
     <h2>Rules in force</h2>
-    <p class="sub">Ruleset 8. The winner of each game may amend this page.</p>
+    <p class="sub">Ruleset 9. The winner of each game may amend this page.</p>
 
     <h3>Rules</h3>
     <ol>
@@ -356,6 +367,7 @@ kbd {
       <li><b>§8</b><span>An ace is wild. A player can discard an ace on any card.</span></li>
       <li><b>§9</b><span>A player receives one green gem <i class="gem green" aria-hidden="true"></i> for each extra turn and one blue gem <i class="gem blue" aria-hidden="true"></i> for each game won. Gems persist over games. The game screen shows the tallies.</span></li>
       <li><b>§10</b><span>A player who must pick up can pay 5 green gems instead. The player then takes no cards, the pile stays, and the turn ends.</span></li>
+      <li><b>§11</b><span>A player can spend one blue gem to flip a coin. On heads, the opponent takes the top 5 cards of the pile. On tails, the player who spent the gem takes the top 2 cards. If the pile holds fewer cards, the player takes all of them.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -371,7 +383,8 @@ kbd {
       <li><b>D9</b><span>A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5.</span></li>
       <li><b>D10</b><span>A game that reaches 400 discards ends as a draw. A draw gives no amendment.</span></li>
       <li><b>D11</b><span>The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match.</span></li>
-      <li><b>D12</b><span>Blue gems have no effect on play. The count started at zero with ruleset 7. This browser stores the gems.</span></li>
+      <li><b>D12</b><span>The gem count started at zero with ruleset 7. This browser stores the gems.</span></li>
+      <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
     </ol>
     <p class="note">The defaults fill gaps in the rules. They are not rules, and a winner can replace them. Claude plays from public information only: its own hand and the cards that were shown.</p>
 
@@ -390,8 +403,8 @@ kbd {
 
 <script>
 'use strict';
-const VERSION = '0.8.0';
-const RULESET = 8;
+const VERSION = '0.9.0';
+const RULESET = 9;
 const PAY_COST = 5;
 const ASIDE = 6;
 const DRAW_AT = 400;
@@ -418,6 +431,7 @@ let commentsApi = null;
 let seen = new Set();
 let gems = null;
 let bumped = '';
+let spinCoin = false;
 
 const suitOf = id => SUITS[Math.floor(id / 13)];
 const cardName = id => `${RANK_NAMES[id % 13]} of ${suitOf(id).name}`;
@@ -469,6 +483,7 @@ const sfx = {
   sweep() { for (let i = 0; i < 5; i++) flick(0.34 + i * 0.04, 500 - i * 60, 0.5); },
   deal() { for (let i = 0; i < 6; i++) flick(i * 0.055, 1800 + (i % 2) * 500, 0.3); },
   deny() { tone(150, 0, 0.16, 'square', 0.05); },
+  coin() { [0, 0.07, 0.14, 0.21].forEach((t, i) => tone(2093 + (i % 2) * 400, t, 0.06, 'triangle', 0.06)); tone(1568, 0.34, 0.3, 'sine', 0.07); },
   pay() { [1319, 1047, 784].forEach((f, i) => tone(f, i * 0.08, 0.16, 'sine', 0.07)); },
   gem(colour) { const f = colour === 'green' ? 1319 : 1760; tone(f, 0.3, 0.25, 'sine', 0.07); tone(f * 1.5, 0.36, 0.3, 'sine', 0.05); },
   extra() { tone(659, 0.08, 0.1, 'triangle', 0.09); tone(880, 0.17, 0.16, 'triangle', 0.09); },
@@ -530,6 +545,8 @@ function newGame() {
     moves: 0,
     pickups: 0,
     pays: 0,
+    flips: 0,
+    lastFlip: null,
     removed: 0,
     counted: false,
     draft: '',
@@ -589,6 +606,29 @@ function payGems(player) {
   render();
 }
 
+function flipCoin(player) {
+  if (state.over || state.turn !== player || gems[player].blue < 1 || !state.pile.length) return;
+  gems[player].blue--;
+  store('amendment.gems', gems);
+  bumped = player + 'blue';
+  const heads = Math.random() < 0.5;
+  const other = player === 'you' ? 'claude' : 'you';
+  const target = heads ? other : player;
+  const taken = state.pile.splice(-(heads ? 5 : 2)).map(c => c.id);
+  state.hands[target].push(...taken);
+  state.hands[target].sort((x, y) => x - y);
+  if (target === 'you') state.youKnown.push(...taken);
+  state.flips++;
+  state.lastFlip = heads ? 'heads' : 'tails';
+  spinCoin = true;
+  sfx.coin();
+  const who = player === 'you' ? 'You spend a blue gem.' : 'Claude spends a blue gem.';
+  const gets = `${target === 'you' ? 'You take' : 'Claude takes'} ${taken.length} ${taken.length === 1 ? 'card' : 'cards'} from the pile: ${taken.map(cardName).join(', ')}.`;
+  state.status = `${who} The coin shows ${state.lastFlip}. ${gets} ${turnLine()}`;
+  say(state.status);
+  render();
+}
+
 function discard(player, id) {
   if (state.over || state.turn !== player || !isLegal(id)) return;
   const prev = topCard();
@@ -644,6 +684,8 @@ function scheduleClaude() {
   clearTimeout(timer);
   if (!state || state.over || state.turn !== 'claude') return;
   timer = setTimeout(() => {
+    // Claude spends a blue gem when you are near the end and the pile can give you 5 cards.
+    if (gems.claude.blue >= 1 && state.pile.length >= 5 && state.hands.you.length <= 5) { flipCoin('claude'); return; }
     const legal = legalMoves('claude');
     if (!legal.length) {
       // Claude pays in place of a pick-up only when its hand is small.
@@ -783,11 +825,20 @@ function render() {
   const pickHadFocus = document.activeElement === pickBtn;
   pickBtn.hidden = !mustPick;
   pickBtn.textContent = `Pick up the top ${Math.min(3, pile.length)} cards`;
+  const flipBtn = $('btn-flip');
+  const flipHadFocus = document.activeElement === flipBtn;
+  flipBtn.hidden = !(!locked && gems.you.blue >= 1 && pile.length > 0);
+  const coin = $('coin');
+  coin.hidden = !state.lastFlip;
+  coin.textContent = state.lastFlip === 'heads' ? 'Heads' : 'Tails';
+  coin.classList.remove('spin');
+  if (spinCoin) { void coin.offsetWidth; coin.classList.add('spin'); spinCoin = false; }
   const payBtn = $('btn-pay');
   const payHadFocus = document.activeElement === payBtn;
   payBtn.hidden = !(mustPick && gems.you.green >= PAY_COST);
-  if (mustPick && (hadFocus || pickHadFocus || payHadFocus)) pickBtn.focus();
-  else if ((hadFocus || pickHadFocus || payHadFocus) && count && !over) handEl.querySelector(`[data-i="${focusIdx}"]`).focus();
+  if (flipHadFocus && !flipBtn.hidden) flipBtn.focus();
+  else if (mustPick && (hadFocus || pickHadFocus || payHadFocus || flipHadFocus)) pickBtn.focus();
+  else if ((hadFocus || pickHadFocus || payHadFocus || flipHadFocus) && count && !over) handEl.querySelector(`[data-i="${focusIdx}"]`).focus();
 
   renderGems();
   renderResult();
@@ -821,7 +872,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
@@ -941,6 +992,7 @@ $('hand').addEventListener('keydown', e => {
 
 $('btn-pickup').addEventListener('click', () => { wantFocus = true; pickUp('you'); });
 $('btn-pay').addEventListener('click', () => { wantFocus = true; payGems('you'); });
+$('btn-flip').addEventListener('click', () => flipCoin('you'));
 
 const btnNew = $('btn-new');
 btnNew.addEventListener('click', () => {
