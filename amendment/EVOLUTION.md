@@ -70,7 +70,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 - Under the new §7, cards leave the game only through a flush. The deck grows after each pick-up, so a draw of 4 cards stays possible to the end of a game.
 - The joker reaches a hand only through a draw from the deck. In 300 simulated games, the joker went into the deck in all 300 games, and a player discarded it in 37 games, about 1 game in 8.
 - No game was a draw and no game stopped. The median length was 50 discards, and 90% of games ended within 76 discards (74 in ruleset 17). Claude won 199 games.
-- Wording note: the amendment text was "As soon as there are at least five cards in the discard deck, a joker is shuffled in". Claude read "discard deck" as the discard pile, and "shuffled in" as shuffled into the blind draw deck. The user must confirm this reading.
+- Wording note: the amendment text was "As soon as there are at least five cards in the discard deck, a joker is shuffled in". Claude read "discard deck" as the discard pile, and "shuffled in" as shuffled into the blind draw deck. The user confirmed this reading after game 22.
 - The user confirmed the reading of §19 after game 22: a draw of 4 cards is a choice on each turn, in place of a discard or a pick-up.
 
 ## Known properties of ruleset 17 (superseded)
