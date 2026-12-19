@@ -575,7 +575,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§2</b><span>To begin, set 6 cards aside face down. They form the blind draw deck and no player sees them. Divide the other 46 cards evenly, 23 to each player.</span></li>
       <li><b>§3</b><span>The winner may make one change: a new rule, a technical or design input, or a change to or removal of an existing rule.</span></li>
       <li><b>§4</b><span>The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands.</span></li>
-      <li><b>§5</b><span>A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 3 cards of the discard pile.</span></li>
+      <li><b>§5</b><span>A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck.</span></li>
       <li><b>§6</b><span>A player who discards a card of the same rank as the top card takes another turn.</span></li>
       <li><b>§7</b><span>After a pick-up, the rest of the discard pile goes to the blind draw deck. The deck is then shuffled.</span></li>
       <li><b>§8</b><span>An ace is wild. A player can discard an ace on any card.</span></li>
@@ -602,7 +602,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D5</b><span>The deck is shuffled before the deal.</span></li>
       <li><b>D6</b><span>On an empty discard pile, any card is a legal discard.</span></li>
       <li><b>D7</b><span>A pick-up ends the turn.</span></li>
-      <li><b>D8</b><span>If the pile holds fewer than 3 cards, the player picks up all of them.</span></li>
+      <li><b>D8</b><span>If the pile holds fewer than 2 cards, the player picks up all of them. If the deck is empty, the player picks up the top 3 cards of the pile. The other player does not see the card from the deck. The deck card is taken before the rest of the pile goes to the deck.</span></li>
       <li><b>D9</b><span>A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5.</span></li>
       <li><b>D10</b><span>A game that reaches 400 discards ends as a draw. A draw gives no amendment.</span></li>
       <li><b>D11</b><span>The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match.</span></li>
@@ -650,8 +650,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.20.1';
-const RULESET = 19;
+const VERSION = '0.21.0';
+const RULESET = 20;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const ASIDE = 6;
@@ -888,26 +888,40 @@ const legalMoves = player => state.hands[player].filter(isLegal);
 function turnLine() {
   if (state.turn === 'claude') return 'It is Claude\u2019s turn.';
   if (legalMoves('you').length) return 'It is your turn.';
-  return `It is your turn. You have no match. Pick up the top ${Math.min(3, state.pile.length)} cards${gems.you.green >= PAY_COST ? `, or pay ${PAY_COST} green gems` : ''}.`;
+  return `It is your turn. You have no match. ${pickWords()}${gems.you.green >= PAY_COST ? `, or pay ${PAY_COST} green gems` : ''}.`;
 }
 
+// \u00a75: a pick-up is the top 2 cards of the pile and 1 card from the draw deck.
+function pickCounts() {
+  const d = state.aside.length ? 1 : 0;
+  return { p: Math.min(3 - d, state.pile.length), d };
+}
+function pickWords() {
+  const { p, d } = pickCounts();
+  return `Pick up ${p} from the pile${d ? ' and 1 from the deck' : ''}`;
+}
 function pickUp(player) {
   if (state.over || state.give || state.turn !== player || legalMoves(player).length) return;
-  const taken = state.pile.splice(-3).map(c => c.id);
+  const cnt = pickCounts();
+  const taken = cnt.p ? state.pile.splice(-cnt.p).map(c => c.id) : [];
+  const blind = cnt.d ? state.aside.splice(0, 1) : [];
   const gone = state.pile.length;
   state.returned = (state.returned || 0) + gone;
   if (gone) addToDeck(state.pile.map(c => c.id)); // \u00a77: the rest of the pile goes to the draw deck
   state.pile.length = 0;
   if (player === 'you') state.youKnown.push(...taken);
-  state.hands[player].push(...taken);
+  state.hands[player].push(...taken, ...blind);
   state.hands[player].sort((x, y) => x - y);
   state.pickups++;
-  sfx.pickup(taken.length);
+  sfx.pickup(taken.length + blind.length);
   holdUntil = Math.max(holdUntil, Date.now() + flyCards(taken, player, boxOf('pile'), 0, true));
+  if (blind.length) holdUntil = Math.max(holdUntil, Date.now() + flyCards(blind, player, boxOf('deck'), 260, true, player === 'claude'));
   if (gone) sfx.sweep();
   state.turn = player === 'you' ? 'claude' : 'you';
   const who = player === 'you' ? 'You pick up' : 'Claude has no match. Claude picks up';
-  state.status = `${who} ${taken.length} ${taken.length === 1 ? 'card' : 'cards'}: ${taken.map(cardName).join(', ')}. ${gone ? `The other ${gone} ${gone === 1 ? 'card goes' : 'cards go'} to the draw deck. ` : ''}${turnLine()}`;
+  const pileWords = taken.length ? `${taken.length} ${taken.length === 1 ? 'card' : 'cards'} from the pile: ${taken.map(cardName).join(', ')}` : 'no card from the pile';
+  const deckWords = blind.length ? (player === 'you' ? `, and 1 card from the deck: ${cardName(blind[0])}` : ', and 1 card from the deck') : '';
+  state.status = `${who} ${pileWords}${deckWords}. ${gone ? `The other ${gone} ${gone === 1 ? 'card goes' : 'cards go'} to the draw deck. ` : ''}${turnLine()}`;
   say(state.status);
   render();
 }
@@ -1154,14 +1168,14 @@ function discard(player, id) {
       sfx.extra();
       if (player === 'claude') next = 'You miss a turn. Claude plays again.';
       else if (legalMoves('you').length) next = 'Claude misses a turn. Play again.';
-      else next = `Claude misses a turn. You play again, but you have no match. Pick up the top ${Math.min(3, state.pile.length)} cards${gems.you.green >= PAY_COST ? `, or pay ${PAY_COST} green gems` : ''}.`;
+      else next = `Claude misses a turn. You play again, but you have no match. ${pickWords()}${gems.you.green >= PAY_COST ? `, or pay ${PAY_COST} green gems` : ''}.`;
     }
     if (extra) {
       sfx.extra();
       award(player, 'green');
       if (player === 'claude') next = 'Rank match. Claude receives a green gem and takes another turn.';
       else if (legalMoves('you').length) next = 'Rank match. You receive a green gem. Take another turn.';
-      else next = `Rank match. You receive a green gem and another turn, but you have no match. Pick up the top ${Math.min(3, state.pile.length)} cards.`;
+      else next = `Rank match. You receive a green gem and another turn, but you have no match. ${pickWords()}.`;
     }
     state.status = `${who} the ${cardName(id)}.${reversed}${jokerNote} ${next}`;
     if (state.give) state.status = `${who} the ${cardName(id)}. ${extra ? `Rank match. ${player === 'you' ? 'You receive' : 'Claude receives'} a green gem. ` : ''}${jokerNote ? jokerNote.trim() + ' ' : ''}You hold more cards. Choose a card in your hand to give to Claude.`;
@@ -1382,7 +1396,7 @@ function render() {
   const mustPick = !locked && legalMoves('you').length === 0;
   const pickHadFocus = document.activeElement === pickBtn;
   pickBtn.hidden = !mustPick;
-  pickBtn.textContent = `Pick up the top ${Math.min(3, pile.length)} cards`;
+  { const { p, d } = pickCounts(); pickBtn.textContent = d ? `Pick up ${p} pile + 1 deck` : `Pick up the top ${p}`; pickBtn.setAttribute('aria-label', pickWords()); }
   // Jack-Queen-King flush (\u00a713)
   const fRow = $('flush-row'), fPanel = $('flush-panel');
   const fs = locked ? [] : flushSuits('you');

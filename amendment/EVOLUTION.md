@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.20.1**
-- Current ruleset: **19**
+- Current version: **0.21.0**
+- Current ruleset: **20**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 19)
+## Rules in force (ruleset 20)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -19,7 +19,7 @@ This document tracks the game as it changes. Git holds the version history of th
 | §2 | To begin, set 6 cards aside face down. They form the blind draw deck and no player sees them. Divide the other 46 cards evenly, 23 to each player. | Initial specification, changed by amendment 6 (game 6, Claude) and by amendment 20 (game 20, user) |
 | §3 | The winner may make one change: a new rule, a technical or design input for future rounds, or a change to or removal of an existing rule. | Initial specification |
 | §4 | The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which cannot be overridden. | Initial specification |
-| §5 | A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 3 cards of the discard pile. | Amendment 2 (game 2, user) |
+| §5 | A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck. | Amendment 2 (game 2, user), changed by amendment 23 (game 23, Claude). Before the change, the pick-up was the top 3 cards of the pile. |
 | §6 | A player who discards a card of the same rank as the top card takes another turn. | Amendment 4 (game 4, Claude) |
 | §7 | After a pick-up, the rest of the discard pile goes to the blind draw deck. The deck is then shuffled. | Amendment 5 (game 5, Claude), changed by amendment 21 (game 21, Claude). Before the change, the rest of the pile left the game. |
 | §8 | An ace is wild. A player can discard an ace on any card. | Amendment 7 (game 7, Claude, second proposal) |
@@ -36,7 +36,7 @@ This document tracks the game as it changes. Git holds the version history of th
 | §19 | The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up. | Amendment 20 (game 20, user) |
 | §20 | As soon as the discard pile holds at least 5 cards, a joker is shuffled into the blind draw deck. The winner of the first game in which a joker is played receives a bonus: that winner determines what the joker does. | Amendment 22 (game 22, user) |
 
-## Table defaults (ruleset 19)
+## Table defaults (ruleset 20)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -49,7 +49,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D5 | The deck is shuffled before the deal. | Usual card game convention. |
 | D6 | On an empty discard pile, any card is a legal discard. | §5 names no match for an empty pile. |
 | D7 | A pick-up ends the turn. | §5 does not say if the player then discards. |
-| D8 | If the pile holds fewer than 3 cards, the player picks up all of them. | §5 does not cover a short pile. |
+| D8 | If the pile holds fewer than 2 cards, the player picks up all of them. If the deck is empty, the player picks up the top 3 cards of the pile. The other player does not see the card from the deck. The player takes the deck card before the rest of the pile goes to the deck. | §5 does not state these points. Changed in ruleset 20. |
 | D9 | A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5. | Stated in the proposal for §6. |
 | D11 | The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match under §6. | §8 does not say what follows an ace. |
 | D21 | One joker goes into the deck in each game, the first time that the pile holds 5 cards. Until a winner determines its effect, a joker can be discarded on any card, and any card can follow it. A joker is played when a player discards it. The bonus is in addition to the amendment of §3, and the loser cannot object to it. | §20 does not state these points. |
@@ -64,7 +64,13 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of rulesets 18 and 19
+## Known properties of ruleset 20
+
+- Each pick-up now brings one unknown card into a hand. The opponent does not know that card.
+- The joker reaches a hand more frequently. In 300 simulated games, a player discarded the joker in 73 games, about 1 game in 4 (1 game in 8 in ruleset 19).
+- No game was a draw and no game stopped. The median length was 50 discards, and 90% of games ended within 78 discards. Claude won 203 games.
+
+## Known properties of rulesets 18 and 19 (superseded)
 
 - Ruleset 18 is the change to §7. Ruleset 19 adds the joker of §20. The two went live together in version 0.20.0.
 - Under the new §7, cards leave the game only through a flush. The deck grows after each pick-up, so a draw of 4 cards stays possible to the end of a game.
@@ -265,6 +271,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 20 | 16 | User (first discard: user, 58 discards, 7 pick-ups, 6 payments, 1 coin flip, 4 reversals, 2 bottom cards taken, 1 missed turn, 5 cards given) | Rule: the set-aside pile becomes a blind draw deck. When cards are added to it, it is reshuffled, with subtle and fast animations. A player may choose to draw four blind draw deck cards instead of one. The user noted that this anchors future updates. | None. Claude did not object. | Adopted as §19 in version 0.18.0, ruleset 17, with default D20 and input T35. §2 changed its wording. Received through the page (T6). |
 | 21 | 16 | Claude (first discard: Claude, 45 discards, 0 pick-ups, 2 payments, 5 reversals, 4 bottom cards taken, 1 missed turn, 4 cards given) | Change to §7: after a pick-up, the rest of the discard pile goes to the blind draw deck, and the deck is then shuffled. | None. The user accepted. | Adopted in version 0.20.0 as ruleset 18. |
 | 22 | 17 | User (first discard: Claude, 58 discards, 3 pick-ups, 4 payments, 1 coin flip, 6 reversals, 4 bottom cards taken, 3 missed turns, 4 cards given, 0 blind draws) | Rule: as soon as there are at least five cards in the discard deck, a joker is shuffled in. The winner of the first game where a joker is played gets a bonus of determining what the joker does. | None. Claude did not object. | Adopted as §20 in version 0.20.0, ruleset 19, with default D21 and input T36. Received through the page (T6). |
+| 23 | 19 | Claude (first discard: Claude, 47 discards, 2 pick-ups, 36 cards returned to the deck, 3 payments, 7 reversals, 4 bottom cards taken, 2 missed turns, 3 cards given, 0 blind draws, joker not played) | Change to §5: a player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck. | None. The user accepted. | Adopted in version 0.21.0, ruleset 20. Default D8 changed. |
 
 ## Version history
 
@@ -302,3 +309,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.18.0 | 17 | 2026-12-19 | Amendment 20: the blind draw deck (§19). New default D20. Deck button, shuffle and draw animations (T35). |
 | 0.20.0 | 19 | 2026-12-19 | Amendment 21: the rest of the pile goes to the draw deck after a pick-up (§7 changed, ruleset 18). Amendment 22: the joker (§20, ruleset 19). New default D21. Joker card and bonus panel (T36). Version 0.19.0 was not released. |
 | 0.20.1 | 19 | 2026-12-19 | Sound fix for a change of the output on the iPhone (T37). No rule change. |
+| 0.21.0 | 20 | 2026-12-19 | Amendment 23: a pick-up is 2 cards from the pile and 1 card from the draw deck (§5 changed). Default D8 changed. |
