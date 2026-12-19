@@ -349,6 +349,23 @@ button { font: inherit; color: inherit; }
 .card.fly { position: fixed; z-index: 12; pointer-events: none; margin: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), 0 0 0 2px var(--brass), 0 10px 18px rgba(0,0,0,.55); }
 .btn.locked { opacity: .6; cursor: not-allowed; border-style: dashed; text-decoration: none; }
 .btn.locked:hover { background: transparent; border-color: var(--muted); }
+.hand.swap, .fan.swap { animation: handSwap .7s 2.4s ease backwards; }
+@keyframes handSwap { 0% { opacity: 0; transform: scale(.82) rotate(-3deg); } 60% { opacity: 1; transform: scale(1.04); } }
+.wheel-show { position: fixed; inset: 0; z-index: 21; pointer-events: none; display: grid; place-items: center; }
+.wheel-show .veil { position: absolute; inset: 0; background: rgba(8,22,27,.88); animation: veil 3.2s ease both; }
+.wheel-stage { position: relative; display: grid; justify-items: center; gap: 14px; animation: veil 3.2s ease both; }
+.wheel-who { margin: 0; font-family: var(--font-display); font-size: clamp(22px, 4vw, 32px); font-weight: 700; color: var(--text); }
+.wheel-box { position: relative; width: min(64vw, 300px); aspect-ratio: 1; }
+.wheel { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 5px var(--brass), 0 0 0 8px var(--rim), 0 14px 40px rgba(0,0,0,.7); transform: rotate(var(--end)); animation: wheelSpin 1.9s cubic-bezier(.12,.75,.2,1) both; }
+@keyframes wheelSpin { from { transform: rotate(0deg); } to { transform: rotate(var(--end)); } }
+.wheel span { position: absolute; inset: 0; display: grid; justify-items: center; align-content: start; padding-top: 9%; }
+.wheel span b { color: #fff; font-size: clamp(11px, 3vw, 14px); font-weight: 700; letter-spacing: .02em; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.wheel-pin { position: absolute; left: 50%; top: -14px; width: 0; height: 0; z-index: 2; transform: translateX(-50%); border: 12px solid transparent; border-top: 22px solid var(--ivory); filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.wheel-res { margin: 0; text-align: center; color: var(--text); animation: wheelRes 3.2s ease both; }
+.wheel-res b { display: block; font-family: var(--font-display); font-size: clamp(24px, 5vw, 36px); line-height: 1.1; }
+.wheel-res span { font-size: 15px; font-weight: 700; }
+.wheel-res.good span { color: #7fe0a0; } .wheel-res.bad span { color: #ff9aa3; } .wheel-res.neutral span { color: #9cc8ff; }
+@keyframes wheelRes { 0%, 58% { opacity: 0; transform: translateY(10px); } 66%, 100% { opacity: 1; transform: none; } }
 .hand-empty { color: var(--muted); padding: 16px 0; }
 
 /* Result */
@@ -476,6 +493,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
   .gems b.bump { animation: none; }
   .coin.spin { animation: none; }
   .pile.flip { animation: none; }
+  .hand.swap, .fan.swap, .wheel, .wheel-res, .wheel-stage, .wheel-show .veil { animation: none; }
   .aside-stack.shuffle .cardback { animation: none; }
   .hand .card.in-flush { animation: none; }
   .court.new { animation: none; }
@@ -562,6 +580,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
     </section>
 
     <div class="flush-show" id="flush-show" aria-hidden="true" hidden></div>
+    <div class="wheel-show" id="wheel-show" aria-hidden="true" hidden></div>
     <div id="result-host"></div>
   </main>
 
@@ -590,7 +609,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§17</b><span>When a player discards a jack, the player with more cards gives one card of their choice to the other player.</span></li>
       <li><b>§18</b><span>The loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others.</span></li>
       <li><b>§19</b><span>The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up.</span></li>
-      <li><b>§20</b><span>As soon as the discard pile holds at least 5 cards, a joker is shuffled into the blind draw deck. The winner of the first game in which a joker is played receives a bonus: that winner determines what the joker does.</span></li>
+      <li><b>§20</b><span>As soon as the discard pile holds at least 5 cards, a joker is shuffled into the blind draw deck. The winner of the first game in which a joker is played determines what the joker does. Claude won that game, game 24, and adopted the wheel that the user designed.</span></li>
+      <li><b>§21</b><span>When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 5 green gems. Three results are neutral: the pile reverses, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -613,7 +633,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
       <li><b>D19</b><span>The loser starts with 20 cards, the winner with 23, and 9 cards are set aside. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
-      <li><b>D21</b><span>One joker goes into the deck in each game, the first time that the pile holds 5 cards. Until a winner determines its effect, a joker can be discarded on any card, and any card can follow it. A joker is played when a player discards it. The bonus is in addition to the amendment of §3, and the loser cannot object to it.</span></li>
+      <li><b>D21</b><span>One joker goes into the deck in each game, the first time that the pile holds 5 cards. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. After a swap, Claude knows your hand, because it held those cards.</span></li>
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
     </ol>
@@ -627,7 +647,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <dt><span class="fx" aria-hidden="true"><i class="f-wild">★</i></span> Wild</dt><dd>An ace, or a number that a flush made wild. It matches any card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-reverse">⇅</i></span> Queen</dt><dd>A queen reverses the pile. The small card at the left of the pile shows the bottom card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-give">↓</i></span> 2</dt><dd>A 2 gives the bottom card of the pile to the opponent.</dd>
-      <dt><span class="fx" aria-hidden="true"><i class="f-joker">?</i></span> Joker</dt><dd>A joker matches any card, and any card can follow it. Its effect is not determined yet.</dd>
+      <dt><span class="fx" aria-hidden="true"><i class="f-joker">↻</i></span> Joker</dt><dd>The joker matches any card and spins the wheel of §21. Green results are good for the player of the joker, blue results are neutral, and the red result is bad.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-pass">⇄</i></span> Jack</dt><dd>The player with more cards gives one card to the other player. When you give, a dashed line shows around your hand. Select the card to give.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-skip">×</i></span> King</dt><dd>A king makes the opponent miss a turn.</dd>
       <dt>Flush</dt><dd>With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels. A gold edge marks the three cards in your hand.</dd>
@@ -650,8 +670,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.21.0';
-const RULESET = 20;
+const VERSION = '0.22.0';
+const RULESET = 21;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const ASIDE = 6;
@@ -666,7 +686,7 @@ const SUITS = [
   { key: 'j', name: 'joker', glyph: '\u2726' },
 ];
 const JOKER = 52; // \u00a720
-const JOKER_OPEN = true; // the effect of the joker is not determined yet
+const JOKER_OPEN = false; // \u00a721: the joker spins a wheel (bonus of game 24)
 const rk = id => (id === JOKER ? 13 : id % 13);
 const st = id => (id === JOKER ? 4 : Math.floor(id / 13));
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'JK'];
@@ -688,6 +708,7 @@ let gems = null;
 let bumped = '';
 let spinCoin = false;
 let pileFlip = false;
+let handSwap = false;
 let deckArm = false, deckArmTimer = 0, deckShuffle = false;
 let flipAsk = false;
 let showFlush = null;
@@ -889,6 +910,58 @@ function turnLine() {
   if (state.turn === 'claude') return 'It is Claude\u2019s turn.';
   if (legalMoves('you').length) return 'It is your turn.';
   return `It is your turn. You have no match. ${pickWords()}${gems.you.green >= PAY_COST ? `, or pay ${PAY_COST} green gems` : ''}.`;
+}
+
+// \u00a721: the joker spins a wheel of 8 results. 4 are good for the player of the joker, 3 are neutral, 1 is bad.
+const WHEEL = [
+  { name: 'The opponent draws 3', kind: 'good', short: 'they +3' },
+  { name: 'Swap hands', kind: 'neutral', short: 'swap' },
+  { name: 'Give 2 cards', kind: 'good', short: 'give 2' },
+  { name: 'Pile reverses', kind: 'neutral', short: 'reverse' },
+  { name: 'Play again', kind: 'good', short: 'again' },
+  { name: 'The player draws 3', kind: 'bad', short: 'self +3' },
+  { name: '5 green gems', kind: 'good', short: '5 gems' },
+  { name: 'Each draws 1', kind: 'neutral', short: '+1 each' },
+];
+let wheelShow = null;
+const WHEEL_MS = 2900;
+function deckTo(player, n) {
+  const t = state.aside.splice(0, n);
+  if (!t.length) return t;
+  state.hands[player].push(...t);
+  state.hands[player].sort((x, y) => x - y);
+  holdUntil = Math.max(holdUntil, Date.now() + flyCards(t, player, boxOf('deck'), reduced.matches ? 0 : WHEEL_MS - 300, false, player === 'claude'));
+  return t;
+}
+function spinWheel(player, k) {
+  const other = player === 'you' ? 'claude' : 'you';
+  const P = player === 'you' ? 'You' : 'Claude', O = other === 'you' ? 'You' : 'Claude';
+  const cards = n => `${n} ${n === 1 ? 'card' : 'cards'}`;
+  const drew = (who, t) => !t.length ? `The deck is empty, so ${who === 'you' ? 'you draw' : 'Claude draws'} no card.` : who === 'you' ? `You draw ${cards(t.length)} from the deck: ${t.map(cardName).join(', ')}.` : `Claude draws ${cards(t.length)} from the deck.`;
+  let text = '', skip = false;
+  if (k === 0) text = drew(other, deckTo(other, 3));
+  else if (k === 1) {
+    const mine = state.hands.you; state.hands.you = state.hands.claude; state.hands.claude = mine;
+    state.youKnown = state.hands.you.slice(); // Claude held these cards, so it knows them
+    handSwap = true;
+    text = `The players swap hands. You now hold ${cards(state.hands.you.length)}, and Claude holds ${state.hands.claude.length}.`;
+  } else if (k === 2) {
+    const h = state.hands[player], n = Math.min(2, h.length - 1), given = [];
+    for (let i = 0; i < n; i++) { const c = h[Math.floor(Math.random() * h.length)]; moveCard(player, other, c); given.push(c); }
+    if (given.length) holdUntil = Math.max(holdUntil, Date.now() + flyCards(given, other, boxOf(player), reduced.matches ? 0 : WHEEL_MS - 300, true));
+    text = given.length ? `${O} ${other === 'you' ? 'take' : 'takes'} ${cards(given.length)} at random from ${player === 'you' ? 'your hand' : 'the hand of Claude'}: ${given.map(cardName).join(', ')}.` : `${P} ${player === 'you' ? 'hold' : 'holds'} one card only, so no card moves.`;
+  } else if (k === 3) {
+    if (state.pile.length >= 2) { state.pile.reverse(); state.reversals++; pileFlip = true; justPlayed = false; text = `The pile reverses. The top card is now the ${cardName(topCard())}.`; }
+    else text = 'The pile holds one card, so it does not change.';
+  } else if (k === 4) skip = true;
+  else if (k === 5) text = drew(player, deckTo(player, 3));
+  else if (k === 6) { gems[player].green += 5; store('amendment.gems', gems); bumped = player + 'green'; text = `${P} ${player === 'you' ? 'receive' : 'receives'} 5 green gems.`; }
+  else { const a = deckTo(player, 1), b = deckTo(other, 1); text = `${drew(player, a)} ${drew(other, b)}`; }
+  state.wheels = (state.wheels || 0) + 1;
+  wheelShow = { k, by: player };
+  holdUntil = Math.max(holdUntil, Date.now() + (reduced.matches ? 1800 : WHEEL_MS + 400));
+  sfx.coin();
+  return { text, skip };
 }
 
 // \u00a75: a pick-up is the top 2 cards of the pile and 1 card from the draw deck.
@@ -1143,14 +1216,23 @@ function discard(player, id) {
     } else state.give = true;
   }
   let jokerNote = '';
-  if (id === JOKER) { state.jokerPlayed = true; jokerNote = ' Any card can follow the joker.'; }
+  let wheelSkip = false;
+  if (id === JOKER) {
+    state.jokerPlayed = true;
+    if (hand.length) {
+      const k = Math.floor(Math.random() * WHEEL.length);
+      const res = spinWheel(player, k);
+      wheelSkip = res.skip;
+      jokerNote = ` The wheel stops on \u201c${WHEEL[k].name}\u201d.${res.text ? ' ' + res.text : ''}${topCard() === JOKER ? ' Any card can follow the joker.' : ''}`;
+    } else jokerNote = '';
+  }
   if (!state.jokerIn && state.pile.length >= 5) {
     state.jokerIn = true;
     addToDeck([JOKER]);
     sfx.deal();
     jokerNote += ' The pile holds 5 cards, so a joker goes into the draw deck.';
   }
-  const left = hand.length;
+  const left = state.hands[player].length;
   const who = player === 'you' ? 'You discard' : 'Claude discards';
   if (left === 0) {
     finish(player, `${who} the ${cardName(id)}.`);
@@ -1160,7 +1242,7 @@ function discard(player, id) {
     state.status = `${who} the ${cardName(id)}. The game reaches ${DRAW_AT} discards and ends as a draw.`;
   } else {
     const extra = prev !== null && rk(prev) === rk(id);
-    const skip = !extra && rk(id) === 12; // \u00a716: the opponent misses a turn
+    const skip = !extra && (rk(id) === 12 || wheelSkip); // \u00a716 and the wheel: the opponent misses a turn
     if (!extra && !skip) state.turn = player === 'you' ? 'claude' : 'you';
     let next = turnLine();
     if (skip) {
@@ -1236,6 +1318,7 @@ function scheduleClaude() {
       let score;
       if (state.hands.claude.length === 1) score = -1000;
       else if (top !== null && rk(top) === rk(id)) score = own ? -100 - own : 100; // rank match: extra turn, or a forced pick-up
+      else if (id === JOKER) score = -70; // the wheel is good for the player in 4 cases of 8, bad in 1
       else if (rk(id) === 10 && state.hands.claude.length - 1 !== state.hands.you.length) score = state.hands.claude.length - 1 > state.hands.you.length ? -40 - own : 40; // jack: Claude gives a card, or takes one
       else if (rk(id) === 12) score = own ? -60 - own : 60; // king: Claude plays again, or must pick up
       else {
@@ -1258,7 +1341,7 @@ const FX = {
   wild: { key: 'wild', glyph: '\u2605', word: 'wild', say: 'wild' },
   reverse: { key: 'reverse', glyph: '\u21C5', word: 'reverse', say: 'reverses the pile' },
   give: { key: 'give', glyph: '\u2193', word: 'give', say: 'gives the bottom card to the opponent' },
-  joker: { key: 'joker', glyph: '?', word: 'joker', say: 'matches any card, effect not determined yet' },
+  joker: { key: 'joker', glyph: '\u21BB', word: 'wheel', say: 'matches any card and spins the wheel' },
   pass: { key: 'pass', glyph: '\u21C4', word: 'pass', say: 'the player with more cards gives one card' },
   skip: { key: 'skip', glyph: '\u00D7', word: 'skip', say: 'the opponent misses a turn' },
 };
@@ -1359,6 +1442,9 @@ function render() {
 
   // Hand
   const handEl = $('hand');
+  for (const el of [handEl, $('fan')]) { el.classList.remove('swap'); if (handSwap) { void el.offsetWidth; el.classList.add('swap'); } }
+  handSwap = false;
+  renderWheel();
   const hadFocus = wantFocus || handEl.contains(document.activeElement);
   wantFocus = false;
   handEl.textContent = '';
@@ -1571,7 +1657,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
@@ -1781,6 +1867,24 @@ $('deck').addEventListener('click', () => {
   $('deck').focus();
   say($('deck').getAttribute('aria-label'));
 });
+
+/* ---------- Joker wheel ---------- */
+let wheelTimer = 0;
+function renderWheel() {
+  if (!wheelShow) return;
+  const { k, by } = wheelShow; wheelShow = null;
+  const host = $('wheel-show');
+  const n = WHEEL.length, step = 360 / n;
+  const col = { good: '#1c7439', neutral: '#1b5aa3', bad: '#8a1620' };
+  const stops = WHEEL.map((w, i) => `${col[w.kind]} ${i * step}deg ${(i + 1) * step - 1.2}deg, #f6f1e4 ${(i + 1) * step - 1.2}deg ${(i + 1) * step}deg`).join(', ');
+  const labels = WHEEL.map((w, i) => `<span style="transform: rotate(${i * step + step / 2}deg)"><b>${w.short}</b></span>`).join('');
+  const end = 360 * 4 + (360 - (k * step + step / 2));
+  host.innerHTML = `<div class="veil"></div><div class="wheel-stage"><p class="wheel-who">${by === 'you' ? 'You play the joker' : 'Claude plays the joker'}</p><div class="wheel-box"><i class="wheel-pin"></i><div class="wheel" style="--end: ${end}deg; background: conic-gradient(${stops})">${labels}</div></div><p class="wheel-res ${WHEEL[k].kind}"><b>${WHEEL[k].name}</b><span>${WHEEL[k].kind === 'good' ? 'Good for the player of the joker' : WHEEL[k].kind === 'bad' ? 'Bad for the player of the joker' : 'Neutral'}</span></p></div>`;
+  host.hidden = false;
+  clearTimeout(wheelTimer);
+  wheelTimer = setTimeout(() => { host.hidden = true; host.textContent = ''; }, reduced.matches ? 1800 : WHEEL_MS + 300);
+  setTimeout(() => { const kind = WHEEL[k].kind; if (kind === 'good') sfx.extra(); else if (kind === 'bad') sfx.deny(); else sfx.reverse(); }, reduced.matches ? 0 : 1900);
+}
 
 /* ---------- Play history ---------- */
 function openLog() {
