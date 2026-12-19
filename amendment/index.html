@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amendment card game</title>
-<meta name="claude:search" content="Amendment is a two-player card game against Claude with a standard 52-card deck. Each player starts with 26 cards and discards one card per turn that matches the top card in suit or rank, or picks up three cards; the first player with no cards wins and may then amend the rules. The page shows a dark petrol card table with ivory cards, a discard pile, and a statute panel that lists the rules in force. It works with mouse or keyboard. Also known as a shedding game or a self-amending rules game.">
+<meta name="claude:search" content="Amendment is a two-player card game against Claude with a standard 52-card deck. Each player starts with 26 cards and discards one card per turn that matches the top card in suit or rank, or picks up three cards; the first player with no cards wins and may then amend the rules. The page shows a dark petrol card table with ivory cards, a discard pile, and a statute panel that lists the rules in force. It works with mouse or keyboard and has optional sound effects. Also known as a shedding game or a self-amending rules game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -285,8 +285,9 @@ kbd {
 <div class="page" id="page">
   <header class="head">
     <h1>Amend<em>ment</em></h1>
-    <span class="meta">Version 0.2.0 · Ruleset 2 · <span id="record">No games completed</span></span>
+    <span class="meta">Version 0.2.1 · Ruleset 2 · <span id="record">No games completed</span></span>
     <div class="actions">
+      <button class="btn" id="btn-sound" type="button" aria-pressed="true">Sound</button>
       <button class="btn" id="btn-four" type="button" aria-pressed="false">Four-colour suits</button>
       <button class="btn" id="btn-new" type="button">New game</button>
     </div>
@@ -354,6 +355,7 @@ kbd {
       <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move along your hand</dd>
       <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Go to the first or last card</dd>
       <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd>Discard the selected card, or press the pick-up button</dd>
+      <dt>Sound</dt><dd>The Sound button turns the effects on or off</dd>
       <dt>Mouse</dt><dd>Click a card to discard it. Dimmed cards do not match.</dd>
     </dl>
   </aside>
@@ -363,7 +365,7 @@ kbd {
 
 <script>
 'use strict';
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const RULESET = 2;
 const SUITS = [
   { key: 's', name: 'spades', glyph: '\u2660\uFE0E' },
@@ -396,6 +398,51 @@ function store(key, value) {
   } catch (e) { return null; }
 }
 
+/* ---------- Sound: all effects are synthesized in the page ---------- */
+let actx = null;
+let soundOn = store('amendment.sound') !== false;
+function audio() {
+  if (!soundOn) return null;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume().catch(() => {});
+    return actx.state === 'running' ? actx : null;
+  } catch (e) { return null; }
+}
+function tone(freq, at, dur, type, vol) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + at;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol || 0.1, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function flick(at, pitch, vol) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + at, len = 0.09;
+  const buf = a.createBuffer(1, Math.ceil(a.sampleRate * len), a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  const src = a.createBufferSource(); src.buffer = buf;
+  const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = pitch; f.Q.value = 0.9;
+  const g = a.createGain(); g.gain.value = vol || 0.5;
+  src.connect(f).connect(g).connect(a.destination);
+  src.start(t);
+}
+const sfx = {
+  discard(by) { flick(0, by === 'you' ? 2400 : 1500); tone(by === 'you' ? 196 : 147, 0.01, 0.09, 'sine', 0.12); },
+  pickup(n) { for (let i = 0; i < n; i++) flick(i * 0.1, 800 + i * 150, 0.6); },
+  deal() { for (let i = 0; i < 6; i++) flick(i * 0.055, 1800 + (i % 2) * 500, 0.3); },
+  deny() { tone(150, 0, 0.16, 'square', 0.05); },
+  mustPick() { tone(330, 0.3, 0.12, 'triangle', 0.09); tone(247, 0.43, 0.2, 'triangle', 0.09); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25 + i * 0.11, 0.3, 'triangle', 0.11)); },
+  lose() { [392, 330, 262].forEach((f, i) => tone(f, 0.25 + i * 0.17, 0.36, 'sine', 0.11)); },
+};
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, audio, true);
+
 /* ---------- Game logic ---------- */
 function newGame() {
   const deck = Array.from({ length: 52 }, (_, i) => i);
@@ -423,6 +470,7 @@ function newGame() {
   };
   focusIdx = 0;
   say(state.status);
+  sfx.deal();
 }
 
 const topCard = () => state.pile.length ? state.pile[state.pile.length - 1].id : null;
@@ -441,6 +489,7 @@ function pickUp(player) {
   state.hands[player].push(...taken);
   state.hands[player].sort((x, y) => x - y);
   state.pickups++;
+  sfx.pickup(taken.length);
   state.turn = player === 'you' ? 'claude' : 'you';
   const who = player === 'you' ? 'You pick up' : 'Claude has no match. Claude picks up';
   state.status = `${who} ${taken.length} ${taken.length === 1 ? 'card' : 'cards'}: ${taken.map(cardName).join(', ')}. ${turnLine()}`;
@@ -462,10 +511,12 @@ function discard(player, id) {
   });
   state.moves++;
   justPlayed = true;
+  sfx.discard(player);
   const left = hand.length;
   const who = player === 'you' ? 'You discard' : 'Claude discards';
   if (left === 0) {
     state.over = player;
+    if (player === 'you') sfx.win(); else sfx.lose();
     state.status = `${who} the ${cardName(id)}. ${player === 'you' ? 'You win.' : 'Claude wins.'}`;
     if (!state.counted) {
       state.counted = true;
@@ -476,6 +527,7 @@ function discard(player, id) {
   } else {
     state.turn = player === 'you' ? 'claude' : 'you';
     state.status = `${who} the ${cardName(id)}. ${turnLine()}`;
+    if (state.turn === 'you' && !legalMoves('you').length) sfx.mustPick();
   }
   say(state.status);
   render();
@@ -702,12 +754,14 @@ $('hand').addEventListener('click', e => {
   focusIdx = +btn.dataset.i;
   if (state.over) return;
   if (state.turn !== 'you') {
+    sfx.deny();
     state.status = 'Wait. It is Claude\u2019s turn.';
     $('status').textContent = state.status;
     say(state.status);
     return;
   }
   if (!isLegal(+btn.dataset.id)) {
+    sfx.deny();
     const need = legalMoves('you').length ? 'Discard a card of the same suit or the same rank.' : 'You have no match. Use the pick-up button.';
     state.status = `The ${cardName(+btn.dataset.id)} does not match the ${cardName(topCard())}. ${need}`;
     $('status').textContent = state.status;
@@ -750,6 +804,15 @@ btnNew.addEventListener('click', () => {
   btnNew.textContent = 'New game';
   newGame();
   render();
+});
+
+const btnSound = $('btn-sound');
+btnSound.setAttribute('aria-pressed', String(soundOn));
+btnSound.addEventListener('click', () => {
+  soundOn = !soundOn;
+  btnSound.setAttribute('aria-pressed', String(soundOn));
+  store('amendment.sound', soundOn);
+  if (soundOn) { audio(); sfx.discard('you'); }
 });
 
 const btnFour = $('btn-four');

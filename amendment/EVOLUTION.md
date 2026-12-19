@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.2.0**
+- Current version: **0.2.1**
 - Current ruleset: **2**
 
 ## Version scheme
@@ -59,6 +59,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T6 | The page offers the amendment step. If the user wins, the page takes the amendment text and sends it to the Claude session. If Claude wins, the page sends a request to the session for the amendment from Claude. | Amendment 1 (game 1, user) |
 | T7 | Claude counts cards. It prefers the legal discard that leaves the user the fewest matches. | Implementation choice for ruleset 2 |
 | T8 | The page dims cards that do not match. It shows a pick-up button only when the user has no match. | Implementation choice for ruleset 2 |
+| T9 | The game has sound effects: deal, discard, pick-up, no match, must pick up, win, and loss. The page synthesizes all sounds. A Sound button turns them off. | Amendment 3 (game 3, user) |
 
 ## Amendment log
 
@@ -66,6 +67,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 |------|---------|--------|----------------|-----------|---------------|
 | 1 | 1 | User (first discard: user, 51 discards) | Technical: the artifact includes the offer to the user to make a rule, fed back to the session, or prompts Claude for a rule update if Claude wins. | None. Claude did not object. | Adopted as T6 in version 0.1.1. |
 | 2 | 1 | User (first discard: user, 51 discards) | Rule: a play must be suit on same suit or number on same. If the player cannot play, they must pick up the top 3 cards. | None. Claude did not object. | Adopted as §5 in version 0.2.0, ruleset 2. Received through the page (T6). |
+| 3 | 2 | User (first discard: Claude, 51 discards, 1 pick-up) | Design: sound effects should be part of the game. | None. Claude did not object. | Adopted as T9 in version 0.2.1. No rule change. |
 
 ## Version history
 
@@ -74,3 +76,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.1.0 | 1 | 2026-12-18 | First release. Initial rules §1 to §4, table defaults D1 to D5. |
 | 0.1.1 | 1 | 2026-12-19 | Amendment 1: the page sends the winner's amendment, or a request for Claude's amendment, to the Claude session (T6). No rule change. |
 | 0.2.0 | 2 | 2026-12-19 | Amendment 2: matching rule and pick-up rule (§5). New defaults D6 to D8. D3 changed. Claude now counts cards (T7). |
+| 0.2.1 | 2 | 2026-12-19 | Amendment 3: sound effects (T9). No rule change. |
