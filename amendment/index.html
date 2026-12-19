@@ -275,6 +275,7 @@ button { font: inherit; color: inherit; }
 .fx .f-wild { background: var(--brass); color: var(--ink); }
 .fx .f-reverse { background: #1b5aa3; }
 .fx .f-give { background: #1c7439; }
+.fx .f-joker { background: #6a3d9a; border-radius: 3px; transform: rotate(45deg); }
 .fx .f-pass { background: #6a3d9a; border-radius: 50% 50% 3px 3px; }
 .fx .f-skip { background: #8a1620; border-radius: 3px; }
 .statute dt .fx { position: static; display: inline-grid; --cw: 62px; vertical-align: -3px; }
@@ -301,6 +302,8 @@ button { font: inherit; color: inherit; }
   user-select: none;
 }
 .card.s-h, .card.s-d { color: var(--red); }
+.card.s-j { color: #6a3d9a; background: linear-gradient(155deg, #fffdf6, #efe6f7 55%, #dccdea); }
+.card.s-j .idx b { font-size: .62em; letter-spacing: .02em; }
 .four .card.s-d { color: var(--blue); }
 .four .card.s-c { color: var(--green); }
 .card .idx {
@@ -574,7 +577,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§4</b><span>The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands.</span></li>
       <li><b>§5</b><span>A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 3 cards of the discard pile.</span></li>
       <li><b>§6</b><span>A player who discards a card of the same rank as the top card takes another turn.</span></li>
-      <li><b>§7</b><span>After a pick-up, the rest of the discard pile leaves the game.</span></li>
+      <li><b>§7</b><span>After a pick-up, the rest of the discard pile goes to the blind draw deck. The deck is then shuffled.</span></li>
       <li><b>§8</b><span>An ace is wild. A player can discard an ace on any card.</span></li>
       <li><b>§9</b><span>A player receives one green gem <i class="gem green" aria-hidden="true"></i> for each extra turn and one blue gem <i class="gem blue" aria-hidden="true"></i> for each game won. Gems persist over games. The game screen shows the tallies.</span></li>
       <li><b>§10</b><span>A player who must pick up can pay 5 green gems instead. The player then takes no cards, the pile stays, and the turn ends.</span></li>
@@ -587,6 +590,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§17</b><span>When a player discards a jack, the player with more cards gives one card of their choice to the other player.</span></li>
       <li><b>§18</b><span>The loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others.</span></li>
       <li><b>§19</b><span>The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up.</span></li>
+      <li><b>§20</b><span>As soon as the discard pile holds at least 5 cards, a joker is shuffled into the blind draw deck. The winner of the first game in which a joker is played receives a bonus: that winner determines what the joker does.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -608,7 +612,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D17</b><span>A king must match the top card first. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match and gives one more turn, not two. A king gives no green gem.</span></li>
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
       <li><b>D19</b><span>The loser starts with 20 cards, the winner with 23, and 9 cards are set aside. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
-      <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws. At this time, cards go to the deck only at the deal.</span></li>
+      <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
+      <li><b>D21</b><span>One joker goes into the deck in each game, the first time that the pile holds 5 cards. Until a winner determines its effect, a joker can be discarded on any card, and any card can follow it. A joker is played when a player discards it. The bonus is in addition to the amendment of §3, and the loser cannot object to it.</span></li>
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
     </ol>
@@ -622,6 +627,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <dt><span class="fx" aria-hidden="true"><i class="f-wild">★</i></span> Wild</dt><dd>An ace, or a number that a flush made wild. It matches any card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-reverse">⇅</i></span> Queen</dt><dd>A queen reverses the pile. The small card at the left of the pile shows the bottom card.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-give">↓</i></span> 2</dt><dd>A 2 gives the bottom card of the pile to the opponent.</dd>
+      <dt><span class="fx" aria-hidden="true"><i class="f-joker">?</i></span> Joker</dt><dd>A joker matches any card, and any card can follow it. Its effect is not determined yet.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-pass">⇄</i></span> Jack</dt><dd>The player with more cards gives one card to the other player. When you give, a dashed line shows around your hand. Select the card to give.</dd>
       <dt><span class="fx" aria-hidden="true"><i class="f-skip">×</i></span> King</dt><dd>A king makes the opponent miss a turn.</dd>
       <dt>Flush</dt><dd>With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels. A gold edge marks the three cards in your hand.</dd>
@@ -644,8 +650,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.18.0';
-const RULESET = 17;
+const VERSION = '0.20.0';
+const RULESET = 19;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const ASIDE = 6;
@@ -657,9 +663,14 @@ const SUITS = [
   { key: 'h', name: 'hearts', glyph: '\u2665\uFE0E' },
   { key: 'c', name: 'clubs', glyph: '\u2663\uFE0E' },
   { key: 'd', name: 'diamonds', glyph: '\u2666\uFE0E' },
+  { key: 'j', name: 'joker', glyph: '\u2726' },
 ];
-const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-const RANK_NAMES = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King'];
+const JOKER = 52; // \u00a720
+const JOKER_OPEN = true; // the effect of the joker is not determined yet
+const rk = id => (id === JOKER ? 13 : id % 13);
+const st = id => (id === JOKER ? 4 : Math.floor(id / 13));
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'JK'];
+const RANK_NAMES = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King', 'Joker'];
 const PLAYER_NAME = { you: 'You', claude: 'Claude' };
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -686,8 +697,8 @@ const CROWN = '<svg class="crown" viewBox="0 0 26 20" aria-hidden="true"><path d
 let flushAsk = null;
 let flushRank = null;
 
-const suitOf = id => SUITS[Math.floor(id / 13)];
-const cardName = id => `${RANK_NAMES[id % 13]} of ${suitOf(id).name}`;
+const suitOf = id => SUITS[st(id)];
+const cardName = id => (id === JOKER ? 'Joker' : `${RANK_NAMES[rk(id)]} of ${suitOf(id).name}`);
 
 function store(key, value) {
   try {
@@ -823,6 +834,8 @@ function newGame() {
     skips: 0,
     jacks: 0,
     draws: 0,
+    jokerIn: false,
+    jokerPlayed: false,
     give: false,
     memSeed: Math.floor(Math.random() * 1e9),
     lastFlip: null,
@@ -843,10 +856,10 @@ function newGame() {
 }
 
 const topCard = () => state.pile.length ? state.pile[state.pile.length - 1].id : null;
-const matches = (a, b) => Math.floor(a / 13) === Math.floor(b / 13) || a % 13 === b % 13;
-const isWild = id => id % 13 === 0 || state.wild.includes(id % 13); // aces (\u00a78) and chosen numbers (\u00a713)
+const matches = (a, b) => a !== JOKER && b !== JOKER && (st(a) === st(b) || rk(a) === rk(b));
+const isWild = id => rk(id) === 0 || state.wild.includes(rk(id)); // aces (\u00a78) and chosen numbers (\u00a713)
 const flushSuits = player => [0, 1, 2, 3].filter(su => [10, 11, 12].every(r => state.hands[player].includes(su * 13 + r)));
-const isLegal = id => { const t = topCard(); return t === null || isWild(id) || matches(id, t); };
+const isLegal = id => { const t = topCard(); return t === null || id === JOKER || t === JOKER || isWild(id) || matches(id, t); };
 const legalMoves = player => state.hands[player].filter(isLegal);
 function turnLine() {
   if (state.turn === 'claude') return 'It is Claude\u2019s turn.';
@@ -858,8 +871,8 @@ function pickUp(player) {
   if (state.over || state.give || state.turn !== player || legalMoves(player).length) return;
   const taken = state.pile.splice(-3).map(c => c.id);
   const gone = state.pile.length;
-  state.removed += gone;
-  state.gone.push(...state.pile.map(c => c.id));
+  state.returned = (state.returned || 0) + gone;
+  if (gone) addToDeck(state.pile.map(c => c.id)); // \u00a77: the rest of the pile goes to the draw deck
   state.pile.length = 0;
   if (player === 'you') state.youKnown.push(...taken);
   state.hands[player].push(...taken);
@@ -870,7 +883,7 @@ function pickUp(player) {
   if (gone) sfx.sweep();
   state.turn = player === 'you' ? 'claude' : 'you';
   const who = player === 'you' ? 'You pick up' : 'Claude has no match. Claude picks up';
-  state.status = `${who} ${taken.length} ${taken.length === 1 ? 'card' : 'cards'}: ${taken.map(cardName).join(', ')}. ${gone ? `The other ${gone} ${gone === 1 ? 'card leaves' : 'cards leave'} the game. ` : ''}${turnLine()}`;
+  state.status = `${who} ${taken.length} ${taken.length === 1 ? 'card' : 'cards'}: ${taken.map(cardName).join(', ')}. ${gone ? `The other ${gone} ${gone === 1 ? 'card goes' : 'cards go'} to the draw deck. ` : ''}${turnLine()}`;
   say(state.status);
   render();
 }
@@ -1023,7 +1036,7 @@ function claudeGift() {
   const h = state.hands.claude;
   let best = h[0], low = Infinity;
   for (const c of h) {
-    const v = (isWild(c) ? 100 : 0) + ([1, 11, 12].includes(c % 13) ? 6 : 0) + h.filter(o => o !== c && matches(o, c)).length + Math.random();
+    const v = (isWild(c) ? 100 : 0) + ([1, 11, 12].includes(rk(c)) ? 6 : 0) + h.filter(o => o !== c && matches(o, c)).length + Math.random();
     if (v < low) { low = v; best = c; }
   }
   return best;
@@ -1059,7 +1072,7 @@ function discard(player, id) {
   justPlayed = true;
   sfx.discard(player);
   let reversed = '';
-  if (id % 13 === 11 && state.pile.length >= 2 && hand.length) {
+  if (rk(id) === 11 && state.pile.length >= 2 && hand.length) {
     state.pile.reverse();
     state.reversals++;
     justPlayed = false;
@@ -1067,7 +1080,7 @@ function discard(player, id) {
     sfx.reverse();
     reversed = ` The pile reverses. The top card is now the ${cardName(topCard())}.`;
   }
-  if (id % 13 === 1 && state.pile.length >= 2 && hand.length) {
+  if (rk(id) === 1 && state.pile.length >= 2 && hand.length) {
     const other = player === 'you' ? 'claude' : 'you';
     const given = state.pile.shift().id;
     state.hands[other].push(given);
@@ -1078,7 +1091,7 @@ function discard(player, id) {
     holdUntil = Math.max(holdUntil, Date.now() + flyCards([given], other, boxOf('pile'), 300, true));
     reversed = ` ${other === 'you' ? 'You take' : 'Claude takes'} the bottom card, the ${cardName(given)}.`;
   }
-  if (id % 13 === 10 && hand.length) {
+  if (rk(id) === 10 && hand.length) {
     const other = player === 'you' ? 'claude' : 'you';
     const a = hand.length, b = state.hands[other].length;
     if (a === b) reversed = ' The hands are equal, so the jack has no effect.';
@@ -1091,6 +1104,14 @@ function discard(player, id) {
       reversed = ` Claude holds more cards and gives you the ${cardName(g)}.`;
     } else state.give = true;
   }
+  let jokerNote = '';
+  if (id === JOKER) { state.jokerPlayed = true; jokerNote = ' Any card can follow the joker.'; }
+  if (!state.jokerIn && state.pile.length >= 5) {
+    state.jokerIn = true;
+    addToDeck([JOKER]);
+    sfx.deal();
+    jokerNote += ' The pile holds 5 cards, so a joker goes into the draw deck.';
+  }
   const left = hand.length;
   const who = player === 'you' ? 'You discard' : 'Claude discards';
   if (left === 0) {
@@ -1100,8 +1121,8 @@ function discard(player, id) {
     state.give = false;
     state.status = `${who} the ${cardName(id)}. The game reaches ${DRAW_AT} discards and ends as a draw.`;
   } else {
-    const extra = prev !== null && prev % 13 === id % 13;
-    const skip = !extra && id % 13 === 12; // \u00a716: the opponent misses a turn
+    const extra = prev !== null && rk(prev) === rk(id);
+    const skip = !extra && rk(id) === 12; // \u00a716: the opponent misses a turn
     if (!extra && !skip) state.turn = player === 'you' ? 'claude' : 'you';
     let next = turnLine();
     if (skip) {
@@ -1118,8 +1139,8 @@ function discard(player, id) {
       else if (legalMoves('you').length) next = 'Rank match. You receive a green gem. Take another turn.';
       else next = `Rank match. You receive a green gem and another turn, but you have no match. Pick up the top ${Math.min(3, state.pile.length)} cards.`;
     }
-    state.status = `${who} the ${cardName(id)}.${reversed} ${next}`;
-    if (state.give) state.status = `${who} the ${cardName(id)}. ${extra ? `Rank match. ${player === 'you' ? 'You receive' : 'Claude receives'} a green gem. ` : ''}You hold more cards. Choose a card in your hand to give to Claude.`;
+    state.status = `${who} the ${cardName(id)}.${reversed}${jokerNote} ${next}`;
+    if (state.give) state.status = `${who} the ${cardName(id)}. ${extra ? `Rank match. ${player === 'you' ? 'You receive' : 'Claude receives'} a green gem. ` : ''}${jokerNote ? jokerNote.trim() + ' ' : ''}You hold more cards. Choose a card in your hand to give to Claude.`;
     else if (state.turn === 'you' && !legalMoves('you').length) sfx.mustPick();
   }
   say(state.status);
@@ -1138,7 +1159,7 @@ function scheduleClaude() {
       let best = 0, bestN = -1;
       for (let r = 1; r <= 9; r++) {
         if (state.wild.includes(r)) continue;
-        const n = state.hands.claude.filter(c => c % 13 === r).length;
+        const n = state.hands.claude.filter(c => rk(c) === r).length;
         if (n > bestN) { bestN = n; best = r; }
       }
       if (best) { kingFlush('claude', fs[0], best); return; }
@@ -1172,18 +1193,18 @@ function scheduleClaude() {
     for (const id of legal) {
       const top = topCard();
       // A queen reverses the pile, so the card to match is then the bottom card.
-      const face = id % 13 === 11 && state.pile.length ? state.pile[0].id : id;
+      const face = rk(id) === 11 && state.pile.length ? state.pile[0].id : id;
       const own = state.hands.claude.filter(c => c !== id && (isWild(c) || matches(c, face))).length;
       let score;
       if (state.hands.claude.length === 1) score = -1000;
-      else if (top !== null && top % 13 === id % 13) score = own ? -100 - own : 100; // rank match: extra turn, or a forced pick-up
-      else if (id % 13 === 10 && state.hands.claude.length - 1 !== state.hands.you.length) score = state.hands.claude.length - 1 > state.hands.you.length ? -40 - own : 40; // jack: Claude gives a card, or takes one
-      else if (id % 13 === 12) score = own ? -60 - own : 60; // king: Claude plays again, or must pick up
+      else if (top !== null && rk(top) === rk(id)) score = own ? -100 - own : 100; // rank match: extra turn, or a forced pick-up
+      else if (rk(id) === 10 && state.hands.claude.length - 1 !== state.hands.you.length) score = state.hands.claude.length - 1 > state.hands.you.length ? -40 - own : 40; // jack: Claude gives a card, or takes one
+      else if (rk(id) === 12) score = own ? -60 - own : 60; // king: Claude plays again, or must pick up
       else {
         // A rank match in your hand gives you an extra turn, so it counts double.
-        const weight = c => (c % 13 === face % 13 ? 2 : matches(c, face) ? 1 : 0);
+        const weight = c => (rk(c) === rk(face) ? 2 : matches(c, face) ? 1 : 0);
         const yours = known.reduce((n, c) => n + weight(c), 0) + chance * pool.reduce((n, c) => n + weight(c), 0);
-        score = yours * 10 - own + (Math.random() - 0.5) * 12 - (id % 13 === 1 && state.pile.length ? 6 : 0); // rough judgement, not exact
+        score = yours * 10 - own + (Math.random() - 0.5) * 12 - (rk(id) === 1 && state.pile.length ? 6 : 0); // rough judgement, not exact
       }
       if (score < bestScore) { bestScore = score; best = [id]; } else if (score === bestScore) best.push(id);
     }
@@ -1199,14 +1220,16 @@ const FX = {
   wild: { key: 'wild', glyph: '\u2605', word: 'wild', say: 'wild' },
   reverse: { key: 'reverse', glyph: '\u21C5', word: 'reverse', say: 'reverses the pile' },
   give: { key: 'give', glyph: '\u2193', word: 'give', say: 'gives the bottom card to the opponent' },
+  joker: { key: 'joker', glyph: '?', word: 'joker', say: 'matches any card, effect not determined yet' },
   pass: { key: 'pass', glyph: '\u21C4', word: 'pass', say: 'the player with more cards gives one card' },
   skip: { key: 'skip', glyph: '\u00D7', word: 'skip', say: 'the opponent misses a turn' },
 };
 function effectsOf(id) {
-  const r = id % 13, out = [];
+  const r = rk(id), out = [];
   if (isWild(id)) out.push(FX.wild);
   if (r === 11) out.push(FX.reverse);
   if (r === 1) out.push(FX.give);
+  if (id === JOKER) out.push(FX.joker);
   if (r === 10) out.push(FX.pass);
   if (r === 12) out.push(FX.skip);
   return out;
@@ -1218,7 +1241,7 @@ function cardEl(id, tag) {
   el.className = `card s-${s.key}${state && isWild(id) ? ' wild' : ''}`;
   const fx = state ? effectsOf(id) : [];
   if (fx.length) el.dataset.tag = fx.map(f => f.word).join(' \u00b7 ');
-  const idx = `<b>${RANKS[id % 13]}</b><i>${s.glyph}</i>`;
+  const idx = `<b>${RANKS[rk(id)]}</b><i>${s.glyph}</i>`;
   el.innerHTML = `<span class="idx" aria-hidden="true">${idx}</span><span class="pip" aria-hidden="true">${s.glyph}</span><span class="idx br" aria-hidden="true">${idx}</span>`;
   if (fx.length) el.insertAdjacentHTML('beforeend', `<span class="fx" aria-hidden="true">${fx.map(f => `<i class="f-${f.key}">${f.glyph}</i>`).join('')}</span>`);
   return el;
@@ -1318,7 +1341,7 @@ function render() {
     el.dataset.i = i;
     el.tabIndex = i === focusIdx ? 0 : -1;
     const playable = giving || (!locked && isLegal(id));
-    const inFlush = id % 13 >= 10 && flushNow.includes(Math.floor(id / 13));
+    const inFlush = rk(id) >= 10 && flushNow.includes(st(id));
     if (inFlush) el.classList.add('in-flush');
     el.setAttribute('aria-label', cardName(id) + (inFlush ? ', part of a Jack-Queen-King flush' : '') + effectsOf(id).map(f => ', ' + f.say).join('') + (giving ? ', give to Claude' : !locked && !playable ? ', no match' : ''));
     if (!playable) el.setAttribute('aria-disabled', 'true');
@@ -1359,7 +1382,7 @@ function render() {
     rr.textContent = '';
     for (let r = 1; r <= 9; r++) {
       if (state.wild.includes(r)) continue;
-      const held = hands.you.filter(c => c % 13 === r).length;
+      const held = hands.you.filter(c => rk(c) === r).length;
       const bt = document.createElement('button');
       bt.type = 'button'; bt.className = 'btn'; bt.dataset.rank = r;
       bt.setAttribute('aria-pressed', String(flushRank === r));
@@ -1510,7 +1533,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
@@ -1521,6 +1544,9 @@ function renderResult() {
       ? 'Write one change: a new rule, a technical or design input, or a change to or removal of an existing rule. Claude has one objection.'
       : 'Claude must propose one change. You have one objection. If you object, the second proposal from Claude stands.'}</p>
     ${w === 'you' ? '<div><label for="amend-text">Your amendment</label><textarea id="amend-text" maxlength="1500"></textarea></div>' : ''}
+    ${JOKER_OPEN && state.jokerPlayed ? (w === 'you'
+      ? '<div><label for="joker-text">Joker bonus: a joker was played. Write what the joker does.</label><textarea id="joker-text" maxlength="800"></textarea></div>'
+      : '<p><b>Joker bonus:</b> a joker was played in this game. As the winner, Claude also determines what the joker does.</p>') : ''}
     <p><code id="result-line"></code></p>
     <div class="row">
       <button class="btn primary" type="button" id="btn-send">${w === 'you' ? 'Send amendment to Claude' : 'Ask Claude for its amendment'}</button>
@@ -1536,9 +1562,15 @@ function renderResult() {
     draftEl.value = state.draft || '';
     draftEl.addEventListener('input', () => { state.draft = draftEl.value; });
   }
+  const jokerEl = $('joker-text');
+  if (jokerEl) {
+    jokerEl.value = state.jokerDraft || '';
+    jokerEl.addEventListener('input', () => { state.jokerDraft = jokerEl.value; });
+  }
+  const bonus = JOKER_OPEN && state.jokerPlayed;
   const message = () => w === 'you'
-    ? `${line}\nThe winner (the user) proposes this amendment under \u00a73:\n${(state.draft || '').trim()}`
-    : `${line}\nClaude won. Under \u00a73, Claude must now propose one amendment. The user holds one objection under \u00a74.`;
+    ? `${line}\nThe winner (the user) proposes this amendment under \u00a73:\n${(state.draft || '').trim()}${bonus ? `\nJoker bonus under \u00a720. The winner determines what the joker does:\n${(state.jokerDraft || '').trim()}` : ''}`
+    : `${line}\nClaude won. Under \u00a73, Claude must now propose one amendment. The user holds one objection under \u00a74.${bonus ? '\nJoker bonus under \u00a720: Claude, as the winner, also determines what the joker does.' : ''}`;
   const note = $('send-note');
   const needDraft = () => {
     if (w !== 'you' || (state.draft || '').trim()) return false;

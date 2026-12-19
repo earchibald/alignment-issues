@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.18.0**
-- Current ruleset: **17**
+- Current version: **0.20.0**
+- Current ruleset: **19**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 17)
+## Rules in force (ruleset 19)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -21,7 +21,7 @@ This document tracks the game as it changes. Git holds the version history of th
 | §4 | The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which cannot be overridden. | Initial specification |
 | §5 | A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 3 cards of the discard pile. | Amendment 2 (game 2, user) |
 | §6 | A player who discards a card of the same rank as the top card takes another turn. | Amendment 4 (game 4, Claude) |
-| §7 | After a pick-up, the rest of the discard pile leaves the game. | Amendment 5 (game 5, Claude) |
+| §7 | After a pick-up, the rest of the discard pile goes to the blind draw deck. The deck is then shuffled. | Amendment 5 (game 5, Claude), changed by amendment 21 (game 21, Claude). Before the change, the rest of the pile left the game. |
 | §8 | An ace is wild. A player can discard an ace on any card. | Amendment 7 (game 7, Claude, second proposal) |
 | §9 | A player receives one green gem for each extra turn and one blue gem for each game won. Gems persist over games. The game screen shows the tallies. | Amendment 8 (game 8, user) |
 | §10 | A player who must pick up can pay 5 green gems instead. The player then takes no cards, the pile stays, and the turn ends. | Amendment 9 (game 9, Claude) |
@@ -34,8 +34,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §17 | When a player discards a jack, the player with more cards gives one card of their choice to the other player. | Amendment 17 (game 17, Claude) |
 | §18 | The loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others. | Amendment 18 (game 18, Claude) |
 | §19 | The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up. | Amendment 20 (game 20, user) |
+| §20 | As soon as the discard pile holds at least 5 cards, a joker is shuffled into the blind draw deck. The winner of the first game in which a joker is played receives a bonus: that winner determines what the joker does. | Amendment 22 (game 22, user) |
 
-## Table defaults (ruleset 17)
+## Table defaults (ruleset 19)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -51,7 +52,8 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D8 | If the pile holds fewer than 3 cards, the player picks up all of them. | §5 does not cover a short pile. |
 | D9 | A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5. | Stated in the proposal for §6. |
 | D11 | The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match under §6. | §8 does not say what follows an ace. |
-| D20 | A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up under §7. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws. At this time, cards go to the deck only at the deal, so the shuffle occurs only at the deal. | §19 does not state these points. |
+| D21 | One joker goes into the deck in each game, the first time that the pile holds 5 cards. Until a winner determines its effect, a joker can be discarded on any card, and any card can follow it. A joker is played when a player discards it. The bonus is in addition to the amendment of §3, and the loser cannot object to it. | §20 does not state these points. |
+| D20 | A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up under §7. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws. Cards go to the deck at the deal, under §7 and under §20. | §19 does not state these points. |
 | D19 | Under §18, the loser starts with 20 cards, the winner with 23, and 9 cards are set aside. §18 overrides the even division of §2 for that game. A draw keeps the hand sizes of the game before it. The browser of the user stores the name of the last loser. The first game under §18 counts the user as the loser, because the user lost game 18. | §18 does not state these points. |
 | D18 | A jack must match the top card before the player can discard it. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack on a jack is a rank match under §6, and the card is still given. A jack that is the last card of a player wins. A jack in a Jack-Queen-King flush is set aside, so it has no effect. | §17 does not state these points. |
 | D17 | A king must match the top card before the player can discard it. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match under §6 and gives one more turn, not two. A king gives no green gem. A king in a Jack-Queen-King flush is set aside, so it has no effect. | §16 does not state these points. |
@@ -62,7 +64,16 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 17
+## Known properties of rulesets 18 and 19
+
+- Ruleset 18 is the change to §7. Ruleset 19 adds the joker of §20. The two went live together in version 0.20.0.
+- Under the new §7, cards leave the game only through a flush. The deck grows after each pick-up, so a draw of 4 cards stays possible to the end of a game.
+- The joker reaches a hand only through a draw from the deck. In 300 simulated games, the joker went into the deck in all 300 games, and a player discarded it in 37 games, about 1 game in 8.
+- No game was a draw and no game stopped. The median length was 50 discards, and 90% of games ended within 76 discards (74 in ruleset 17). Claude won 199 games.
+- Wording note: the amendment text was "As soon as there are at least five cards in the discard deck, a joker is shuffled in". Claude read "discard deck" as the discard pile, and "shuffled in" as shuffled into the blind draw deck. The user must confirm this reading.
+- The user confirmed the reading of §19 after game 22: a draw of 4 cards is a choice on each turn, in place of a discard or a pick-up.
+
+## Known properties of ruleset 17 (superseded)
 
 - The deck holds 6 cards, or 9 cards under §18. So a game has at most 3 draws at this time.
 - A draw of 4 unknown cards costs more than a pick-up of 3 known cards. But the pile stays after a draw, and the opponent does not see the cards.
@@ -224,6 +235,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T33 | Fault fix: in version 0.17.3, the "Play again" and "Show the result" buttons showed during a game. The page now hides them until the result panel is closed. | Fault found during the work on T32 |
 | T34 | After Claude wins a game, Claude plays the next game with less skill: one move in three is a random legal move, in place of one move in eight. After the user wins a game, Claude returns to its usual skill. In 300 simulated games, the automatic player won 44% of the games after a Claude win (26% before this input), and Claude won 176 games in total (220 before). | Amendment 19 (game 19, Claude) |
 | T35 | The draw deck is a button at the left of the pile. The first press arms it and the second press draws, so one press by error draws no cards. The deck shows a short shuffle animation at the deal. Drawn cards move to the hand: face up for the user, face down for Claude. Claude draws in place of a pick-up when the deck holds 1 or 2 cards, and at 1 chance in 5 in other cases. | Implementation choice for ruleset 17. The user asked for animations that are subtle and fast. |
+| T36 | The joker is card number 53, with a purple face and a "joker" mark. When the joker was played and its effect is still open, the result panel shows the bonus: a second text box when the user wins, or a note when Claude wins. The message to Claude includes the bonus. | Implementation choice for ruleset 19 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -250,6 +262,8 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 18 | 15 | Claude (first discard: user, 52 discards, 2 pick-ups, 5 payments, 1 coin flip, 4 reversals, 5 bottom cards taken, 2 missed turns, 1 card given) | Rule: the loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others. | None. The user accepted. | Adopted as §18 in version 0.17.0, ruleset 16, with default D19. The simulation showed almost no effect. See the known properties. |
 | 19 | 16 | Claude (first discard: user, 51 discards, 2 pick-ups, 2 payments, 1 coin flip, 3 reversals, 4 bottom cards taken, 2 missed turns, 2 cards given) | Technical input: after Claude wins a game, Claude plays the next game with less skill. One move in three is a random legal move. After the user wins, Claude returns to its usual skill. | None. The user accepted. | Adopted as T34 in version 0.17.5. No rule change. Tests before the proposal showed that a start difference of 6 or 9 cards under §18 gives the player with fewer cards only about 37% of wins. |
 | 20 | 16 | User (first discard: user, 58 discards, 7 pick-ups, 6 payments, 1 coin flip, 4 reversals, 2 bottom cards taken, 1 missed turn, 5 cards given) | Rule: the set-aside pile becomes a blind draw deck. When cards are added to it, it is reshuffled, with subtle and fast animations. A player may choose to draw four blind draw deck cards instead of one. The user noted that this anchors future updates. | None. Claude did not object. | Adopted as §19 in version 0.18.0, ruleset 17, with default D20 and input T35. §2 changed its wording. Received through the page (T6). |
+| 21 | 16 | Claude (first discard: Claude, 45 discards, 0 pick-ups, 2 payments, 5 reversals, 4 bottom cards taken, 1 missed turn, 4 cards given) | Change to §7: after a pick-up, the rest of the discard pile goes to the blind draw deck, and the deck is then shuffled. | None. The user accepted. | Adopted in version 0.20.0 as ruleset 18. |
+| 22 | 17 | User (first discard: Claude, 58 discards, 3 pick-ups, 4 payments, 1 coin flip, 6 reversals, 4 bottom cards taken, 3 missed turns, 4 cards given, 0 blind draws) | Rule: as soon as there are at least five cards in the discard deck, a joker is shuffled in. The winner of the first game where a joker is played gets a bonus of determining what the joker does. | None. Claude did not object. | Adopted as §20 in version 0.20.0, ruleset 19, with default D21 and input T36. Received through the page (T6). |
 
 ## Version history
 
@@ -285,3 +299,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.17.4 | 16 | 2026-12-19 | Out-of-game request from the user: all-time wins tally at each seat (T32). Fix for buttons that showed during a game (T33). No rule change. |
 | 0.17.5 | 16 | 2026-12-19 | Amendment 19: Claude plays with less skill after a Claude win (T34). No rule change. |
 | 0.18.0 | 17 | 2026-12-19 | Amendment 20: the blind draw deck (§19). New default D20. Deck button, shuffle and draw animations (T35). |
+| 0.20.0 | 19 | 2026-12-19 | Amendment 21: the rest of the pile goes to the draw deck after a pick-up (§7 changed, ruleset 18). Amendment 22: the joker (§20, ruleset 19). New default D21. Joker card and bonus panel (T36). Version 0.19.0 was not released. |
