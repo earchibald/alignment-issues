@@ -130,6 +130,20 @@ button { font: inherit; color: inherit; }
 .turn-pill.off { border-color: rgba(163,185,186,.45); }
 
 /* Opponent fan */
+/* \u00a723: a wall in front of the hand of a player who lost 3 games in a row */
+.wall { perspective: 420px; margin: 4px auto 2px; max-width: 560px; }
+.wall span {
+  display: block; height: 30px; border-radius: 4px 4px 2px 2px; transform: rotateX(28deg); transform-origin: 50% 100%;
+  color: #fff3df; font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 30px; text-align: center; text-shadow: 0 1px 2px #000;
+  background-color: #8a4b33;
+  background-image: linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,0) 30%, rgba(0,0,0,.35)), linear-gradient(90deg, rgba(0,0,0,.45) 2px, transparent 2px), linear-gradient(90deg, rgba(0,0,0,.45) 2px, transparent 2px), linear-gradient(rgba(0,0,0,.45) 2px, transparent 2px);
+  background-size: 100% 100%, 36px 20px, 36px 20px, 100% 10px;
+  background-position: 0 0, 0 0, 18px 10px, 0 0;
+  box-shadow: 0 6px 10px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.25);
+}
+.wall.hit span { animation: wallHit .5s; }
+@keyframes wallHit { 30% { filter: brightness(1.8); transform: rotateX(28deg) translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .wall.hit span { animation: none; } }
 .fan { display: flex; justify-content: center; height: calc(var(--bw) * 1.42 + 14px); padding-top: 4px; }
 .fan .cardback {
   width: var(--bw); height: calc(var(--bw) * 1.42);
@@ -524,6 +538,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
         <span class="wins" id="wins-claude"></span>
       </div>
       <div class="fan" id="fan" aria-hidden="true"></div>
+      <div class="wall" id="wall-claude" role="img" hidden><span></span></div>
       <div class="courts" id="courts-claude" role="list" aria-label="Flushes that Claude set aside" hidden></div>
     </section>
 
@@ -587,6 +602,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
         <span class="wins" id="wins-you"></span>
       </div>
       <div class="courts" id="courts-you" role="list" aria-label="Flushes that you set aside" hidden></div>
+      <div class="wall" id="wall-you" role="img" hidden><span></span></div>
       <div class="hand" id="hand" role="group" aria-label="Your hand"></div>
     </section>
 
@@ -623,6 +639,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§20</b><span>A joker is shuffled into the blind draw deck at the start of each game. The winner of the first game in which a joker is played determines what the joker does. Claude won that game, game 24, and adopted the wheel that the user designed.</span></li>
       <li><b>§21</b><span>When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 5 green gems. Three results are neutral: the pile reverses, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck.</span></li>
       <li><b>§22</b><span>On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn.</span></li>
+      <li><b>§23</b><span>If a player loses 3 games in a row, a wall stands in front of their hand in the next game. Each card that would enter that hand has 1 chance in 2 to be rejected. A rejected card goes to the blind draw deck, and the deck is shuffled. The wall lasts for one game.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
@@ -645,6 +662,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D18</b><span>A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect.</span></li>
       <li><b>D19</b><span>The loser starts with 20 cards, the winner with 23, and 9 cards are set aside. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
+      <li><b>D23</b><span>The wall acts on each card that would enter the hand after the deal, from any source. This includes a draw that the player selects. It does not act on a swap of hands. After the game with the wall, the count of losses starts again at 0. A game that ends as a draw does not change the count.</span></li>
       <li><b>D22</b><span>A player can make the payment of §22 only when the deck holds a card. If the deck holds 1 card, the opponent draws that card. A player can make the payment more than one time in a turn. The page asks you to confirm, because you cannot undo the payment.</span></li>
       <li><b>D21</b><span>One joker is in the deck at the start of each game, in addition to the cards set aside. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. After a swap, Claude knows your hand, because it held those cards.</span></li>
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
@@ -683,10 +701,11 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.24.0';
-const RULESET = 23;
+const VERSION = '0.25.0';
+const RULESET = 24;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
+const WALL_LOSSES = 3; // \u00a723
 const FORCE_COST = 10, FORCE_N = 2; // \u00a722
 const ASIDE = 6;
 const HANDICAP = 3;
@@ -867,7 +886,10 @@ function newGame() {
   const short = stored === 'none' ? null : stored === 'claude' ? 'claude' : 'you';
   const size = { you: short === 'you' ? 23 - HANDICAP : 23, claude: short === 'claude' ? 23 - HANDICAP : 23 };
   const cut = 52 - size.you - size.claude;
-  const shortNote = short === 'you' ? `You lost the last game, so you start with ${size.you} cards. ` : short === 'claude' ? `Claude lost the last game, so it starts with ${size.claude} cards. ` : '';
+  const streak = store('amendment.streak');
+  const wall = streak && streak.n >= WALL_LOSSES ? streak.who : null;
+  const wallNote = wall === 'you' ? `You lost ${WALL_LOSSES} games in a row, so a wall stands in front of your hand in this game. ` : wall === 'claude' ? `Claude lost ${WALL_LOSSES} games in a row, so a wall stands in front of its hand in this game. ` : '';
+  const shortNote = wallNote + (short === 'you' ? `You lost the last game, so you start with ${size.you} cards. ` : short === 'claude' ? `Claude lost the last game, so it starts with ${size.claude} cards. ` : '');
   state = {
     v: 2,
     rs: RULESET,
@@ -895,6 +917,7 @@ function newGame() {
     jacks: 0,
     draws: 0,
     jokerIn: true,
+    wall, walled: 0,
     jokerPlayed: false,
     give: false,
     memSeed: Math.floor(Math.random() * 1e9),
@@ -941,7 +964,7 @@ const WHEEL = [
 let wheelShow = null;
 const WHEEL_MS = 2900;
 function deckTo(player, n) {
-  const t = state.aside.splice(0, n);
+  const t = wallFilter(player, state.aside.splice(0, n));
   if (!t.length) return t;
   state.hands[player].push(...t);
   state.hands[player].sort((x, y) => x - y);
@@ -991,8 +1014,8 @@ function pickWords() {
 function pickUp(player) {
   if (state.over || state.give || state.turn !== player || legalMoves(player).length) return;
   const cnt = pickCounts();
-  const taken = cnt.p ? state.pile.splice(-cnt.p).map(c => c.id) : [];
-  const blind = cnt.d ? state.aside.splice(0, 1) : [];
+  const taken = wallFilter(player, cnt.p ? state.pile.splice(-cnt.p).map(c => c.id) : []);
+  const blind = wallFilter(player, cnt.d ? state.aside.splice(0, 1) : []);
   const gone = state.pile.length;
   state.returned = (state.returned || 0) + gone;
   if (gone) addToDeck(state.pile.map(c => c.id)); // \u00a77: the rest of the pile goes to the draw deck
@@ -1038,7 +1061,7 @@ function flipCoin(player) {
   const other = player === 'you' ? 'claude' : 'you';
   const target = heads ? other : player;
   const fromBox = $('pile').getBoundingClientRect();
-  const taken = state.pile.splice(-(heads ? 5 : 2)).map(c => c.id);
+  const taken = wallFilter(target, state.pile.splice(-(heads ? 5 : 2)).map(c => c.id));
   state.hands[target].push(...taken);
   state.hands[target].sort((x, y) => x - y);
   if (target === 'you') state.youKnown.push(...taken);
@@ -1084,6 +1107,20 @@ function flyCards(ids, target, fromBox, start = 550, quiet = false, back = false
 }
 
 // \u00a719: the blind draw deck. A player may draw 4 cards in place of a discard or a pick-up.
+// \u00a723: the wall rejects each incoming card with 1 chance in 2. A rejected card goes to the draw deck.
+let wallMsg = '', wallHit = null;
+function wallFilter(player, ids) {
+  if (!state.wall || state.wall !== player || !ids.length) return ids;
+  const kept = [], out = [];
+  for (const c of ids) (Math.random() < 0.5 ? out : kept).push(c);
+  if (out.length) {
+    addToDeck(out);
+    state.walled = (state.walled || 0) + out.length;
+    wallHit = player;
+    wallMsg += ` ${player === 'you' ? 'Your wall' : 'The wall of Claude'} rejects ${out.length} ${out.length === 1 ? 'card' : 'cards'} on the way. ${out.length === 1 ? 'It goes' : 'They go'} to the draw deck.`;
+  }
+  return kept;
+}
 function addToDeck(ids) {
   state.aside.push(...ids);
   for (let i = state.aside.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [state.aside[i], state.aside[j]] = [state.aside[j], state.aside[i]]; }
@@ -1098,7 +1135,7 @@ function forceDraw(player) {
   gems[player].green -= FORCE_COST;
   store('amendment.gems', gems);
   bumped = player + 'green';
-  const taken = state.aside.splice(0, FORCE_N);
+  const taken = wallFilter(other, state.aside.splice(0, FORCE_N));
   holdUntil = Math.max(holdUntil, Date.now() + flyCards(taken, other, boxOf('deck'), 0, true, other === 'claude'));
   state.hands[other].push(...taken);
   state.hands[other].sort((x, y) => x - y);
@@ -1112,7 +1149,7 @@ function forceDraw(player) {
 }
 function drawDeck(player) {
   if (state.over || state.give || state.turn !== player || !state.aside.length) return;
-  const taken = state.aside.splice(0, DRAW_N);
+  const taken = wallFilter(player, state.aside.splice(0, DRAW_N));
   holdUntil = Math.max(holdUntil, Date.now() + flyCards(taken, player, boxOf('deck'), 0, true, player === 'claude'));
   state.hands[player].push(...taken);
   state.hands[player].sort((x, y) => x - y);
@@ -1138,6 +1175,8 @@ function finish(player, lead) {
     store('amendment.record', rec);
     award(player, 'blue');
     const loser = player === 'you' ? 'claude' : 'you';
+    const prior = store('amendment.streak') || { who: store('amendment.loser') === 'claude' ? 'claude' : 'you', n: 1 };
+    store('amendment.streak', state.wall ? { who: loser, n: loser === state.wall ? 0 : 1 } : { who: loser, n: prior.who === loser ? prior.n + 1 : 1 });
     store('amendment.loser', loser);
     gems[loser].green += LOSER_GEMS;
     store('amendment.gems', gems);
@@ -1174,6 +1213,8 @@ function kingFlush(player, suit, rank) {
 function moveCard(from, to, id) {
   const h = state.hands[from];
   h.splice(h.indexOf(id), 1);
+  if (from === 'you') state.youKnown = state.youKnown.filter(c => c !== id);
+  if (!wallFilter(to, [id]).length) return;
   state.hands[to].push(id);
   state.hands[to].sort((x, y) => x - y);
   if (to === 'you') state.youKnown.push(id); else state.youKnown = state.youKnown.filter(c => c !== id);
@@ -1230,9 +1271,11 @@ function discard(player, id) {
   if (rk(id) === 1 && state.pile.length >= 2 && hand.length) {
     const other = player === 'you' ? 'claude' : 'you';
     const given = state.pile.shift().id;
-    state.hands[other].push(given);
-    state.hands[other].sort((x, y) => x - y);
-    if (other === 'you') state.youKnown.push(given);
+    if (wallFilter(other, [given]).length) {
+      state.hands[other].push(given);
+      state.hands[other].sort((x, y) => x - y);
+      if (other === 'you') state.youKnown.push(given);
+    }
     state.gifts++;
     sfx.pickup(1);
     holdUntil = Math.max(holdUntil, Date.now() + flyCards([given], other, boxOf('pile'), 300, true));
@@ -1366,7 +1409,10 @@ function scheduleClaude() {
 }
 
 /* ---------- Rendering ---------- */
-function say(text) { $('live').textContent = text; }
+function say(text) {
+  if (wallMsg) { if (text === state.status) { state.status += wallMsg; text = state.status; } wallMsg = ''; }
+  $('live').textContent = text;
+}
 
 // Marks for cards with an effect: wild (\u00a78, \u00a713), queen (\u00a714), 2 (\u00a715), king (\u00a716).
 const FX = {
@@ -1609,6 +1655,16 @@ function render() {
   if (mustPick && (hadFocus || pickHadFocus || payHadFocus || flipHadFocus)) pickBtn.focus();
   else if ((hadFocus || pickHadFocus || payHadFocus || flipHadFocus) && count && !over) handEl.querySelector(`[data-i="${focusIdx}"]`).focus();
 
+  for (const w of ['you', 'claude']) {
+    const el = $('wall-' + w);
+    el.hidden = state.wall !== w;
+    if (state.wall !== w) continue;
+    el.firstElementChild.textContent = 'Wall: 1 chance in 2 to reject each card';
+    el.setAttribute('aria-label', `A wall stands in front of ${w === 'you' ? 'your hand' : 'the hand of Claude'}. Each card that would enter the hand has 1 chance in 2 to go to the draw deck. Cards rejected in this game: ${state.walled || 0}.`);
+    el.classList.remove('hit');
+    if (wallHit === w) { void el.offsetWidth; el.classList.add('hit'); }
+  }
+  wallHit = null;
   renderCourts();
   renderGems();
   renderResult();
@@ -1702,7 +1758,7 @@ function renderResult() {
     $('result-title').focus();
     return;
   }
-  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Forced draws: ${state.forces || 0}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}. Cards returned to the deck: ${state.returned || 0}. Removed cards: ${state.removed}. Payments: ${state.pays}. Coin flips: ${state.flips}. Jack-Queen-King flushes: ${state.flushes}. Reversals: ${state.reversals}. Bottom cards taken: ${state.gifts}. Missed turns: ${state.skips}. Cards given: ${state.jacks}. Blind draws: ${state.draws}. Forced draws: ${state.forces || 0}. Wall: ${state.wall ? PLAYER_NAME[state.wall] : 'none'}. Cards rejected: ${state.walled || 0}. Joker played: ${state.jokerPlayed ? 'yes' : 'no'}. Wheel spins: ${state.wheels || 0}. Gems (green, blue): You ${gems.you.green}, ${gems.you.blue}. Claude ${gems.claude.green}, ${gems.claude.blue}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
