@@ -620,7 +620,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>§17</b><span>When a player discards a jack, the player with more cards gives one card of their choice to the other player.</span></li>
       <li><b>§18</b><span>The loser of a game starts the next game with 3 cards fewer. Those 3 cards are set aside face down with the others.</span></li>
       <li><b>§19</b><span>The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up.</span></li>
-      <li><b>§20</b><span>As soon as the discard pile holds at least 5 cards, a joker is shuffled into the blind draw deck. The winner of the first game in which a joker is played determines what the joker does. Claude won that game, game 24, and adopted the wheel that the user designed.</span></li>
+      <li><b>§20</b><span>A joker is shuffled into the blind draw deck at the start of each game. The winner of the first game in which a joker is played determines what the joker does. Claude won that game, game 24, and adopted the wheel that the user designed.</span></li>
       <li><b>§21</b><span>When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 5 green gems. Three results are neutral: the pile reverses, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck.</span></li>
       <li><b>§22</b><span>On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn.</span></li>
     </ol>
@@ -646,7 +646,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
       <li><b>D19</b><span>The loser starts with 20 cards, the winner with 23, and 9 cards are set aside. A draw keeps the hand sizes of the game before it. This browser stores the name of the last loser. The first game under §18 counts the user as the loser of game 18.</span></li>
       <li><b>D20</b><span>A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws.</span></li>
       <li><b>D22</b><span>A player can make the payment of §22 only when the deck holds a card. If the deck holds 1 card, the opponent draws that card. A player can make the payment more than one time in a turn. The page asks you to confirm, because you cannot undo the payment.</span></li>
-      <li><b>D21</b><span>One joker goes into the deck in each game, the first time that the pile holds 5 cards. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. After a swap, Claude knows your hand, because it held those cards.</span></li>
+      <li><b>D21</b><span>One joker is in the deck at the start of each game, in addition to the cards set aside. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. After a swap, Claude knows your hand, because it held those cards.</span></li>
       <li><b>D14</b><span>A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins.</span></li>
       <li><b>D13</b><span>A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays.</span></li>
     </ol>
@@ -683,8 +683,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.23.2';
-const RULESET = 22;
+const VERSION = '0.24.0';
+const RULESET = 23;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
 const FORCE_COST = 10, FORCE_N = 2; // \u00a722
@@ -871,7 +871,7 @@ function newGame() {
   state = {
     v: 2,
     rs: RULESET,
-    aside: deck.slice(0, cut),
+    aside: (() => { const a = deck.slice(0, cut); a.splice(Math.floor(Math.random() * (a.length + 1)), 0, JOKER); return a; })(), // \u00a720: the joker starts in the draw deck
     hands: { you: sort(deck.slice(cut, cut + size.you)), claude: sort(deck.slice(cut + size.you)) },
     short: short,
     easy: short === 'you', // T34: after a Claude win, Claude plays with less skill
@@ -894,7 +894,7 @@ function newGame() {
     skips: 0,
     jacks: 0,
     draws: 0,
-    jokerIn: false,
+    jokerIn: true,
     jokerPlayed: false,
     give: false,
     memSeed: Math.floor(Math.random() * 1e9),
@@ -1261,12 +1261,6 @@ function discard(player, id) {
       wheelSkip = res.skip;
       jokerNote = ` The wheel stops on \u201c${WHEEL[k].name}\u201d.${res.text ? ' ' + res.text : ''}${topCard() === JOKER ? ' Any card can follow the joker.' : ''}`;
     } else jokerNote = '';
-  }
-  if (!state.jokerIn && state.pile.length >= 5) {
-    state.jokerIn = true;
-    addToDeck([JOKER]);
-    sfx.deal();
-    jokerNote += ' The pile holds 5 cards, so a joker goes into the draw deck.';
   }
   const left = state.hands[player].length;
   const who = player === 'you' ? 'You discard' : 'Claude discards';
