@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amendment card game</title>
-<meta name="claude:search" content="Amendment is a two-player card game against Claude with a standard 52-card deck. Each player holds 26 cards and discards one card per turn; the first player with no cards wins and may then amend the rules. The page shows a dark petrol card table with ivory cards, a discard pile, and a statute panel that lists the rules in force. It works with mouse or keyboard. Also known as a shedding game or a self-amending rules game.">
+<meta name="claude:search" content="Amendment is a two-player card game against Claude with a standard 52-card deck. Each player starts with 26 cards and discards one card per turn that matches the top card in suit or rank, or picks up three cards; the first player with no cards wins and may then amend the rules. The page shows a dark petrol card table with ivory cards, a discard pile, and a statute panel that lists the rules in force. It works with mouse or keyboard. Also known as a shedding game or a self-amending rules game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -122,7 +122,7 @@ button { font: inherit; color: inherit; }
 .fan .cardback {
   width: var(--bw); height: calc(var(--bw) * 1.42);
   flex: none;
-  margin-left: calc(var(--bw) * -0.74);
+  margin-left: calc(var(--bw) * -1 * var(--ov, 0.74));
   transform-origin: 50% 160%;
   transform: rotate(calc(var(--o) * 1.5deg));
 }
@@ -157,6 +157,7 @@ button { font: inherit; color: inherit; }
   from { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--from))) rotate(0deg) scale(1.12); opacity: .1; }
 }
 .pile-count { margin-top: 6px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
+.pickup-row { margin: 8px 0 0; text-align: center; min-height: 40px; }
 .status {
   margin: 10px auto 0; max-width: 46ch; text-align: center; min-height: 2.9em;
   font-size: 16px;
@@ -212,7 +213,7 @@ button { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), 0 1px 0 #cfc6ae, 0 2px 0 #b9b099, 0 16px 18px rgba(0,0,0,.5);
 }
 .hand .card:focus-visible { outline: 3px solid var(--brass); outline-offset: 1px; }
-.hand .card[aria-disabled="true"] { cursor: default; filter: saturate(.75) brightness(.88); }
+.hand .card[aria-disabled="true"] { cursor: default; filter: saturate(.6) brightness(.72); }
 .hand .card[aria-disabled="true"]:hover { transform: none; }
 .hand-empty { color: var(--muted); padding: 16px 0; }
 
@@ -284,7 +285,7 @@ kbd {
 <div class="page" id="page">
   <header class="head">
     <h1>Amend<em>ment</em></h1>
-    <span class="meta">Version 0.1.1 · Ruleset 1 · <span id="record">No games completed</span></span>
+    <span class="meta">Version 0.2.0 · Ruleset 2 · <span id="record">No games completed</span></span>
     <div class="actions">
       <button class="btn" id="btn-four" type="button" aria-pressed="false">Four-colour suits</button>
       <button class="btn" id="btn-new" type="button">New game</button>
@@ -306,6 +307,7 @@ kbd {
         <div class="pile" id="pile"></div>
         <div class="pile-count" id="pile-count"></div>
         <p class="status" id="status" aria-hidden="true"></p>
+        <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button></p>
       </div>
     </section>
 
@@ -323,7 +325,7 @@ kbd {
 
   <aside class="statute" id="statute" aria-label="Rules in force">
     <h2>Rules in force</h2>
-    <p class="sub">Ruleset 1. The winner of each game may amend this page.</p>
+    <p class="sub">Ruleset 2. The winner of each game may amend this page.</p>
 
     <h3>Rules</h3>
     <ol>
@@ -331,23 +333,28 @@ kbd {
       <li><b>§2</b><span>To begin, divide the deck of 52 cards evenly between the two players.</span></li>
       <li><b>§3</b><span>The winner may make one change: a new rule, a technical or design input, or a change to or removal of an existing rule.</span></li>
       <li><b>§4</b><span>The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands.</span></li>
+      <li><b>§5</b><span>A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 3 cards of the discard pile.</span></li>
     </ol>
 
     <h3>Table defaults</h3>
     <ol>
       <li><b>D1</b><span>A coin flip selects the player who discards first.</span></li>
       <li><b>D2</b><span>Players alternate turns.</span></li>
-      <li><b>D3</b><span>On a turn, a player discards one card of their choice.</span></li>
+      <li><b>D3</b><span>On a turn, a player discards one card or, under §5, picks up cards.</span></li>
       <li><b>D4</b><span>You see your cards. You do not see Claude's cards.</span></li>
+      <li><b>D5</b><span>The deck is shuffled before the deal.</span></li>
+      <li><b>D6</b><span>On an empty discard pile, any card is a legal discard.</span></li>
+      <li><b>D7</b><span>A pick-up ends the turn.</span></li>
+      <li><b>D8</b><span>If the pile holds fewer than 3 cards, the player picks up all of them.</span></li>
     </ol>
-    <p class="note">The rules do not say how a turn works. The defaults fill that gap. They are not rules, and a winner can replace them.</p>
+    <p class="note">The defaults fill gaps in the rules. They are not rules, and a winner can replace them. Claude counts cards: all 52 cards are in the two hands or in the pile.</p>
 
     <h3>Controls</h3>
     <dl>
       <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move along your hand</dd>
       <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Go to the first or last card</dd>
-      <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd>Discard the selected card</dd>
-      <dt>Mouse</dt><dd>Click a card to discard it</dd>
+      <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd>Discard the selected card, or press the pick-up button</dd>
+      <dt>Mouse</dt><dd>Click a card to discard it. Dimmed cards do not match.</dd>
     </dl>
   </aside>
 </div>
@@ -356,7 +363,8 @@ kbd {
 
 <script>
 'use strict';
-const VERSION = '0.1.1';
+const VERSION = '0.2.0';
+const RULESET = 2;
 const SUITS = [
   { key: 's', name: 'spades', glyph: '\u2660\uFE0E' },
   { key: 'h', name: 'hearts', glyph: '\u2665\uFE0E' },
@@ -398,26 +406,50 @@ function newGame() {
   const sort = a => a.sort((x, y) => x - y);
   const first = Math.random() < 0.5 ? 'you' : 'claude';
   state = {
-    v: 1,
+    v: 2,
     hands: { you: sort(deck.slice(0, 26)), claude: sort(deck.slice(26)) },
     pile: [],
     turn: first,
     first,
     over: null,
     moves: 0,
+    pickups: 0,
     counted: false,
     draft: '',
     sent: false,
     status: first === 'you'
-      ? 'The coin flip selects you. Discard a card to start.'
+      ? 'The coin flip selects you. Discard any card to start.'
       : 'The coin flip selects Claude. Claude discards first.',
   };
   focusIdx = 0;
   say(state.status);
 }
 
+const topCard = () => state.pile.length ? state.pile[state.pile.length - 1].id : null;
+const matches = (a, b) => Math.floor(a / 13) === Math.floor(b / 13) || a % 13 === b % 13;
+const isLegal = id => { const t = topCard(); return t === null || matches(id, t); };
+const legalMoves = player => state.hands[player].filter(isLegal);
+function turnLine() {
+  if (state.turn === 'claude') return 'It is Claude\u2019s turn.';
+  if (legalMoves('you').length) return 'It is your turn.';
+  return `It is your turn. You have no match. Pick up the top ${Math.min(3, state.pile.length)} cards.`;
+}
+
+function pickUp(player) {
+  if (state.over || state.turn !== player || legalMoves(player).length) return;
+  const taken = state.pile.splice(-3).map(c => c.id);
+  state.hands[player].push(...taken);
+  state.hands[player].sort((x, y) => x - y);
+  state.pickups++;
+  state.turn = player === 'you' ? 'claude' : 'you';
+  const who = player === 'you' ? 'You pick up' : 'Claude has no match. Claude picks up';
+  state.status = `${who} ${taken.length} ${taken.length === 1 ? 'card' : 'cards'}: ${taken.map(cardName).join(', ')}. ${turnLine()}`;
+  say(state.status);
+  render();
+}
+
 function discard(player, id) {
-  if (state.over || state.turn !== player) return;
+  if (state.over || state.turn !== player || !isLegal(id)) return;
   const hand = state.hands[player];
   const at = hand.indexOf(id);
   if (at < 0) return;
@@ -443,7 +475,7 @@ function discard(player, id) {
     }
   } else {
     state.turn = player === 'you' ? 'claude' : 'you';
-    state.status = `${who} the ${cardName(id)}. ${state.turn === 'you' ? 'It is your turn.' : 'It is Claude\u2019s turn.'}`;
+    state.status = `${who} the ${cardName(id)}. ${turnLine()}`;
   }
   say(state.status);
   render();
@@ -453,8 +485,17 @@ function scheduleClaude() {
   clearTimeout(timer);
   if (!state || state.over || state.turn !== 'claude') return;
   timer = setTimeout(() => {
-    const hand = state.hands.claude;
-    discard('claude', hand[Math.floor(Math.random() * hand.length)]);
+    const legal = legalMoves('claude');
+    if (!legal.length) { pickUp('claude'); return; }
+    // Claude counts cards: it prefers the discard that leaves you the fewest matches.
+    let best = [], bestScore = Infinity;
+    for (const id of legal) {
+      const yours = state.hands.you.filter(c => matches(c, id)).length;
+      const own = state.hands.claude.filter(c => c !== id && matches(c, id)).length;
+      const score = yours * 10 - own;
+      if (score < bestScore) { bestScore = score; best = [id]; } else if (score === bestScore) best.push(id);
+    }
+    discard('claude', best[Math.floor(Math.random() * best.length)]);
   }, reduced.matches ? 350 : 750);
 }
 
@@ -488,10 +529,11 @@ function render() {
   const fan = $('fan');
   fan.textContent = '';
   const n = hands.claude.length;
+  fan.style.setProperty('--ov', n > 26 ? (1 - 6.5 / (n - 1)).toFixed(3) : '0.74');
   for (let i = 0; i < n; i++) {
     const b = document.createElement('div');
     b.className = 'cardback';
-    b.style.setProperty('--o', (i - (n - 1) / 2).toFixed(1));
+    b.style.setProperty('--o', ((i - (n - 1) / 2) * Math.min(1, 26 / n)).toFixed(2));
     fan.appendChild(b);
   }
 
@@ -529,7 +571,7 @@ function render() {
   wantFocus = false;
   handEl.textContent = '';
   const count = hands.you.length;
-  handEl.style.setProperty('--cols', Math.max(1, narrow.matches ? Math.min(count, 13) : count));
+  handEl.style.setProperty('--cols', Math.max(1, Math.min(count, narrow.matches ? 13 : 26)));
   handEl.setAttribute('aria-label', `Your hand, ${count} cards`);
   focusIdx = Math.max(0, Math.min(focusIdx, count - 1));
   const locked = !!over || turn !== 'you';
@@ -541,8 +583,9 @@ function render() {
     el.dataset.id = id;
     el.dataset.i = i;
     el.tabIndex = i === focusIdx ? 0 : -1;
-    el.setAttribute('aria-label', cardName(id));
-    if (locked) el.setAttribute('aria-disabled', 'true');
+    const playable = !locked && isLegal(id);
+    el.setAttribute('aria-label', cardName(id) + (!locked && !playable ? ', no match' : ''));
+    if (!playable) el.setAttribute('aria-disabled', 'true');
     cell.appendChild(el);
     handEl.appendChild(cell);
   });
@@ -552,7 +595,13 @@ function render() {
     p.textContent = 'Your hand is empty.';
     handEl.appendChild(p);
   }
-  if (hadFocus && count && !over) handEl.querySelector(`[data-i="${focusIdx}"]`).focus();
+  const pickBtn = $('btn-pickup');
+  const mustPick = !locked && legalMoves('you').length === 0;
+  const pickHadFocus = document.activeElement === pickBtn;
+  pickBtn.hidden = !mustPick;
+  pickBtn.textContent = `Pick up the top ${Math.min(3, pile.length)} cards`;
+  if (mustPick && (hadFocus || pickHadFocus)) pickBtn.focus();
+  else if ((hadFocus || pickHadFocus) && count && !over) handEl.querySelector(`[data-i="${focusIdx}"]`).focus();
 
   renderResult();
   renderRecord();
@@ -571,7 +620,7 @@ function renderResult() {
   if (!state.over) { host.textContent = ''; return; }
   if (host.firstChild) return;
   const w = state.over;
-  const line = `Amendment ${VERSION}, ruleset 1. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}.`;
+  const line = `Amendment ${VERSION}, ruleset ${RULESET}. Winner: ${PLAYER_NAME[w]}. First discard: ${PLAYER_NAME[state.first]}. Discards: ${state.moves}. Pick-ups: ${state.pickups}.`;
   const box = document.createElement('div');
   box.className = 'result';
   box.setAttribute('role', 'group');
@@ -658,6 +707,13 @@ $('hand').addEventListener('click', e => {
     say(state.status);
     return;
   }
+  if (!isLegal(+btn.dataset.id)) {
+    const need = legalMoves('you').length ? 'Discard a card of the same suit or the same rank.' : 'You have no match. Use the pick-up button.';
+    state.status = `The ${cardName(+btn.dataset.id)} does not match the ${cardName(topCard())}. ${need}`;
+    $('status').textContent = state.status;
+    say(state.status);
+    return;
+  }
   wantFocus = true;
   discard('you', +btn.dataset.id);
 });
@@ -679,6 +735,8 @@ $('hand').addEventListener('keydown', e => {
   e.preventDefault();
   $('hand').querySelector(`[data-i="${next}"]`).focus();
 });
+
+$('btn-pickup').addEventListener('click', () => { wantFocus = true; pickUp('you'); });
 
 const btnNew = $('btn-new');
 btnNew.addEventListener('click', () => {
@@ -709,7 +767,7 @@ narrow.addEventListener('change', () => state && render());
 /* ---------- Boot ---------- */
 function start(saved) {
   setFour(store('amendment.four') === true);
-  const ok = saved && saved.v === 1 && saved.hands && Array.isArray(saved.hands.you) && Array.isArray(saved.pile);
+  const ok = saved && saved.v === 2 && saved.hands && Array.isArray(saved.hands.you) && Array.isArray(saved.pile);
   if (ok) state = saved; else newGame();
   render();
 }
