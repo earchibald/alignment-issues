@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.14.0**
+- Current version: **0.14.1**
 - Current ruleset: **13**
 
 ## Version scheme
@@ -171,6 +171,9 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T19 | The table no longer stretches to the height of the rules column. | Fault found during the work on T17 |
 | T20 | The page shows a small copy of the bottom card next to the pile. The pile turns over in an animation when it reverses, and a sound plays. The result line counts the reversals. | Implementation choice for ruleset 12 |
 | T21 | The status line names the card that the opponent takes under §15. The result line counts the bottom cards taken. Claude gives a small preference to a 2. | Implementation choice for ruleset 13 |
+| T22 | On a screen of 640 pixels or less in width, the page uses a compact layout. The header is one line, the cards are smaller, and the two rows of the hand overlap. The table then fits in one screen of 390 by 700 pixels. The flush panel and the coin panel open on top of the table. | Request from the user outside a game, after game 15 |
+| T23 | A press on the status text or on the pile summary opens the play history. The history lists each status of the game, newest first, with the pile and the hand counts at that moment. | Request from the user outside a game, after game 15 |
+| T24 | The page writes the version and the ruleset number from one source. Version 0.14.0 showed "Version 0.13.0, Ruleset 12" in its header by error. | Fault found during the work on T22 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -215,3 +218,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.12.0 | 11 | 2026-12-19 | Amendment 13: flush animation and persistent flush display (T17), wild labels in the pile (T18). Table height fix (T19). No rule change. |
 | 0.13.0 | 12 | 2026-12-19 | Amendment 14: a queen reverses the discard pile (§14). New default D15. Bottom card display and reversal animation (T20). Claude no longer counts cards (T7 revised). |
 | 0.14.0 | 13 | 2026-12-19 | Amendment 15: a 2 gives the bottom card to the opponent (§15). New default D16. Status and result text (T21). |
+| 0.14.1 | 13 | 2026-12-19 | Out-of-game request from the user: compact phone layout (T22) and play history (T23). Header version fix (T24). No rule change. |

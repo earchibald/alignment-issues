@@ -373,6 +373,66 @@ kbd {
 .statute .record { font-variant-numeric: tabular-nums; font-size: 14px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Play history */
+button.status { display: block; width: 100%; background: none; border: 0; padding: 4px 6px; border-radius: 8px; cursor: pointer; color: inherit; font: inherit; font-size: 16px; line-height: 1.45; }
+button.status::after { content: "History \203A"; display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--brass); margin-top: 2px; }
+button.status:hover { background: rgba(255,255,255,.06); }
+.pile-count { cursor: pointer; }
+dialog.log { background: var(--ivory); color: var(--ink); border: 0; border-radius: 6px; padding: 0; width: min(540px, calc(100vw - 20px)); max-height: min(84dvh, 680px); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 24px 60px rgba(0,0,0,.6); }
+dialog.log::backdrop { background: rgba(8,22,27,.72); }
+.log-head { position: sticky; top: 0; background: var(--ivory); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 10px; border-bottom: 3px double var(--ink); }
+.log-head h2 { font-family: var(--font-display); font-size: 24px; line-height: 1.1; margin: 0; }
+.log-head .btn { border-color: var(--ink); }
+.log-head .btn:hover { background: rgba(0,0,0,.07); border-color: var(--ink); }
+dialog.log :focus-visible { outline-color: var(--red); }
+.log-sub { margin: 10px 16px 0; font-size: 13px; color: #5a5f63; }
+#log-list { list-style: none; margin: 0; padding: 6px 16px 16px; }
+#log-list li { display: grid; grid-template-columns: 2.6em 1fr; gap: 2px 6px; padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,.14); font-size: 15px; }
+#log-list li:last-child { border-bottom: 0; }
+#log-list li b { font-family: var(--font-display); font-style: italic; font-weight: 500; color: var(--red); font-variant-numeric: tabular-nums; }
+#log-list li small { grid-column: 2; font-size: 12.5px; color: #5a5f63; font-variant-numeric: tabular-nums; }
+#log-list li.now span { font-weight: 700; }
+
+/* Phone: the whole table fits in one screen */
+@media (max-width: 640px) {
+  :root { --cw: 50px; --bw: 26px; }
+  .page { padding: 8px; gap: 8px; }
+  .head { flex-wrap: nowrap; align-items: center; gap: 6px; }
+  .head h1 { font-size: 22px; }
+  .head .meta, .wide { display: none; }
+  .head .actions { flex-wrap: nowrap; gap: 4px; }
+  .head .btn { padding: 4px 9px; font-size: 12px; white-space: nowrap; }
+  .table { padding: 14px 12px 12px; border-radius: 18px; gap: 6px; min-height: calc(100dvh - 54px); grid-template-rows: auto 1fr auto; }
+  .seat { gap: 4px; }
+  .seat-label { font-size: 13px; gap: 2px 8px; }
+  .seat-label .name { font-size: 17px; }
+  .turn-pill { font-size: 11px; padding: 1px 8px; }
+  .gems { gap: 8px; } .gems > span { gap: 4px; }
+  .fan { height: calc(var(--bw) * 1.42 + 8px); padding-top: 2px; }
+  .pile { height: calc(var(--ch) * 1.3); }
+  .pile-count { font-size: 12px; line-height: 1.3; margin-top: 2px; }
+  button.status { font-size: 14px; line-height: 1.3; margin-top: 2px; min-height: 0; padding: 2px 4px; }
+  button.status::after { font-size: 11px; margin-top: 0; }
+  .pickup-row { margin-top: 4px; min-height: 0; gap: 6px; }
+  .pickup-row .btn { padding: 5px 10px; font-size: 13px; }
+  .coin-box { width: 78px; top: 0; gap: 4px; }
+  .coin { width: 42px; height: 42px; font-size: 11px; }
+  .btn.small { font-size: 12px; padding: 4px 6px; } .btn.small span { font-size: 11px; }
+  .aside-stack { top: 0; font-size: 11px; } .aside-stack span { margin-top: 4px; }
+  .court { --cw: 26px; --ch: 36px; padding: 2px 8px 2px 6px; gap: 4px; }
+  .court .crown { width: 16px; height: 13px; }
+  .court-text { font-size: 0; } .court-text b { font-size: 12px; }
+  .trio .card .idx { font-size: 12px; }
+  .courts { gap: 4px 8px; }
+  .hand { row-gap: 0; padding-top: 8px; }
+  .hand .cell { height: calc(var(--ch) * .7); }
+  .hand { padding-bottom: calc(var(--ch) * .3); }
+  .hand .card:hover, .hand .card:focus-visible { transform: translateY(-6px); }
+  .flip-confirm { position: fixed; left: 10px; right: 10px; top: 50%; transform: translateY(-50%); margin: 0; max-width: none; max-height: 92dvh; overflow: auto; z-index: 15; }
+  .result { padding: 16px; max-height: calc(100% - 16px); overflow: auto; gap: 8px; }
+  .result h2 { font-size: 24px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pile .card.enter { animation: none; }
   .hand .card { transition: none; }
@@ -392,11 +452,11 @@ kbd {
 <div class="page" id="page">
   <header class="head">
     <h1>Amend<em>ment</em></h1>
-    <span class="meta">Version 0.13.0 · Ruleset 12 · <span id="record">No games completed</span></span>
+    <span class="meta"><span id="meta-ver"></span> · <span id="record">No games completed</span></span>
     <div class="actions">
       <button class="btn" id="btn-sound" type="button" aria-pressed="true">Sound</button>
-      <button class="btn" id="btn-four" type="button" aria-pressed="false">Four-colour suits</button>
-      <button class="btn" id="btn-new" type="button">New game</button>
+      <button class="btn" id="btn-four" type="button" aria-pressed="false" aria-label="Four-colour suits">Four-colour<span class="wide"> suits</span></button>
+      <button class="btn" id="btn-new" type="button" aria-label="New game">New<span class="wide"> game</span></button>
     </div>
   </header>
 
@@ -420,8 +480,8 @@ kbd {
       </div>
       <div>
         <div class="pile-wrap"><div class="bottom-card" id="bottom-card" aria-hidden="true" hidden></div><div class="pile" id="pile"></div></div>
-                <div class="pile-count" id="pile-count"></div>
-        <p class="status" id="status" aria-hidden="true"></p>
+        <div class="pile-count" id="pile-count"></div>
+        <button class="status" id="status" type="button" aria-haspopup="dialog" title="Show the play history"></button>
         <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button></p>
         <p class="pickup-row" id="flush-row" hidden></p>
         <div class="flip-confirm" id="flush-panel" role="group" aria-labelledby="flush-title" hidden>
@@ -465,7 +525,7 @@ kbd {
 
   <aside class="statute" id="statute" aria-label="Rules in force">
     <h2>Rules in force</h2>
-    <p class="sub">Ruleset 12. The winner of each game may amend this page.</p>
+    <p class="sub"><span id="sub-ver"></span>. The winner of each game may amend this page.</p>
 
     <h3>Rules</h3>
     <ol>
@@ -516,17 +576,23 @@ kbd {
       <dt>2</dt><dd>A 2 gives the bottom card of the pile to the opponent.</dd>
       <dt>Flush</dt><dd>With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>Coin flip</dt><dd>The Coin flip button shows the two results first. The gem is spent only when you confirm. <kbd>Esc</kbd> cancels.</dd>
+      <dt>History</dt><dd>Press the status text under the pile to open the play history. <kbd>Esc</kbd> closes it.</dd>
       <dt>Sound</dt><dd>The Sound button turns the effects on or off</dd>
       <dt>Mouse</dt><dd>Click a card to discard it. Dimmed cards do not match. An ace or a card marked wild always matches.</dd>
     </dl>
   </aside>
 </div>
 
+<dialog class="log" id="log" aria-labelledby="log-title">
+  <div class="log-head"><h2 id="log-title">Play history</h2><button class="btn" id="log-close" type="button">Close</button></div>
+  <p class="log-sub" id="log-sub"></p>
+  <ol id="log-list"></ol>
+</dialog>
 <div class="sr" aria-live="polite" id="live"></div>
 
 <script>
 'use strict';
-const VERSION = '0.14.0';
+const VERSION = '0.14.1';
 const RULESET = 13;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
@@ -1011,9 +1077,18 @@ function render() {
   $('pile-count').textContent = pile.length
     ? `Discard pile: ${pile.length} cards. Top card: ${cardName(top.id)}${isWild(top.id) ? ' (wild)' : ''}.${pile.length >= 2 ? ` Bottom card: ${cardName(pile[0].id)}.` : ''}`
     : 'Discard pile: 0 cards.';
-  $('pile-count').textContent += ` Set aside: ${ASIDE} cards. Wild: aces${state.wild.map(r => ', ' + RANKS[r] + 's').join('')}.`;
-  if (state.removed) $('pile-count').textContent += ` Out of the game: ${state.removed} cards.`;
+  const asideNote = document.createElement('span');
+  asideNote.className = 'wide';
+  asideNote.textContent = ` Set aside: ${ASIDE} cards.`;
+  $('pile-count').append(asideNote, ` Wild: aces${state.wild.map(r => ', ' + RANKS[r] + 's').join('')}.`);
+  if (state.removed) $('pile-count').append(` Out of the game: ${state.removed} cards.`);
   $('status').textContent = state.status;
+  if (!state.log) state.log = [];
+  if (state.status && state.status !== state.logged) {
+    state.log.push({ t: state.status, top: top ? cardName(top.id) : '', n: pile.length, y: hands.you.length, c: hands.claude.length });
+    if (state.log.length > 400) state.log.shift();
+    state.logged = state.status;
+  }
 
   // Hand
   const handEl = $('hand');
@@ -1021,7 +1096,7 @@ function render() {
   wantFocus = false;
   handEl.textContent = '';
   const count = hands.you.length;
-  handEl.style.setProperty('--cols', Math.max(1, Math.min(count, narrow.matches ? 13 : 26)));
+  handEl.style.setProperty('--cols', Math.max(1, Math.min(count, narrow.matches ? Math.max(12, Math.ceil(count / 2)) : 26)));
   handEl.setAttribute('aria-label', `Your hand, ${count} cards`);
   focusIdx = Math.max(0, Math.min(focusIdx, count - 1));
   const locked = !!over || turn !== 'you';
@@ -1283,6 +1358,7 @@ $('hand').addEventListener('click', e => {
   if (state.turn !== 'you') {
     sfx.deny();
     state.status = 'Wait. It is Claude\u2019s turn.';
+    state.logged = state.status;
     $('status').textContent = state.status;
     say(state.status);
     return;
@@ -1291,6 +1367,7 @@ $('hand').addEventListener('click', e => {
     sfx.deny();
     const need = legalMoves('you').length ? 'Discard a card of the same suit or the same rank, or an ace.' : 'You have no match. Use the pick-up button.';
     state.status = `The ${cardName(+btn.dataset.id)} does not match the ${cardName(topCard())}. ${need}`;
+    state.logged = state.status;
     $('status').textContent = state.status;
     say(state.status);
     return;
@@ -1382,6 +1459,33 @@ btnFour.addEventListener('click', () => {
   store('amendment.four', on);
 });
 narrow.addEventListener('change', () => state && render());
+
+/* ---------- Play history ---------- */
+function openLog() {
+  const list = $('log-list');
+  list.textContent = '';
+  const log = (state.log || []).slice().reverse();
+  $('log-sub').textContent = log.length ? `${log.length} ${log.length === 1 ? 'entry' : 'entries'} in this game. The newest entry is first.` : 'No entries yet.';
+  log.forEach((e, i) => {
+    const li = document.createElement('li');
+    if (i === 0) li.className = 'now';
+    const b = document.createElement('b'); b.textContent = log.length - i;
+    const sp = document.createElement('span'); sp.textContent = e.t;
+    const sm = document.createElement('small');
+    sm.textContent = `${e.n ? `Pile: ${e.n}. Top card: ${e.top}.` : 'Pile: 0.'} You: ${e.y} cards. Claude: ${e.c} cards.`;
+    li.append(b, sp, sm);
+    list.appendChild(li);
+  });
+  const d = $('log');
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  d.scrollTop = 0;
+}
+$('status').addEventListener('click', openLog);
+$('pile-count').addEventListener('click', openLog);
+$('log-close').addEventListener('click', () => $('log').close());
+$('log').addEventListener('click', e => { if (e.target === $('log')) $('log').close(); });
+$('meta-ver').textContent = `Version ${VERSION} \u00b7 Ruleset ${RULESET}`;
+$('sub-ver').textContent = `Version ${VERSION}, ruleset ${RULESET}`;
 
 /* ---------- Boot ---------- */
 function start(saved) {
