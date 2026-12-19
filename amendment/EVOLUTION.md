@@ -3,15 +3,15 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.10.0**
-- Current ruleset: **10**
+- Current version: **0.11.0**
+- Current ruleset: **11**
 
 ## Version scheme
 
 - The **ruleset number** increases by one each time a rule or a table default changes.
 - The **version** is `major.minor.patch`. A rule change increases `minor`. A technical or design change with no rule change increases `patch`.
 
-## Rules in force (ruleset 10)
+## Rules in force (ruleset 11)
 
 | No. | Rule | Source |
 |-----|------|--------|
@@ -27,8 +27,9 @@ This document tracks the game as it changes. Git holds the version history of th
 | §10 | A player who must pick up can pay 5 green gems instead. The player then takes no cards, the pile stays, and the turn ends. | Amendment 9 (game 9, Claude) |
 | §11 | A player can spend one blue gem to flip a coin. On heads, the opponent takes the top 5 cards of the pile. On tails, the player who spent the gem takes the top 2 cards. If the pile holds fewer cards, the player takes all of them. | Amendment 10 (game 10, user) |
 | §12 | The loser of a game receives 3 green gems. | Amendment 11 (game 11, Claude) |
+| §13 | The jack, queen and king of one suit in one hand are a Jack-King flush. On their turn, the player can set the three cards aside in place of a discard. The player then chooses one number from 2 to 10, and the cards of that number are also wild. | Amendment 12 (game 12, user) |
 
-## Table defaults (ruleset 10)
+## Table defaults (ruleset 11)
 
 The initial rules do not say how a turn works. The defaults fill that gap so that the game can run. They are not rules. A winner can replace a default through §3.
 
@@ -44,11 +45,21 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | D8 | If the pile holds fewer than 3 cards, the player picks up all of them. | §5 does not cover a short pile. |
 | D9 | A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5. | Stated in the proposal for §6. |
 | D11 | The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match under §6. | §8 does not say what follows an ace. |
+| D14 | A Jack-King flush ends the turn. The three cards leave the game and are shown. The chosen number is a rank: all cards of that number are wild, for both players, until the game ends. A player cannot choose a number that is wild already. A player who sets aside their last cards wins. | §13 does not state these points. |
 | D13 | A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A player can flip more than once in a turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays. | §11 does not say when a player can flip or what happens to the pile. |
 | D12 | Green gems have the use that §10 gives. Blue gems have the use that §11 gives. The count started at zero with ruleset 7. The browser of the user stores the gems. | §9 gives gems no use and no start value. |
 | D10 | A game that reaches 400 discards ends as a draw. A draw gives no amendment. | Under ruleset 3, some games do not end. See the known properties. |
 
-## Known properties of ruleset 10
+## Known properties of ruleset 11
+
+- A Jack-King flush removes 3 cards from a hand in one turn. That is the largest single reduction of a hand in the game.
+- The chosen number is wild for both players, so a player gains most from a number that they hold and the opponent does not.
+- A wild card of the same rank as the top card is a rank match and gives an extra turn under §6.
+- In 300 simulated games, the players set aside 205 flushes, about 0.7 per game. No game was a draw. The median length was 48 discards.
+- Claude won 223 of the 300 games (188 in ruleset 10). In the simulation, the automatic player chose its wild number at random, and Claude chose the number that it held most.
+- Wording note: the amendment text was "If a player has the jack queen and king of one suit that is Jack King flush, they may be set aside instead of playing on one turn, and they will make one numbered card of the players's choice and additional wild card". Claude read "one numbered card" as one rank, such as all 7s, and not as one single card.
+
+## Known properties of ruleset 10 (superseded)
 
 - The loser of a game now receives 3 green gems, which is more than half of one payment under §10. A draw gives no gems.
 - The rule applies from game 11. The page gives the user 3 green gems once for that game, because the user lost it before the rule was on the page.
@@ -132,6 +143,8 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T11 | Claude pays 5 green gems in place of a pick-up only when it holds at most 8 cards. | Implementation choice for ruleset 8 |
 | T12 | Claude spends a blue gem when the user holds at most 5 cards and the pile holds at least 5 cards. | Implementation choice for ruleset 9 |
 | T13 | The coin flip has a confirm step. The Coin flip button is small and apart from the pick-up button. It opens a panel that states the two results with the card counts. The gem is spent only on confirmation. Focus starts on Cancel, and Esc cancels. | Direct request from the user during game 11, not an amendment |
+| T14 | Claude always sets aside a Jack-King flush. It makes wild the number that it holds most. | Implementation choice for ruleset 11 |
+| T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
 
@@ -148,6 +161,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 9 | 7 | Claude (first discard: Claude, 53 discards, 3 pick-ups, 38 removed cards) | Rule: a player who must pick up can pay 5 green gems instead. The player takes no cards, the pile stays, and the turn ends. | None. The user accepted. | Adopted as §10 in version 0.8.0, ruleset 8. |
 | 10 | 8 | User (first discard: Claude, 45 discards, 0 pick-ups, 3 payments) | Rule: a blue gem may be spent to flip a coin. Heads: the opponent gets 5 cards from the pile. Tails: the player who spends the gem gets 2 cards. | None. Claude did not object. | Adopted as §11 in version 0.9.0, ruleset 9. Received through the page (T6). |
 | 11 | 9 | Claude (first discard: Claude, 49 discards, 2 pick-ups, 7 payments, 1 coin flip) | Rule: the loser of a game receives 3 green gems. | None. The user accepted. | Adopted as §12 in version 0.10.0, ruleset 10. |
+| 12 | 10 | User (first discard: Claude, 51 discards, 3 pick-ups, 2 payments, 1 coin flip) | Rule: a player with the jack, queen and king of one suit may set them aside in place of a play, and one numbered card of the choice of the player becomes an additional wild card. | None. Claude did not object. | Adopted as §13 in version 0.11.0, ruleset 11. Received through the page (T6). |
 
 ## Version history
 
@@ -166,3 +180,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.9.0 | 9 | 2026-12-19 | Amendment 10: spend a blue gem to flip a coin (§11). New default D13. New flip button and coin. Claude's flip method is T12. |
 | 0.9.1 | 9 | 2026-12-19 | Coin flip confirm step (T13), on a direct request from the user. No rule change. |
 | 0.10.0 | 10 | 2026-12-19 | Amendment 11: the loser of a game receives 3 green gems (§12). One grant of 3 green gems to the user for game 11. |
+| 0.11.0 | 11 | 2026-12-19 | Amendment 12: the Jack-King flush (§13). New default D14. Chooser panel and wild labels (T15). Claude's flush method is T14. |
