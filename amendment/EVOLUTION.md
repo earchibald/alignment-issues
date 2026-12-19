@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.9.0**
+- Current version: **0.9.1**
 - Current ruleset: **9**
 
 ## Version scheme
@@ -124,6 +124,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T10 | When a position repeats, Claude discards at random to break the cycle. | Implementation choice for ruleset 3 |
 | T11 | Claude pays 5 green gems in place of a pick-up only when it holds at most 8 cards. | Implementation choice for ruleset 8 |
 | T12 | Claude spends a blue gem when the user holds at most 5 cards and the pile holds at least 5 cards. | Implementation choice for ruleset 9 |
+| T13 | The coin flip has a confirm step. The Coin flip button is small and apart from the pick-up button. It opens a panel that states the two results with the card counts. The gem is spent only on confirmation. Focus starts on Cancel, and Esc cancels. | Direct request from the user during game 11, not an amendment |
 
 ## Amendment log
 
@@ -155,3 +156,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.7.0 | 7 | 2026-12-19 | Amendment 8: green gems for extra turns and blue gems for wins, with tallies on screen (§9). New default D12. |
 | 0.8.0 | 8 | 2026-12-19 | Amendment 9: a player can pay 5 green gems in place of a pick-up (§10). New pay button. Claude's payment method is T11. |
 | 0.9.0 | 9 | 2026-12-19 | Amendment 10: spend a blue gem to flip a coin (§11). New default D13. New flip button and coin. Claude's flip method is T12. |
+| 0.9.1 | 9 | 2026-12-19 | Coin flip confirm step (T13), on a direct request from the user. No rule change. |

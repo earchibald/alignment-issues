@@ -169,8 +169,25 @@ button { font: inherit; color: inherit; }
 .aside-stack .cardback + .cardback { margin-top: calc(var(--bw) * -1.42 + 3px); transform: translateX(3px); }
 .aside-stack .cardback + .cardback + .cardback { transform: translateX(6px); }
 .aside-stack span { display: block; margin-top: 8px; }
+.coin-box { position: absolute; right: 2%; top: 8px; width: 96px; display: grid; gap: 8px; justify-items: center; }
+.btn.small { font-size: 13px; padding: 5px 10px; border-radius: 10px; line-height: 1.2; }
+.btn.small span { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.flip-confirm {
+  margin: 10px auto 0; max-width: 44ch; text-align: left;
+  background: var(--ivory); color: var(--ink); border-radius: 6px; padding: 14px 16px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 10px 24px rgba(0,0,0,.5);
+  position: relative; z-index: 3;
+}
+.flip-confirm p { margin: 0 0 8px; font-size: 15px; }
+.flip-confirm .flip-title { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1.15; }
+.flip-confirm ul { margin: 0 0 8px; padding-left: 18px; font-size: 15px; display: grid; gap: 4px; }
+.flip-confirm .flip-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.flip-confirm .btn { border-color: var(--ink); }
+.flip-confirm .btn:hover { background: rgba(0,0,0,.07); border-color: var(--ink); }
+.flip-confirm .btn.primary { background: var(--ink); color: var(--ivory); }
+.flip-confirm :focus-visible { outline-color: var(--red); }
 .coin {
-  position: absolute; right: 4%; top: 12px; width: 54px; height: 54px; border-radius: 50%;
+  width: 54px; height: 54px; border-radius: 50%;
   display: grid; place-items: center; text-align: center;
   font-family: var(--font-display); font-weight: 700; font-size: 13px; line-height: 1; color: var(--ink);
   background: radial-gradient(circle at 35% 30%, #fff3c4, var(--brass) 55%, #9a7420);
@@ -308,7 +325,7 @@ kbd {
 <div class="page" id="page">
   <header class="head">
     <h1>Amend<em>ment</em></h1>
-    <span class="meta">Version 0.9.0 · Ruleset 9 · <span id="record">No games completed</span></span>
+    <span class="meta">Version 0.9.1 · Ruleset 9 · <span id="record">No games completed</span></span>
     <div class="actions">
       <button class="btn" id="btn-sound" type="button" aria-pressed="true">Sound</button>
       <button class="btn" id="btn-four" type="button" aria-pressed="false">Four-colour suits</button>
@@ -329,12 +346,27 @@ kbd {
 
     <section class="centre" aria-label="Discard pile">
       <div class="aside-stack" aria-hidden="true"><div class="cardback"></div><div class="cardback"></div><div class="cardback"></div><span>6 set aside</span></div>
+      <div class="coin-box">
+        <div class="coin" id="coin" aria-hidden="true" hidden></div>
+        <button class="btn small" id="btn-flip" type="button" aria-expanded="false" aria-controls="flip-confirm" hidden>Coin flip<span>costs 1 blue gem</span></button>
+      </div>
       <div>
         <div class="pile" id="pile"></div>
-        <div class="coin" id="coin" aria-hidden="true" hidden></div>
-        <div class="pile-count" id="pile-count"></div>
+                <div class="pile-count" id="pile-count"></div>
         <p class="status" id="status" aria-hidden="true"></p>
-        <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button> <button class="btn" id="btn-flip" type="button" hidden>Spend a blue gem: flip the coin</button></p>
+        <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button></p>
+        <div class="flip-confirm" id="flip-confirm" role="group" aria-labelledby="flip-title" hidden>
+          <p class="flip-title" id="flip-title">Spend 1 blue gem and flip the coin?</p>
+          <ul>
+            <li><b>Heads, 1 chance in 2:</b> <span id="flip-heads"></span></li>
+            <li><b>Tails, 1 chance in 2:</b> <span id="flip-tails"></span></li>
+          </ul>
+          <p id="flip-after"></p>
+          <p class="flip-actions">
+            <button class="btn" id="btn-flip-cancel" type="button">Cancel</button>
+            <button class="btn primary" id="btn-flip-ok" type="button">Spend the gem and flip</button>
+          </p>
+        </div>
       </div>
     </section>
 
@@ -393,6 +425,7 @@ kbd {
       <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move along your hand</dd>
       <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Go to the first or last card</dd>
       <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd>Discard the selected card, or press the pick-up button</dd>
+      <dt>Coin flip</dt><dd>The Coin flip button shows the two results first. The gem is spent only when you confirm. <kbd>Esc</kbd> cancels.</dd>
       <dt>Sound</dt><dd>The Sound button turns the effects on or off</dd>
       <dt>Mouse</dt><dd>Click a card to discard it. Dimmed cards do not match. An ace always matches.</dd>
     </dl>
@@ -403,7 +436,7 @@ kbd {
 
 <script>
 'use strict';
-const VERSION = '0.9.0';
+const VERSION = '0.9.1';
 const RULESET = 9;
 const PAY_COST = 5;
 const ASIDE = 6;
@@ -432,6 +465,7 @@ let seen = new Set();
 let gems = null;
 let bumped = '';
 let spinCoin = false;
+let flipAsk = false;
 
 const suitOf = id => SUITS[Math.floor(id / 13)];
 const cardName = id => `${RANK_NAMES[id % 13]} of ${suitOf(id).name}`;
@@ -827,7 +861,19 @@ function render() {
   pickBtn.textContent = `Pick up the top ${Math.min(3, pile.length)} cards`;
   const flipBtn = $('btn-flip');
   const flipHadFocus = document.activeElement === flipBtn;
-  flipBtn.hidden = !(!locked && gems.you.blue >= 1 && pile.length > 0);
+  const canFlip = !locked && gems.you.blue >= 1 && pile.length > 0;
+  if (!canFlip) flipAsk = false;
+  flipBtn.hidden = !canFlip;
+  flipBtn.setAttribute('aria-expanded', String(flipAsk));
+  const ask = $('flip-confirm');
+  ask.hidden = !flipAsk;
+  if (flipAsk) {
+    const h = Math.min(5, pile.length), t = Math.min(2, pile.length);
+    const cards = k => `${k} ${k === 1 ? 'card' : 'cards'}`;
+    $('flip-heads').textContent = `Claude takes the top ${cards(h)} of the pile.`;
+    $('flip-tails').textContent = `you take the top ${cards(t)} of the pile.`;
+    $('flip-after').textContent = `Your turn continues after the flip. You then hold ${gems.you.blue - 1} blue ${gems.you.blue - 1 === 1 ? 'gem' : 'gems'}. You cannot undo the flip.`;
+  }
   const coin = $('coin');
   coin.hidden = !state.lastFlip;
   coin.textContent = state.lastFlip === 'heads' ? 'Heads' : 'Tails';
@@ -836,8 +882,7 @@ function render() {
   const payBtn = $('btn-pay');
   const payHadFocus = document.activeElement === payBtn;
   payBtn.hidden = !(mustPick && gems.you.green >= PAY_COST);
-  if (flipHadFocus && !flipBtn.hidden) flipBtn.focus();
-  else if (mustPick && (hadFocus || pickHadFocus || payHadFocus || flipHadFocus)) pickBtn.focus();
+  if (mustPick && (hadFocus || pickHadFocus || payHadFocus || flipHadFocus)) pickBtn.focus();
   else if ((hadFocus || pickHadFocus || payHadFocus || flipHadFocus) && count && !over) handEl.querySelector(`[data-i="${focusIdx}"]`).focus();
 
   renderGems();
@@ -992,7 +1037,15 @@ $('hand').addEventListener('keydown', e => {
 
 $('btn-pickup').addEventListener('click', () => { wantFocus = true; pickUp('you'); });
 $('btn-pay').addEventListener('click', () => { wantFocus = true; payGems('you'); });
-$('btn-flip').addEventListener('click', () => flipCoin('you'));
+$('btn-flip').addEventListener('click', () => {
+  flipAsk = !flipAsk;
+  render();
+  if (flipAsk) { say($('flip-confirm').innerText.replace(/\s+/g, ' ')); $('btn-flip-cancel').focus(); }
+});
+function closeFlip() { flipAsk = false; render(); if (!$('btn-flip').hidden) $('btn-flip').focus(); }
+$('btn-flip-cancel').addEventListener('click', closeFlip);
+$('flip-confirm').addEventListener('keydown', e => { if (e.key === 'Escape') closeFlip(); });
+$('btn-flip-ok').addEventListener('click', () => { flipAsk = false; wantFocus = true; flipCoin('you'); });
 
 const btnNew = $('btn-new');
 btnNew.addEventListener('click', () => {
