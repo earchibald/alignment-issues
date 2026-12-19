@@ -650,7 +650,7 @@ dialog.log :focus-visible { outline-color: var(--red); }
 
 <script>
 'use strict';
-const VERSION = '0.20.0';
+const VERSION = '0.20.1';
 const RULESET = 19;
 const LOSER_GEMS = 3;
 const PAY_COST = 5;
@@ -710,14 +710,38 @@ function store(key, value) {
 /* ---------- Sound: all effects are synthesized in the page ---------- */
 let actx = null;
 let soundOn = store('amendment.sound') !== false;
+// On an iPhone, a change of the output (headphones in or out, Bluetooth) can leave the audio
+// context in the "interrupted" state, or running but silent. The page then resumes the context,
+// or makes a new one, on the next press.
+let audioStale = false, clockAt = 0, clockWall = 0;
+function freshAudio() {
+  try { if (actx) actx.close().catch(() => {}); } catch (e) { /* ignore */ }
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  actx.addEventListener('statechange', () => { if (actx && actx.state !== 'running' && actx.state !== 'closed') audioStale = actx.state === 'interrupted' || audioStale; });
+  audioStale = false; clockAt = 0; clockWall = 0;
+}
 function audio() {
   if (!soundOn) return null;
   try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume().catch(() => {});
+    if (!actx) freshAudio();
+    if (actx.state !== 'running') actx.resume().catch(() => {});
     return actx.state === 'running' ? actx : null;
   } catch (e) { return null; }
 }
+function wakeAudio() {
+  if (!soundOn) return;
+  try {
+    const now = Date.now();
+    // A running context with a clock that does not move is dead.
+    if (actx && actx.state === 'running' && clockWall && now - clockWall > 1500 && actx.currentTime === clockAt) audioStale = true;
+    if (!actx || audioStale || actx.state === 'closed') freshAudio();
+    if (actx.state !== 'running') actx.resume().catch(() => {});
+    clockAt = actx.currentTime; clockWall = now;
+  } catch (e) { /* no sound */ }
+}
+for (const ev of ['pointerdown', 'touchend', 'keydown']) document.addEventListener(ev, wakeAudio, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && actx && actx.state !== 'running') audioStale = true; });
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { audioStale = true; });
 function tone(freq, at, dur, type, vol) {
   const a = audio(); if (!a) return;
   const t = a.currentTime + at;

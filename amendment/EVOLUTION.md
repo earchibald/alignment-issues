@@ -3,7 +3,7 @@
 This document tracks the game as it changes. Git holds the version history of this file and of the game page.
 
 - Game page: `amendment/index.html`
-- Current version: **0.20.0**
+- Current version: **0.20.1**
 - Current ruleset: **19**
 
 ## Version scheme
@@ -236,6 +236,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T34 | After Claude wins a game, Claude plays the next game with less skill: one move in three is a random legal move, in place of one move in eight. After the user wins a game, Claude returns to its usual skill. In 300 simulated games, the automatic player won 44% of the games after a Claude win (26% before this input), and Claude won 176 games in total (220 before). | Amendment 19 (game 19, Claude) |
 | T35 | The draw deck is a button at the left of the pile. The first press arms it and the second press draws, so one press by error draws no cards. The deck shows a short shuffle animation at the deal. Drawn cards move to the hand: face up for the user, face down for Claude. Claude draws in place of a pick-up when the deck holds 1 or 2 cards, and at 1 chance in 5 in other cases. | Implementation choice for ruleset 17. The user asked for animations that are subtle and fast. |
 | T36 | The joker is card number 53, with a purple face and a "joker" mark. When the joker was played and its effect is still open, the result panel shows the bonus: a second text box when the user wins, or a note when Claude wins. The message to Claude includes the bonus. | Implementation choice for ruleset 19 |
+| T37 | Sound fix for the iPhone: after a change of the sound output, such as headphones, the page resumes its audio context or makes a new one on the next press. The cause is probable but not confirmed, because no iPhone was available for the test. | Fault report from the user after game 22 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -300,3 +301,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.17.5 | 16 | 2026-12-19 | Amendment 19: Claude plays with less skill after a Claude win (T34). No rule change. |
 | 0.18.0 | 17 | 2026-12-19 | Amendment 20: the blind draw deck (§19). New default D20. Deck button, shuffle and draw animations (T35). |
 | 0.20.0 | 19 | 2026-12-19 | Amendment 21: the rest of the pile goes to the draw deck after a pick-up (§7 changed, ruleset 18). Amendment 22: the joker (§20, ruleset 19). New default D21. Joker card and bonus panel (T36). Version 0.19.0 was not released. |
+| 0.20.1 | 19 | 2026-12-19 | Sound fix for a change of the output on the iPhone (T37). No rule change. |
